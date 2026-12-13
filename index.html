@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Pangea Lab</title>
+</head>
+<body>
+  <header>
+    <h1><a href="#">PANGEA<span>Lab</span></a></h1>
+    <a id="back" class="back" href="#" hidden>← Все разделы</a>
+    <nav id="scenes" aria-label="Темы"></nav>
+    <div class="right">
+      <div id="modes" class="segmented"></div>
+      <button id="menu-open" aria-haspopup="dialog">☰ Меню</button>
+    </div>
+  </header>
+  <dialog id="menu" aria-label="Меню и поиск">
+    <div class="menu-top">
+      <input id="query" type="search" placeholder="Найти тему: маятник, луна, кислота…" autocomplete="off" aria-label="Поиск темы" />
+      <button id="menu-close" aria-label="Закрыть">✕</button>
+    </div>
+    <nav class="menu-links"><a href="#">Главная</a><a href="#chem">Химическая лаборатория</a></nav>
+    <div id="found"></div>
+  </dialog>
+  <div id="home">
+    <p class="lead" id="lead"></p>
+    <p id="progress"></p>
+    <a id="portal" class="portal" href="#chem"><b>Химическая лаборатория</b><span>Атомы, связи, вещества и реакции →</span></a>
+    <section id="names" aria-labelledby="name-title">
+      <h2 id="name-title">Что значит PANGEA</h2>
+      <p>Пангея — по-гречески «вся земля»: когда-то вся суша была одним материком. У нас так же вместе все науки, а за буквами стоят люди.</p>
+      <div id="giants" class="giants"></div>
+    </section>
+    <div id="cards"></div>
+  </div>
+  <main id="lab" hidden>
+    <section class="stage">
+      <div class="intro">
+        <h2 id="title"></h2>
+        <p id="subtitle"></p>
+      </div>
+      <canvas id="canvas"></canvas>
+      <p id="result" role="status"></p>
+      <div id="legend"></div>
+      <dl id="notes">
+        <div><dt>Откуда</dt><dd><span id="source"></span> <a id="more" target="_blank" rel="noopener">Подробнее ↗</a></dd></div>
+        <div id="simplified-row"><dt>Что упрощено</dt><dd id="simplified"></dd></div>
+      </dl>
+      <figure id="original" hidden>
+        <a target="_blank" rel="noopener"><img alt="" loading="lazy" /></a>
+        <figcaption></figcaption>
+      </figure>
+    </section>
+    <aside>
+      <div id="task" hidden>
+        <p id="task-text"></p>
+        <button id="hint-btn" class="link">Подсказка</button>
+        <div id="hint" hidden></div>
+      </div>
+      <div id="formulas"></div>
+      <div id="params"></div>
+      <div class="actions">
+        <button id="run" class="primary">Запустить</button>
+        <button id="reset">Сброс</button>
+        <button id="next" hidden>Новая задача</button>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

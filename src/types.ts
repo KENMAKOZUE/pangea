@@ -1,0 +1,56 @@
+import type { View } from './draw.ts';
+
+export type Values = Record<string, number>;
+export type Mode = 'lab' | 'task';
+
+export interface Param {
+  key: string;
+  label: string;
+  unit: string;
+  color: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  /** Ползунок только для задачи (например, поле ответа). */
+  taskOnly?: boolean;
+}
+
+export interface Task {
+  text: string;
+  /** Заданные условием значения: ползунки заблокированы. */
+  fixed: Values;
+  /** Ползунки, которые в этой задаче не нужны. */
+  hidden?: string[];
+  target: number;
+  /** Подсказка в виде KaTeX. */
+  hint: string;
+}
+
+export type SectionName = 'Механика' | 'Волны и ток' | 'Космос' | 'Евклид' | 'Архимед' | 'Пифагор' | 'Анализ' | 'Числа' | 'Леонардо' | 'Астрономия' | 'Электромагнетизм' | 'Вероятность' | 'Алгоритмы' | 'Атомы' | 'Вещества' | 'Реакции' | 'Биология' | 'Графы' | 'Относительность' | 'Логика' | 'Земля';
+
+export interface Scene {
+  section: SectionName;
+  /** Звук при запуске (по клику пользователя). */
+  sound?(p: Values): void;
+  nav: string;
+  title: string;
+  subtitle: string;
+  params: Param[];
+  legend: [color: string, label: string][];
+  timeScale?: number;
+  makeTask(): Task;
+  formulas(p: Values, task: Task | null): string[];
+  duration(p: Values, task: Task | null): number;
+  /** Сцена движется и без запуска: её перерисовывают постоянно. */
+  alive?: boolean;
+  /** Что показать на картинке-карточке, если сцена строится нажатиями. */
+  sample?: Values;
+  /** Пример решения для задач, которые решаются нажатиями. */
+  solve?(task: Task): Values;
+  /** Нажатие по сцене: вернуть новые значения ползунков. */
+  tap?(view: View, p: Values, x: number, y: number): Values | null;
+  /** clock — время в секундах для фонового движения. */
+  draw(view: View, p: Values, t: number, task: Task | null, clock?: number): void;
+  judge(p: Values, task: Task): { ok: boolean; message: string };
+}
