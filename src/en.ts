@@ -1545,7 +1545,6 @@ export const EN: [string, string][] = [
   ["Сейчас белых {}%.", "Now white is {}%."],
   ["Естественный отбор", "Natural selection"],
   ["Кого не заметили птицы", "Who the birds missed"],
-  ["Птицы чаще склёвывают жуков, которых лучше видно на коре. Выжившие оставляют потомство того же цвета.", "Birds more often peck the beetles that show up on the bark. The survivors leave offspring of the same colour."],
   ["Кора: тёмная, светлая, пятнистая", "Bark: dark, light, speckled"],
   ["Прошло поколений", "Generations passed"],
   ["тёмные жуки", "dark beetles"],
@@ -2260,4 +2259,8 @@ export const EN: [string, string][] = [
   ['наковальня', 'incus'],
   ['стремечко', 'stapes'],
   ['улитка', 'cochlea'],
+  ['Птица ловит жуков, которых видно на коре. Незаметные выживают и оставляют потомство того же цвета.', 'The bird catches the beetles that show up on the bark. The hidden ones survive and leave offspring of the same colour.'],
+  ['Преимущество скрытного жука взято равным 1,8 раза. На картинке птица ловит только заметных; в природе попадаются и незаметные, но реже.', 'The hidden beetle is taken to have a 1.8-fold advantage. In the picture the bird catches only the visible ones; in nature hidden ones get caught too, just less often.'],
+  ['Заметных съели: выжившие дадут потомство', 'The visible ones are eaten: the survivors will breed'],
+  ['Все жуки под цвет коры — птице некого ловить', 'All beetles match the bark: nothing to catch'],
 ];

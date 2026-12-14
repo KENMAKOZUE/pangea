@@ -363,42 +363,60 @@ function beetle(view: View, [x, y]: P, r: number, color: string, angle: number) 
 
 const HUNT = 2; // секунды на одного жука
 
-/** Кого схватит птица: кого лучше видно, того чаще (в 1,8 раза, как в модели). seed — случайность захода. */
-export function victim(seed: number, bg: number, isDark: (i: number) => boolean, free: number[]): number {
-  const fit = bg === 1 ? 1.8 : bg === 2 ? 1 / 1.8 : 1;
-  const darks = free.filter(isDark);
-  const lights = free.filter((i) => !isDark(i));
-  const chance = (lights.length * fit) / (lights.length * fit + darks.length);
-  const pool = noise(seed * 3 + 1) < chance ? lights : darks;
-  return pool[Math.min(pool.length - 1, Math.floor(noise(seed * 7 + 5) * pool.length))] ?? 0;
-}
+/** Заметен ли жук на коре: на тёмной видно светлых, на светлой — тёмных, на пятнистой — обоих одинаково. */
+export const noticeable = (bg: number, dark: boolean) => (bg === 1 ? !dark : bg === 2 ? dark : true);
 
-/** Охота помнит, где птица и кого она уже съела: иначе она перескакивала бы с места на место. */
-const hunting = { round: 0, start: -1e9, target: 0, side: 1, from: null as P | null, at: null as P | null, eaten: new Map<number, number>() };
+/**
+ * Охота помнит, где птица и кого уже съела: иначе она перескакивала бы с места на место.
+ * target = null — ловить некого, птица сидит.
+ */
+const hunting = {
+  seen: -1e9,
+  start: 0,
+  round: 0,
+  generation: '',
+  target: null as number | null,
+  side: 1,
+  from: null as P | null,
+  at: null as P | null,
+  eaten: new Map<number, number>(),
+};
 
 /** Двигает охоту ко времени clock и возвращает долю текущего захода 0…1. */
-function hunt(clock: number, bg: number, isDark: (i: number) => boolean, count: number): number {
-  let stage = (clock - hunting.start) / HUNT;
-  if (stage >= 0 && stage < 1) return stage;
-  if (stage < 0 || stage > 2) {
-    // тему открыли заново
-    hunting.eaten.clear();
-    hunting.from = hunting.at = null;
-    hunting.start = clock;
-  } else {
-    hunting.eaten.set(hunting.target, hunting.round);
-    hunting.from = hunting.at;
-    hunting.start += HUNT;
+function hunt(clock: number, bg: number, dark: number, isDark: (i: number) => boolean, count: number): number {
+  // тему открыли заново
+  if (clock < hunting.seen || clock - hunting.seen > 1) {
+    hunting.target = hunting.from = hunting.at = null;
+    hunting.generation = '';
   }
-  stage = (clock - hunting.start) / HUNT;
+  hunting.seen = clock;
+  // новое поколение: жуки снова на местах
+  const generation = `${bg}:${dark}`;
+  if (generation !== hunting.generation) {
+    hunting.generation = generation;
+    hunting.eaten.clear();
+  }
+  let stage = (clock - hunting.start) / HUNT;
+  const busy = hunting.target !== null && stage < 1;
+  // цель стала незаметной, пока птица летела, — она передумывает
+  if (busy && (stage > 0.55 || noticeable(bg, isDark(hunting.target!)))) return stage;
+  if (hunting.target !== null && stage >= 1) hunting.eaten.set(hunting.target, hunting.round);
+  // на пятнистой коре заметны все, поэтому там на месте съеденных со временем появляются новые
+  if (bg === 3) for (const [i, round] of hunting.eaten) if (hunting.round - round > 6) hunting.eaten.delete(i);
+  const prey = Array.from({ length: count }, (_, i) => i).filter((i) => !hunting.eaten.has(i) && noticeable(bg, isDark(i)));
+  if (!prey.length) {
+    hunting.target = null;
+    return 0;
+  }
   hunting.round++;
-  const free = Array.from({ length: count }, (_, i) => i).filter((i) => hunting.round - (hunting.eaten.get(i) ?? -99) > 7);
-  hunting.target = victim(hunting.round, bg, isDark, free);
+  hunting.from = hunting.at;
+  hunting.start = clock;
+  hunting.target = prey[Math.floor(noise(hunting.round * 7 + 5) * prey.length)] ?? prey[0];
   const column = hunting.target % 8;
   const was = hunting.from?.[0] ?? 0.5;
   // у края птица садится с внутренней стороны
   hunting.side = column === 0 ? -1 : column === 7 ? 1 : (column + 0.5) / 8 >= was ? 1 : -1;
-  return stage;
+  return 0;
 }
 
 /** Синица: side — куда смотрит, wing −1…1, peck 0…1 — наклон к жуку, held — жук в клюве. */
@@ -441,7 +459,7 @@ export const selection: Scene = {
   section: 'Биология',
   nav: 'Естественный отбор',
   title: 'Кого не заметили птицы',
-  subtitle: 'Птицы чаще склёвывают жуков, которых лучше видно на коре. Выжившие оставляют потомство того же цвета.',
+  subtitle: 'Птица ловит жуков, которых видно на коре. Незаметные выживают и оставляют потомство того же цвета.',
   params: [
     { key: 'bg', label: 'Кора: тёмная, светлая, пятнистая', unit: '', color: YELLOW, min: 1, max: 3, step: 1, value: 1 },
     { key: 'gen', label: 'Прошло поколений', unit: '', color: GREEN, min: 0, max: 12, step: 1, value: 0 },
@@ -492,36 +510,40 @@ export const selection: Scene = {
       30 + ((w - 60) * ((i % 8) + 0.2 + noise(i + 71) * 0.6)) / 8 + Math.sin(clock * 0.7 + i) * 3,
       44 + ((h - 130) * (Math.floor(i / 8) + 0.2 + noise(i + 91) * 0.6)) / 5 + Math.cos(clock * 0.6 + i) * 3,
     ];
-    // охота: жертва выбирается один раз за перелёт, а птица летит оттуда, где сидела
-    const stage = hunt(clock, p.bg, isDark, count);
+    // охота только на заметных: когда остаются одни замаскированные, птица сидит без добычи
+    const stage = hunt(clock, p.bg, dark, isDark, count);
     const target = hunting.target;
     for (let i = 0; i < count; i++) {
-      if (i === target && stage > 0.55) continue;
-      const eatenAt = hunting.eaten.get(i);
-      // на месте съеденного через несколько заходов вырастает новый жук
-      const born = eatenAt === undefined ? 1 : Math.min(1, Math.max(0, hunting.round - eatenAt - 6 + stage));
-      if (born > 0) beetle(view, place(i), 9 * born, isDark(i) ? '#3a2a22' : '#d8c9a8', (noise(i + 13) - 0.5) * 2.4 + Math.sin(clock + i) * 0.15);
+      if (hunting.eaten.has(i) || (i === target && stage > 0.55)) continue;
+      beetle(view, place(i), 9, isDark(i) ? '#3a2a22' : '#d8c9a8', (noise(i + 13) - 0.5) * 2.4 + Math.sin(clock + i) * 0.15);
     }
-    const to = place(target);
-    // клюв дотягивается до жука, а птица не уходит за край
-    const side = hunting.side;
-    const perch: P = [to[0] - side * 46, to[1] - 6];
-    const from: P = hunting.from ? [hunting.from[0] * w, hunting.from[1] * h] : perch;
-    const fly = Math.min(1, stage / 0.5);
-    const ease = fly * fly * (3 - 2 * fly);
-    const peck = stage > 0.5 && stage < 0.68 ? Math.sin(((stage - 0.5) / 0.18) * Math.PI) : 0;
-    const bx = from[0] + (perch[0] - from[0]) * ease;
-    const by = from[1] + (perch[1] - from[1]) * ease - Math.sin(Math.PI * fly) * 34;
-    hunting.at = [bx / w, by / h];
-    const holding = stage >= 0.55 && stage < 0.88;
-    bird(view, [bx, by], side, fly < 1 ? Math.sin(clock * 22) * Math.sin(Math.PI * fly) - 0.4 * (1 - Math.sin(Math.PI * fly)) : -0.4, peck, holding ? isDark(target) : null);
-    if (holding) {
-      // крошки летят, когда птица жуёт
-      for (let i = 0; i < 6; i++) {
-        const k = (stage - 0.55) / 0.33;
-        dot(view, [to[0] + (noise(i + hunting.round) - 0.5) * 34 * k, to[1] + k * k * 22 - noise(i + 2) * 10 * k], 1.8, isDark(target) ? '#2a1e18' : '#f0e4c8', 1 - k);
+    if (target === null) {
+      const [fx, fy] = hunting.at ?? [0.12, 0.16];
+      hunting.at = [fx, fy];
+      bird(view, [fx * w, fy * h], hunting.side, -0.4, 0, null);
+    } else {
+      const to = place(target);
+      // клюв дотягивается до жука, а птица не уходит за край
+      const side = hunting.side;
+      const perch: P = [to[0] - side * 46, to[1] - 6];
+      const from: P = hunting.from ? [hunting.from[0] * w, hunting.from[1] * h] : perch;
+      const fly = Math.min(1, stage / 0.5);
+      const ease = fly * fly * (3 - 2 * fly);
+      const lift = Math.sin(Math.PI * fly);
+      const peck = stage > 0.5 && stage < 0.68 ? Math.sin(((stage - 0.5) / 0.18) * Math.PI) : 0;
+      const bx = from[0] + (perch[0] - from[0]) * ease;
+      const by = from[1] + (perch[1] - from[1]) * ease - lift * 34;
+      hunting.at = [bx / w, by / h];
+      const holding = stage >= 0.55 && stage < 0.88;
+      bird(view, [bx, by], side, fly < 1 ? Math.sin(clock * 22) * lift - 0.4 * (1 - lift) : -0.4, peck, holding ? isDark(target) : null);
+      if (holding) {
+        // крошки летят, когда птица жуёт
+        for (let i = 0; i < 6; i++) {
+          const k = (stage - 0.55) / 0.33;
+          dot(view, [to[0] + (noise(i + hunting.round) - 0.5) * 34 * k, to[1] + k * k * 22 - noise(i + 2) * 10 * k], 1.8, isDark(target) ? '#2a1e18' : '#f0e4c8', 1 - k);
+        }
+        text(view, 'хрум!', bx + side * 26, by - 26, '#ffffff');
       }
-      text(view, 'хрум!', bx + side * 26, by - 26, '#ffffff');
     }
     panel(view, 16, h - 66, w - 32, 22, '#000000', 0.5);
     c.fillStyle = '#3a2a22';
@@ -529,6 +551,8 @@ export const selection: Scene = {
     c.fillStyle = '#d8c9a8';
     c.fillRect(20 + (w - 40) * share, h - 62, (w - 40) * (1 - share), 14);
     panel(view, 16, h - 36, w - 32, 28, '#000000', 0.55);
+    const rest = target !== null ? '' : hunting.eaten.size ? 'Заметных съели: выжившие дадут потомство' : 'Все жуки под цвет коры — птице некого ловить';
+    if (rest) text(view, rest, w / 2, 22, p.bg === 2 ? '#2a1e14' : '#ffffff');
     caption(view, `Поколение ${shown}: тёмных ${ru(share * 100, 0)}%`);
   },
 
