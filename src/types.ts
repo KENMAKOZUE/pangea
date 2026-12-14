@@ -48,8 +48,10 @@ export interface Scene {
   sample?: Values;
   /** Пример решения для задач, которые решаются нажатиями. */
   solve?(task: Task): Values;
-  /** Нажатие по сцене: вернуть новые значения ползунков. */
-  tap?(view: View, p: Values, x: number, y: number): Values | null;
+  /** Сцену можно тянуть мышью: tap вызывается и при движении с нажатой кнопкой. */
+  drag?: boolean;
+  /** Нажатие по сцене: вернуть новые значения ползунков; `run: 1` запускает анимацию. first — кнопку только что нажали. */
+  tap?(view: View, p: Values, x: number, y: number, first?: boolean): Values | null;
   /** clock — время в секундах для фонового движения. */
   draw(view: View, p: Values, t: number, task: Task | null, clock?: number): void;
   judge(p: Values, task: Task): { ok: boolean; message: string };

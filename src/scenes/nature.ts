@@ -5,7 +5,7 @@ import { conifer, fill, frame, gradient, jagged, puff, stroke, trace } from './l
 import { noise, starfield } from './sky.ts';
 import { backdrop, panel } from './themes.ts';
 import { n, pick, ru } from '../tex.ts';
-import type { Scene } from '../types.ts';
+import type { Scene, Values } from '../types.ts';
 import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, dot, green, red, ring, yellow, type P } from './common.ts';
 import { caption } from './euclid.ts';
 
@@ -32,6 +32,21 @@ export function membrane(ms: number, stimulus: number) {
 }
 
 export const nerve: Scene = {
+  drag: true,
+  tap(view, p, x, y, first): Values | null {
+    const { w, h } = view;
+    const axon = h * 0.25;
+    const from = w * 0.17;
+    const level = Math.max(0, Math.min(30, Math.round(((axon - y) / (h * 0.18)) * 30)));
+    if (first) {
+      if (y > h * 0.44) return null;
+      // стрелка раздражения — тянуть; клетка — ударить; волокно — снять или надеть миелин
+      if (Math.abs(x - from - 2) < 26 && y < axon - 8) return { grab: 1 };
+      if (x < from + 2) return { grab: 0, run: 1 };
+      return { grab: 0, myelin: p.myelin ? 0 : 1 };
+    }
+    return p.grab === 1 ? { stim: level } : null;
+  },
   section: 'Биология',
   nav: 'Нервный импульс',
   title: 'Как сигнал бежит по нерву',
@@ -125,9 +140,12 @@ export const nerve: Scene = {
         }
       }
     }
-    line(view, from + 2, axon - 52, from + 2, axon - thick, RED, 2);
+    text(view, 'Нажми на клетку — пойдёт импульс; на волокно — миелин', w / 2, 20, 'rgba(255,255,255,0.55)');
+    const rise = 20 + p.stim * 1.4;
+    line(view, from + 2, axon - rise - thick, from + 2, axon - thick, RED, 2);
+    ball(view, [from + 2, axon - rise - thick], 5, '#ff6b5a');
     fill(view, [[from - 3, axon - thick - 8], [from + 7, axon - thick - 8], [from + 2, axon - thick]], RED);
-    text(view, `+${p.stim} мВ`, from + 2, axon - 58, RED);
+    text(view, `+${p.stim} мВ`, from + 34, axon - rise - thick + 4, RED, 'left');
     line(view, from, axon + thick + 22, till, axon + thick + 22, 'rgba(255,255,255,0.35)');
     for (const x of [from, till]) line(view, x, axon + thick + 17, x, axon + thick + 27, 'rgba(255,255,255,0.35)');
     text(view, '1 м', (from + till) / 2, axon + thick + 38);
@@ -172,6 +190,20 @@ export const rock = (silica: number) => (silica < 55 ? 'базальт' : silica
 const KIND = ['лава спокойно изливается', 'взрывы вперемежку с лавой', 'мощный взрыв и столб пепла'];
 
 export const volcano: Scene = {
+  drag: true,
+  tap(view, p, x, y, first): Values | null {
+    const { w, h } = view;
+    if (first) {
+      // гора — извержение; недра — менять состав магмы
+      if (y < h * 0.74) return { grab: 0, run: 1 };
+      return { grab: 1, gx: x, gy: y, gs: p.si, gg: p.gas };
+    }
+    if (p.grab !== 1) return null;
+    return {
+      si: Math.max(45, Math.min(75, Math.round(p.gs + ((x - p.gx) / w) * 45))),
+      gas: Math.max(0.5, Math.min(6, Math.round((p.gg + ((p.gy - y) / h) * 14) * 2) / 2)),
+    };
+  },
   alive: true,
   section: 'Земля',
   nav: 'Вулкан',
@@ -354,6 +386,7 @@ export const volcano: Scene = {
         }
       }
     }
+    text(view, 'Нажми на гору. Под землёй тяни: вбок — кремнезём, вверх — газ', w / 2, h - 34, 'rgba(255,255,255,0.6)');
     c.restore();
     caption(view, hidden ? 'Что случится, когда магма дойдёт до верха?' : `${rock(p.si)}: ${KIND[eruption(p.si, p.gas) - 1]}`);
   },
@@ -413,6 +446,11 @@ export function ray(b: number) {
 const BUNDLE = [1.6, 2.2, 2.9, 3.6, 4.6, 6, 7.5];
 
 export const blackHole: Scene = {
+  drag: true,
+  tap(view, _p, _x, y) {
+    const unit = Math.min(view.w / 20, (view.h - 40) / 16);
+    return { b: Math.max(1, Math.min(8, Math.round((((view.h - 30) / 2 - y) / unit) * 10) / 10)) };
+  },
   section: 'Космос',
   nav: 'Чёрная дыра',
   title: 'Как чёрная дыра гнёт свет',
@@ -475,6 +513,7 @@ export const blackHole: Scene = {
     dot(view, shown[shown.length - 1], 3.5, '#fff8e0');
     ball(view, [14, to([0, p.b])[1]], 7, '#fff0c0');
     text(view, `${ru(horizon(p.M), 1)} км`, mid[0], mid[1] + 1.5 * unit + 18, '#ffd9a0');
+    text(view, 'Веди мышью вверх и вниз: меняется прицел луча', w / 2, 20, 'rgba(255,255,255,0.55)');
     c.restore();
     c.restore();
     caption(view, task ? `Масса: ${p.M} солнечных` : mine.captured ? 'Луч ушёл под горизонт' : `Луч повернул на ${ru(mine.bend, 0)}°`);

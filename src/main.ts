@@ -275,7 +275,8 @@ function open(next: Scene, nextMode: Mode) {
     item.textContent = tr(label);
     return item;
   }));
-  canvas.style.cursor = scene.tap ? 'pointer' : '';
+  canvas.style.cursor = scene.drag ? 'grab' : scene.tap ? 'pointer' : '';
+  canvas.style.touchAction = scene.drag ? 'none' : '';
   renderTabs();
   renderParams();
   reset();
@@ -476,15 +477,28 @@ function idle(now: number) {
 }
 requestAnimationFrame(idle);
 
-canvas.onclick = (e) => {
+function press(e: MouseEvent, first: boolean) {
   if (answered) return;
   const box = canvas.getBoundingClientRect();
-  const next = scene.tap?.({ ctx, w: box.width, h: box.height }, values, e.clientX - box.left, e.clientY - box.top);
+  const next = scene.tap?.({ ctx, w: box.width, h: box.height }, values, e.clientX - box.left, e.clientY - box.top, first);
   if (!next || Object.keys(next).some((key) => task && key in task.fixed)) return;
-  Object.assign(values, next);
+  const { run, ...rest } = next;
+  Object.assign(values, rest);
   renderParams();
   reset();
+  if (run) toggle();
+}
+
+let held = false;
+canvas.onpointerdown = (e) => {
+  if (!scene.drag || e.button !== 0) return;
+  held = true;
+  canvas.setPointerCapture(e.pointerId);
+  press(e, true);
 };
+canvas.onpointermove = (e) => { if (held) press(e, false); };
+canvas.onpointerup = canvas.onpointercancel = () => { held = false; };
+canvas.onclick = (e) => { if (!scene.drag) press(e, true); };
 
 $('run').onclick = toggle;
 $('reset').onclick = restore;

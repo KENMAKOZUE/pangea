@@ -1,7 +1,7 @@
 // Земля: плиты, землетрясение, времена года, круговорот воды.
 import { line, text, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
-import type { Scene } from '../types.ts';
+import type { Scene, Values } from '../types.ts';
 import { GREEN, RED, YELLOW, curve, dot, green, rad, red, ring, vector, yellow, type P } from './common.ts';
 import { ball, blend, glow, tint } from './chem-art.ts';
 import { caption } from './euclid.ts';
@@ -430,7 +430,11 @@ export const water: Scene = {
 
   duration: () => 6,
 
-  tap(view, _p, x, y) {
+  drag: true,
+  tap(view, p, x, y, first): Values | null {
+    if (first !== false && near([view.w * 0.09, view.h * 0.13], x, y, 40)) return { grab: 1, gy: y, gs: p.sun };
+    if (first === false) return p.grab === 1 ? { sun: Math.max(1, Math.min(5, p.gs + Math.round((p.gy - y) / 22))) } : null;
+    if (p.grab) p.grab = 0;
     const i = SPOTS.findIndex(([fx, fy]) => near([fx * view.w, fy * view.h], x, y, 46));
     return i < 0 ? null : { pick: i + 1, ans: i + 1 };
   },
@@ -581,6 +585,7 @@ export const water: Scene = {
       c.fill();
       text(view, name, x, y + 31, chosen ? YELLOW : '#eaf4ff');
     });
+    if (!task) text(view, 'Потяни солнце вверх', w * 0.09 + 30, h * 0.27, 'rgba(255,255,255,0.7)');
     c.restore();
     caption(view, p.pick && !task ? `${p.pick}. ${PHASES[p.pick - 1]}` : 'Нажми на кружок');
   },

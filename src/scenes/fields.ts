@@ -1,7 +1,7 @@
 // Электрическое поле, электромагнитная индукция и две щели.
 import { line, text, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
-import type { Scene } from '../types.ts';
+import type { Scene, Values } from '../types.ts';
 import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, red, ring, vector, yellow, type P } from './common.ts';
 import { ball, blend, glow } from './chem-art.ts';
 import { fill, frame, gradient, stroke } from './land-art.ts';
@@ -42,7 +42,30 @@ function fieldLine(q1: number, q2: number, from: number, angle: number, sign: nu
   return points;
 }
 
+/** Масштаб и точка на холсте для поля зарядов. */
+function chargeLayout({ w, h }: View) {
+  const unit = Math.min(w / 50, (h - 40) / 32);
+  return { unit, to: ([x, y]: P): P => [w / 2 + (x - GAP / 2) * unit, (h - 30) / 2 - y * unit] };
+}
+
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+function grabHint(view: View, what: string) {
+  text(view, what, view.w / 2, 20, 'rgba(255,255,255,0.55)');
+}
+
 export const charges: Scene = {
+  drag: true,
+  tap(view, p, x, y, first): Values | null {
+    const { unit, to } = chargeLayout(view);
+    if (first) {
+      const hit = [0, GAP].findIndex((at) => Math.hypot(x - to([at, 0])[0], y - to([at, 0])[1]) < 24);
+      if (hit >= 0) return { grab: hit + 1, gy: y, gq: hit ? p.q2 : p.q1 };
+    }
+    // заряд: вверх — больше, вниз — меньше
+    if (!first && (p.grab === 1 || p.grab === 2)) return { [p.grab === 1 ? 'q1' : 'q2']: clamp(p.gq + Math.round((p.gy - y) / 14), -9, 9) };
+    return { grab: 3, x: clamp(Math.round((x - view.w / 2) / unit + GAP / 2), 1, GAP - 1) };
+  },
   section: 'Электромагнетизм',
   nav: 'Поле зарядов',
   title: 'Электрическое поле двух зарядов',
@@ -75,8 +98,7 @@ export const charges: Scene = {
   draw(view, p, t, task) {
     const { w, h } = view;
     const c = view.ctx;
-    const unit = Math.min(w / 50, (h - 40) / 32);
-    const to = ([x, y]: P): P => [w / 2 + (x - GAP / 2) * unit, (h - 30) / 2 - y * unit];
+    const { unit, to } = chargeLayout(view);
     backdrop(view, '#0b1022', '#05070f', '#8aa0ff');
     frame(view);
     for (let x = 14; x < w; x += 28) for (let y = 14; y < h; y += 28) dot(view, [x, y], 0.8, '#8aa0ff', 0.22);
@@ -126,6 +148,7 @@ export const charges: Scene = {
       vector(view, [probe[0], probe[1] + 16], [probe[0] + size(e2), probe[1] + 16], BLUE);
       vector(view, probe, [probe[0] + size(e), probe[1]], GREEN);
     }
+    grabHint(view, 'Тяни щуп в стороны, а заряды вверх и вниз');
     c.restore();
     caption(view, task && t < 6 ? `Щуп в ${p.x} см от левого заряда` : Math.abs(e) < 1 ? 'Здесь поле равно нулю' : `Поле в щупе: ${ru(Math.abs(e), 0)} В/м`);
   },
@@ -148,7 +171,24 @@ export const emf = (turns: number, speed: number, moment: number, x: number) =>
 /** Наибольшая ЭДС — в полурадиусе от катушки, мВ. */
 export const peak = (turns: number, speed: number, moment: number) => emf(turns, speed, moment, COIL / 2) * 1000;
 
+/** Последние секунды напряжения от движения руки. */
+const trail: [number, number][] = [];
+const SPAN = 0.15;
+/** Напряжение сейчас, мВ: рука остановилась — оно быстро спадает. */
+const handVolts = (p: { N: number; m: number; hx: number; hv: number; at: number }) => emf(p.N, p.hv * Math.exp(-Math.max(0, performance.now() - p.at) / 180), p.m, p.hx) * 1000;
+
 export const induction: Scene = {
+  alive: true,
+  drag: true,
+  tap(view, p, x, _y, first) {
+    const at = performance.now();
+    const hx = clamp(((x - view.w / 2) / (view.w / 2)) * SPAN * 1.15, -SPAN, SPAN);
+    if (first) trail.length = 0;
+    const dt = Math.max(16, at - (p.at ?? 0)) / 1000;
+    // мышь двигается быстрее замедленной модели, поэтому скорость пересчитана с коэффициентом
+    const speed = first ? 0 : clamp(((hx - p.hx) / dt) * 6, -3, 3);
+    return { hx, hv: speed * 0.6 + (first ? 0 : p.hv) * 0.4, at };
+  },
   section: 'Электромагнетизм',
   nav: 'Индукция',
   title: 'Как магнит рождает ток',
@@ -184,17 +224,18 @@ export const induction: Scene = {
   draw(view, p, t, task) {
     const { w, h } = view;
     const c = view.ctx;
-    const span = 0.15;
-    const at = -span + (2 * span * Math.min(t, 6)) / 6;
+    const span = SPAN;
+    const hand = t === 0 && p.hx !== undefined;
+    const at = hand ? p.hx : -span + (2 * span * Math.min(t, 6)) / 6;
     const px = (x: number) => w / 2 + (x / (span * 1.15)) * (w / 2);
     const axis = h * 0.24;
     const r = Math.min(h * 0.12, w * 0.14);
     const turns = Math.round(p.N / 100) + 3;
     const gap = Math.min(9, (w * 0.3) / turns);
     const half = (i: number) => w / 2 + (i - (turns - 1) / 2) * gap;
-    const now = emf(p.N, p.v, p.m, at) * 1000;
+    const now = hand ? handVolts(p as never) : emf(p.N, p.v, p.m, at) * 1000;
     const top = peak(p.N, p.v, p.m);
-    const hidden = task !== null && t < 6;
+    const hidden = task !== null && t < 6 && !hand;
     const power = hidden ? 0 : Math.min(1, Math.abs(now) / Math.max(60, top));
     backdrop(view, '#141024', '#08070f', '#c89bff');
     frame(view);
@@ -247,7 +288,7 @@ export const induction: Scene = {
     c.fillRect(lamp[0] - 5, lamp[1] + 10, 10, 8);
 
     // график напряжения
-    const scale = Math.max(200, top * 1.15);
+    const scale = hand ? Math.max(100, top) : Math.max(200, top * 1.15);
     const mid = h * 0.7;
     const tall = h * 0.18;
     panel(view, 8, mid - tall - 22, w - 16, tall * 2 + 30, '#c89bff', 0.07);
@@ -260,7 +301,14 @@ export const induction: Scene = {
       for (let x = -span; x <= till + 1e-9; x += span / 120) points.push([px(x), mid - ((emf(p.N, p.v, p.m, x) * 1000) / scale) * tall]);
       return points;
     };
-    if (!hidden) {
+    if (hand) {
+      // осциллограф: последние четыре секунды
+      const time = performance.now();
+      trail.push([time, now]);
+      while (trail.length && time - trail[0][0] > 4000) trail.shift();
+      if (trail.length > 1) stroke(view, trail.map(([when, mv]): P => [w - 20 - ((time - when) / 4000) * (w - 40), mid - clamp(mv / scale, -1, 1) * tall]), YELLOW, 2.5);
+      glow(view, [w - 20, mid - clamp(now / scale, -1, 1) * tall], 12, '#ffd97a', 0.9);
+    } else if (!hidden) {
       stroke(view, wave(span), 'rgba(255,217,122,0.25)', 1.5, [4, 5]);
       const drawn = wave(at);
       if (drawn.length > 1) {
@@ -270,8 +318,9 @@ export const induction: Scene = {
       glow(view, [px(at), mid - (now / scale) * tall], 12, '#ffd97a', 0.9);
       dot(view, [px(at), mid - (now / scale) * tall], 4, YELLOW);
     }
+    grabHint(view, 'Тяни магнит: чем быстрее, тем ярче лампа');
     c.restore();
-    caption(view, hidden ? 'Двигаем магнит сквозь катушку' : t >= 6 || !t ? `Пик напряжения ${ru(top, 0)} мВ` : `Сейчас ${ru(now, 0)} мВ`);
+    caption(view, hand ? `Сейчас ${ru(now, 0)} мВ` : hidden ? 'Двигаем магнит сквозь катушку' : t >= 6 || !t ? `Пик напряжения ${ru(top, 0)} мВ` : `Сейчас ${ru(now, 0)} мВ`);
   },
 
   judge(p, task) {
@@ -314,6 +363,18 @@ function wavesFrom(view: View, x: number, y: number, limit: number, gap: number,
 }
 
 export const slits: Scene = {
+  drag: true,
+  tap(view, p, x, y, first): Values | null {
+    const { w, h } = view;
+    if (first) {
+      if (y > h * 0.46) return null;
+      return { grab: x < w * 0.33 ? 1 : 2, gy: y, gd: p.d };
+    }
+    // у щелей: вверх — раздвинуть; правее — двигать экран
+    if (p.grab === 1) return { d: clamp(Math.round((p.gd + (p.gy - y) / 100) * 20) / 20, 0.2, 1) };
+    if (p.grab === 2) return { L: clamp(Math.round(((x / w - 0.45) / 0.17) * 2) / 2, 1, 3) };
+    return null;
+  },
   section: 'Волны и ток',
   nav: 'Две щели',
   title: 'Опыт с двумя щелями',
@@ -375,6 +436,7 @@ export const slits: Scene = {
     glow(view, [screen, mid], h * 0.2, '#7cc4ff', 0.18);
     line(view, screen, mid - h * 0.2, screen, mid + h * 0.2, BLUE, 4);
     line(view, wall - 12, y1, wall - 12, y2, GREEN, 2);
+    grabHint(view, 'Тяни щели вверх и вниз, а экран вправо и влево');
 
     // что видно на экране: полоса ±15 мм и график яркости
     const shown = !task || t >= 5;
