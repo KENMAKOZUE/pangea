@@ -186,7 +186,7 @@ function cover(p: Page) {
 }
 
 const topicCard = (s: Scene) => card(picture(s), tr(s.nav), tr(s.subtitle),
-  starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr('Решено')}` : '', pageOf(s).color, () => goTo(s, 'task'));
+  starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr('Решено')}` : '', pageOf(s).color, () => goTo(s));
 
 function renderHome() {
   $('progress').textContent = tr(solved(scenes));
