@@ -3,6 +3,9 @@ import { line, text, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
 import type { Scene } from '../types.ts';
 import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, red, ring, vector, yellow, type P } from './common.ts';
+import { ball, blend, glow } from './chem-art.ts';
+import { fill, frame, gradient, stroke } from './land-art.ts';
+import { backdrop, panel } from './themes.ts';
 import { caption } from './euclid.ts';
 
 // ——— Поле двух зарядов ———
@@ -71,35 +74,59 @@ export const charges: Scene = {
 
   draw(view, p, t, task) {
     const { w, h } = view;
-    const unit = Math.min(w / 56, (h - 40) / 36);
+    const c = view.ctx;
+    const unit = Math.min(w / 50, (h - 40) / 32);
     const to = ([x, y]: P): P => [w / 2 + (x - GAP / 2) * unit, (h - 30) / 2 - y * unit];
+    backdrop(view, '#0b1022', '#05070f', '#8aa0ff');
+    frame(view);
+    for (let x = 14; x < w; x += 28) for (let y = 14; y < h; y += 28) dot(view, [x, y], 0.8, '#8aa0ff', 0.22);
+    for (const [at, q] of [[0, p.q1], [GAP, p.q2]]) {
+      if (q) glow(view, to([at, 0]), unit * (6 + Math.abs(q)), q > 0 ? RED : BLUE, 0.35);
+    }
     const plus = Math.max(0, p.q1) + Math.max(0, p.q2);
     const minus = -Math.min(0, p.q1) - Math.min(0, p.q2);
     for (const [at, q] of [[0, p.q1], [GAP, p.q2]]) {
       // из плюса линии выходят всегда; в минус дорисовываем, только если минусов больше
       if (!q || (q < 0 && minus <= plus)) continue;
-      const count = 4 + Math.abs(q);
+      const count = 6 + Math.abs(q) * 2;
       for (let i = 0; i < count; i++) {
-        const points = fieldLine(p.q1, p.q2, at, ((i + 0.5) / count) * 2 * Math.PI, Math.sign(q));
-        view.ctx.globalAlpha = 0.45;
-        curve(view, points.map(to), YELLOW, 1.2);
-        view.ctx.globalAlpha = 1;
-        // бегущие точки: направление поля — от плюса к минусу
+        const points = fieldLine(p.q1, p.q2, at, ((i + 0.5) / count) * 2 * Math.PI, Math.sign(q)).map(to);
+        stroke(view, points, 'rgba(255,217,122,0.16)', 5);
+        stroke(view, points, 'rgba(255,224,150,0.8)', 1.3);
+        // стрелка на середине линии: от плюса к минусу
+        const k = Math.min(points.length - 2, Math.max(1, Math.round(points.length * 0.42)));
+        const a = Math.atan2(points[k + 1][1] - points[k][1], points[k + 1][0] - points[k][0]) + (q > 0 ? 0 : Math.PI);
+        const [x, y] = points[k];
+        fill(view, [[x + 6 * Math.cos(a), y + 6 * Math.sin(a)], [x - 5 * Math.cos(a - 0.7), y - 5 * Math.sin(a - 0.7)], [x - 5 * Math.cos(a + 0.7), y - 5 * Math.sin(a + 0.7)]], '#ffe096');
         const shift = Math.floor(t * 14) % 24;
-        for (let k = q > 0 ? shift : 23 - shift; k < points.length; k += 24) dot(view, to(points[k]), 1.8, YELLOW);
+        for (let j = q > 0 ? shift : 23 - shift; j < points.length; j += 24) glow(view, points[j], 5, '#fff2c4', 0.9);
       }
     }
+    line(view, ...to([0, 0]), ...to([GAP, 0]), 'rgba(255,255,255,0.25)', 1, [3, 5]);
     for (const [at, q] of [[0, p.q1], [GAP, p.q2]]) {
-      const c = to([at, 0]);
-      dot(view, c, 9 + Math.abs(q) * 0.7, q > 0 ? RED : q < 0 ? BLUE : '#666');
-      text(view, q > 0 ? `+${q}` : `${q}`, c[0], c[1] + 4, '#000');
+      const centre = to([at, 0]);
+      const r = 11 + Math.abs(q) * 0.8;
+      ball(view, centre, r, q > 0 ? '#ff6b5a' : q < 0 ? '#4aa3ff' : '#8a8f99');
+      c.fillStyle = 'rgba(0,0,0,0.45)';
+      c.beginPath();
+      c.arc(centre[0], centre[1], r * 0.62, 0, Math.PI * 2);
+      c.fill();
+      text(view, q > 0 ? `+${q}` : `${q}`, centre[0], centre[1] + 4, '#fff');
     }
-    line(view, ...to([0, 0]), ...to([GAP, 0]), '#444', 1, [3, 5]);
     const probe = to([p.x, 0]);
     const e = axisField(p.q1, p.q2, p.x);
-    ring(view, probe, 6, GREEN, 2);
-    const long = Math.sign(e) * Math.min(w * 0.22, 14 * Math.log10(1 + Math.abs(e) / 10));
-    if (!task || t >= 6) vector(view, probe, [probe[0] + long, probe[1]], GREEN);
+    const size = (v: number) => Math.sign(v) * Math.min(w * 0.2, 14 * Math.log10(1 + Math.abs(v) / 10));
+    ring(view, probe, 7, GREEN, 2);
+    dot(view, probe, 2.5, GREEN);
+    if (!task || t >= 6) {
+      // по отдельности: поле левого заряда, правого и их сумма
+      const e1 = (K * p.q1) / (p.x / 100) ** 2;
+      const e2 = -(K * p.q2) / ((GAP - p.x) / 100) ** 2;
+      vector(view, [probe[0], probe[1] - 16], [probe[0] + size(e1), probe[1] - 16], RED);
+      vector(view, [probe[0], probe[1] + 16], [probe[0] + size(e2), probe[1] + 16], BLUE);
+      vector(view, probe, [probe[0] + size(e), probe[1]], GREEN);
+    }
+    c.restore();
     caption(view, task && t < 6 ? `Щуп в ${p.x} см от левого заряда` : Math.abs(e) < 1 ? 'Здесь поле равно нулю' : `Поле в щупе: ${ru(Math.abs(e), 0)} В/м`);
   },
 
@@ -156,54 +183,94 @@ export const induction: Scene = {
 
   draw(view, p, t, task) {
     const { w, h } = view;
+    const c = view.ctx;
     const span = 0.15;
     const at = -span + (2 * span * Math.min(t, 6)) / 6;
     const px = (x: number) => w / 2 + (x / (span * 1.15)) * (w / 2);
-    const axis = h * 0.27;
-    const r = Math.min(h * 0.14, w * 0.14);
-    const turns = Math.round(p.N / 100) + 2;
-    const half = (i: number) => w / 2 + (i - (turns - 1) / 2) * 6;
-    const c = view.ctx;
-    // задняя половина витков, потом магнит, потом передняя
-    const arc = (x: number, front: boolean) => {
-      c.strokeStyle = front ? '#e0a35e' : '#7a5530';
-      c.lineWidth = 3;
-      c.beginPath();
-      c.ellipse(x, axis, r * 0.3, r, 0, front ? -Math.PI / 2 : Math.PI / 2, front ? Math.PI / 2 : Math.PI * 1.5);
-      c.stroke();
-    };
-    for (let i = 0; i < turns; i++) arc(half(i), false);
-    const mx = px(at);
-    const long = Math.max(34, w * 0.09);
-    c.fillStyle = BLUE;
-    c.fillRect(mx - long / 2, axis - 11, long / 2, 22);
-    c.fillStyle = RED;
-    c.fillRect(mx, axis - 11, long / 2, 22);
-    text(view, 'S', mx - long / 4, axis + 4, '#000');
-    text(view, 'N', mx + long / 4, axis + 4, '#000');
-    vector(view, [mx + long / 2 + 4, axis], [mx + long / 2 + 10 + p.v * 14, axis], GREEN);
-    for (let i = 0; i < turns; i++) arc(half(i), true);
-
+    const axis = h * 0.24;
+    const r = Math.min(h * 0.12, w * 0.14);
+    const turns = Math.round(p.N / 100) + 3;
+    const gap = Math.min(9, (w * 0.3) / turns);
+    const half = (i: number) => w / 2 + (i - (turns - 1) / 2) * gap;
     const now = emf(p.N, p.v, p.m, at) * 1000;
     const top = peak(p.N, p.v, p.m);
+    const hidden = task !== null && t < 6;
+    const power = hidden ? 0 : Math.min(1, Math.abs(now) / Math.max(60, top));
+    backdrop(view, '#141024', '#08070f', '#c89bff');
+    frame(view);
+    // стол
+    c.fillStyle = gradient(view, 0, axis + r + 14, 0, axis + r + 30, [[0, '#6b4a2f'], [1, '#33231a']]);
+    c.fillRect(0, axis + r + 14, w, 14);
+    const mx = px(at);
+    const long = Math.max(46, w * 0.12);
+    // поле магнита едет вместе с ним
+    for (const k of [0.45, 0.8, 1.2]) {
+      for (const side of [-1, 1]) {
+        c.strokeStyle = `rgba(150,190,255,${0.42 - k * 0.22})`;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.ellipse(mx, axis + side * long * k * 0.34, long * (0.55 + k * 0.4), long * k * 0.42, 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+    }
+    const turn = (x: number, front: boolean) => {
+      const paint = (color: string, width: number) => {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath();
+        c.ellipse(x, axis, r * 0.3, r, 0, front ? -Math.PI / 2 : Math.PI / 2, front ? Math.PI / 2 : Math.PI * 1.5);
+        c.stroke();
+      };
+      if (front) paint('#6e3c16', 5.5);
+      paint(front ? '#e39a52' : '#6d4526', 3.6);
+      if (front) paint('#ffd9a8', 1);
+    };
+    for (let i = 0; i < turns; i++) turn(half(i), false);
+    // магнит объёмный: тело, торец и блик
+    for (const [from, color, dark, name] of [[-long / 2, '#4aa3ff', '#1d4f8c', 'S'], [0, '#ff6b5a', '#8c2c22', 'N']] as const) {
+      c.fillStyle = gradient(view, 0, axis - 13, 0, axis + 13, [[0, color], [0.5, color], [1, dark]]);
+      c.fillRect(mx + from, axis - 13, long / 2, 26);
+      fill(view, [[mx + from, axis - 13], [mx + from + 6, axis - 19], [mx + from + long / 2 + 6, axis - 19], [mx + from + long / 2, axis - 13]], color);
+      line(view, mx + from + 3, axis - 8, mx + from + long / 2 - 3, axis - 8, 'rgba(255,255,255,0.35)', 2);
+      text(view, name, mx + from + long / 4, axis + 5, '#fff');
+    }
+    fill(view, [[mx + long / 2, axis - 13], [mx + long / 2 + 6, axis - 19], [mx + long / 2 + 6, axis + 7], [mx + long / 2, axis + 13]], '#8c2c22');
+    vector(view, [mx + long / 2 + 10, axis], [mx + long / 2 + 16 + p.v * 14, axis], GREEN);
+    for (let i = 0; i < turns; i++) turn(half(i), true);
+    // провода к лампочке, она горит тем ярче, чем больше напряжение
+    const lamp: P = [w - 40, axis - r * 0.45];
+    stroke(view, [[half(turns - 1), axis - r], [half(turns - 1), axis - r - 14], [lamp[0], axis - r - 14], [lamp[0], lamp[1] - 12]], '#b9783c', 2);
+    stroke(view, [[half(0), axis + r], [half(0), axis + r + 8], [lamp[0], axis + r + 8], [lamp[0], lamp[1] + 14]], '#b9783c', 2);
+    glow(view, lamp, 14 + power * 44, '#ffd97a', 0.15 + power * 0.75);
+    ball(view, lamp, 12, blend('#4a4a55', '#ffe9a0', power));
+    c.fillStyle = '#8a8f99';
+    c.fillRect(lamp[0] - 5, lamp[1] + 10, 10, 8);
+
+    // график напряжения
     const scale = Math.max(200, top * 1.15);
-    const mid = h * 0.68;
-    const tall = h * 0.2;
-    line(view, 12, mid, w - 12, mid, '#666');
-    line(view, w / 2, mid - tall, w / 2, mid + tall, '#444', 1, [3, 5]);
-    text(view, 'напряжение', 14, mid - tall - 6, YELLOW, 'left');
-    const hidden = task && t < 6;
-    if (!hidden) {
+    const mid = h * 0.7;
+    const tall = h * 0.18;
+    panel(view, 8, mid - tall - 22, w - 16, tall * 2 + 30, '#c89bff', 0.07);
+    for (const k of [-0.5, 0.5]) line(view, 14, mid - tall * k, w - 14, mid - tall * k, 'rgba(255,255,255,0.08)');
+    line(view, 14, mid, w - 14, mid, 'rgba(255,255,255,0.45)');
+    line(view, w / 2, mid - tall, w / 2, mid + tall, 'rgba(255,255,255,0.3)', 1, [3, 5]);
+    text(view, 'напряжение', 18, mid - tall - 8, YELLOW, 'left');
+    const wave = (till: number) => {
       const points: P[] = [];
-      for (let x = -span; x <= at + 1e-9; x += span / 90) points.push([px(x), mid - ((emf(p.N, p.v, p.m, x) * 1000) / scale) * tall]);
-      curve(view, points, YELLOW);
+      for (let x = -span; x <= till + 1e-9; x += span / 120) points.push([px(x), mid - ((emf(p.N, p.v, p.m, x) * 1000) / scale) * tall]);
+      return points;
+    };
+    if (!hidden) {
+      stroke(view, wave(span), 'rgba(255,217,122,0.25)', 1.5, [4, 5]);
+      const drawn = wave(at);
+      if (drawn.length > 1) {
+        fill(view, [[drawn[0][0], mid], ...drawn, [drawn[drawn.length - 1][0], mid]], 'rgba(255,217,122,0.18)');
+        stroke(view, drawn, YELLOW, 2.5);
+      }
+      glow(view, [px(at), mid - (now / scale) * tall], 12, '#ffd97a', 0.9);
       dot(view, [px(at), mid - (now / scale) * tall], 4, YELLOW);
     }
-    // стрелка гальванометра
-    const dial: P = [w - 46, h * 0.1 + 22];
-    ring(view, dial, 24, '#888', 1.5);
-    const swing = hidden ? 0 : (now / scale) * 1.2;
-    line(view, dial[0], dial[1], dial[0] + Math.sin(swing) * 20, dial[1] - Math.cos(swing) * 20, YELLOW, 2);
+    c.restore();
     caption(view, hidden ? 'Двигаем магнит сквозь катушку' : t >= 6 || !t ? `Пик напряжения ${ru(top, 0)} мВ` : `Сейчас ${ru(now, 0)} мВ`);
   },
 
@@ -290,6 +357,12 @@ export const slits: Scene = {
     const gap = 10 + p.d * 40;
     const wide = 3 + p.a * 60;
     const wave = 7 + (p.wl - 400) / 40;
+    backdrop(view, '#07101c', '#04070d', '#7cc4ff');
+    frame(view);
+    view.ctx.save();
+    view.ctx.beginPath();
+    view.ctx.rect(0, mid - h * 0.21, screen, h * 0.42);
+    view.ctx.clip();
     // волна слева и два источника в щелях
     for (let x = wall - 6; x > 8; x -= wave) line(view, x - ((clock * 14) % wave), mid - h * 0.18, x - ((clock * 14) % wave), mid + h * 0.18, color, 1);
     for (const side of [-1, 1]) wavesFrom(view, wall, mid + (side * gap) / 2, screen - wall, wave, clock * 14, color);
@@ -298,7 +371,9 @@ export const slits: Scene = {
     for (const [from, till] of [[mid - h * 0.2, y1 - wide / 2], [y1 + wide / 2, y2 - wide / 2], [y2 + wide / 2, mid + h * 0.2]]) {
       if (till > from) line(view, wall, from, wall, till, '#999', 4);
     }
-    line(view, screen, mid - h * 0.2, screen, mid + h * 0.2, BLUE, 3);
+    view.ctx.restore();
+    glow(view, [screen, mid], h * 0.2, '#7cc4ff', 0.18);
+    line(view, screen, mid - h * 0.2, screen, mid + h * 0.2, BLUE, 4);
     line(view, wall - 12, y1, wall - 12, y2, GREEN, 2);
 
     // что видно на экране: полоса ±15 мм и график яркости
@@ -310,6 +385,7 @@ export const slits: Scene = {
     const base = h - 56;
     const tall = base - top - band - 16;
     const y = (x: number) => ((x - w / 2) / (right - left)) * 30;
+    panel(view, 8, top - 20, w - 16, base - top + 44, '#7cc4ff', 0.06);
     if (shown) {
       const c = view.ctx;
       c.fillStyle = color;
@@ -330,8 +406,12 @@ export const slits: Scene = {
     }
     text(view, 'мм на экране', right, top - 6, undefined, 'right');
     caption(view, shown ? `Светлые полосы через ${ru(fringe(p.wl, p.L, p.d), 2)} мм` : 'Что получится на экране?');
-    dot(view, [wall, y1], 2.5, color);
-    dot(view, [wall, y2], 2.5, color);
+    for (const at of [y1, y2]) {
+      view.ctx.globalAlpha = 0.9;
+      dot(view, [wall, at], 3, color);
+      view.ctx.globalAlpha = 1;
+    }
+    view.ctx.restore();
   },
 
   alive: true,

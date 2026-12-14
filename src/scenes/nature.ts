@@ -1,8 +1,12 @@
 // Нервный импульс, вулканы и чёрная дыра.
 import { line, text } from '../draw.ts';
+import { ball, blend, glow } from './chem-art.ts';
+import { conifer, fill, frame, gradient, jagged, puff, stroke, trace } from './land-art.ts';
+import { noise, starfield } from './sky.ts';
+import { backdrop, panel } from './themes.ts';
 import { n, pick, ru } from '../tex.ts';
 import type { Scene } from '../types.ts';
-import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, red, ring, yellow, type P } from './common.ts';
+import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, dot, green, red, ring, yellow, type P } from './common.ts';
 import { caption } from './euclid.ts';
 
 // ——— Нервный импульс ———
@@ -61,56 +65,93 @@ export const nerve: Scene = {
 
   draw(view, p, t) {
     const { w, h } = view;
+    const c = view.ctx;
     const fires = p.stim >= MIN_STIMULUS;
-    const axon = h * 0.26;
-    const from = w * 0.14;
-    const till = w - 20;
-    const thick = 6 + p.d * 0.8;
-    // тело клетки с отростками
-    for (let i = 0; i < 6; i++) {
-      const a = Math.PI * (0.55 + i * 0.18);
-      line(view, from - 16, axon, from - 16 + Math.cos(a) * 34, axon + Math.sin(a) * 34, '#c9a77a', 3);
-    }
-    dot(view, [from - 16, axon], 16, '#c9a77a');
-    dot(view, [from - 16, axon], 6, '#6b4f35');
-    line(view, from, axon, till, axon, '#8c7355', thick);
-    if (p.myelin) {
-      const piece = (till - from) / 7;
-      for (let i = 0; i < 7; i++) line(view, from + i * piece + 4, axon, from + (i + 1) * piece - 4, axon, BLUE, thick + 8);
-    }
-    // где импульс сейчас: путь занимает тем меньше экранного времени, чем быстрее волокно
+    const axon = h * 0.25;
+    const from = w * 0.17;
+    const till = w - 46;
+    const thick = 7 + p.d * 0.7;
     const travel = 1 + 6 * Math.min(1, Math.sqrt(1 / nerveSpeed(p.d, p.myelin)));
     const k = Math.min(1, t / travel);
+    backdrop(view, '#170f1f', '#0a070f', '#ff9ac2');
+    frame(view);
+    for (let i = 0; i < 60; i++) glow(view, [noise(i) * w, noise(i + 90) * h * 0.45], 4 + noise(i + 7) * 9, '#7a5a9a', 0.18);
+    // тело клетки: ветвящиеся отростки и ядро
+    const soma: P = [from - 24, axon];
+    const branch = (a: number, len: number, width: number, x: number, y: number, deep: number) => {
+      const end: P = [x + Math.cos(a) * len, y + Math.sin(a) * len];
+      stroke(view, [[x, y], [x + Math.cos(a + 0.25) * len * 0.5, y + Math.sin(a + 0.25) * len * 0.5], end], '#d9a577', width);
+      if (deep) for (const turn of [-0.55, 0.5]) branch(a + turn, len * 0.62, width * 0.6, ...end, deep - 1);
+    };
+    const reach = Math.min(30, w * 0.055);
+    for (let i = 0; i < 6; i++) branch(Math.PI * (0.52 + i * 0.19), reach, 4.5, soma[0], soma[1], 1);
+    glow(view, soma, 34, '#ffc08a', 0.35);
+    ball(view, soma, 19, '#d9a577');
+    ball(view, soma, 8, '#8a5a8a');
+    // аксон и окончания
+    const tube = (x0: number, x1: number, size: number, color: string, dark: string) => {
+      c.fillStyle = gradient(view, 0, axon - size / 2, 0, axon + size / 2, [[0, color], [0.45, color], [1, dark]]);
+      c.beginPath();
+      c.roundRect(x0, axon - size / 2, Math.max(1, x1 - x0), size, size / 2);
+      c.fill();
+      line(view, x0 + size / 2, axon - size * 0.26, x1 - size / 2, axon - size * 0.26, 'rgba(255,255,255,0.3)', Math.max(1, size * 0.12));
+    };
+    tube(soma[0] + 14, till, thick, '#e8b88a', '#8a5f45');
+    for (const dy of [-22, 0, 22]) {
+      stroke(view, [[till - 6, axon], [till + 14, axon + dy * 0.6], [till + 28, axon + dy]], '#d9a577', 3);
+      ball(view, [till + 30, axon + dy], 6, '#e8b88a');
+    }
+    const pieces = 6;
+    const piece = (till - from) / pieces;
+    if (p.myelin) for (let i = 0; i < pieces; i++) tube(from + i * piece + 4, from + (i + 1) * piece - 4, thick + 12, '#9fd0ff', '#2f5f9a');
+
     if (t > 0) {
-      if (fires) {
-        const x = from + (till - from) * k;
-        dot(view, [x, axon], thick + 6, YELLOW, 0.3);
-        dot(view, [x, axon], thick / 2 + 2, YELLOW);
-      } else {
-        dot(view, [from + Math.min(k, 0.15) * (till - from), axon], thick / 2 + 2, YELLOW, Math.max(0, 1 - t / 1.5));
+      // с миелином импульс перепрыгивает от перехвата к перехвату
+      const spot = p.myelin ? Math.floor(k * pieces) / pieces : k;
+      const x = from + (till - from) * (fires ? spot : Math.min(k, 0.12));
+      const fade = fires ? 1 : Math.max(0, 1 - t / 1.5);
+      glow(view, [x, axon], thick + 26, '#ffd97a', 0.75 * fade);
+      glow(view, [x, axon], thick + 6, '#ffffff', 0.9 * fade);
+      if (fires && k < 1) {
+        // ионы натрия входят внутрь там, где открылись каналы
+        for (let i = 0; i < 10; i++) {
+          const q = (t * 3 + i / 10) % 1;
+          const side = i % 2 ? 1 : -1;
+          dot(view, [x + (noise(i + 4) - 0.5) * 26, axon + side * (thick / 2 + 22) * (1 - q)], 2.2, '#7cffb2', q);
+        }
+        if (p.myelin && spot > 0) {
+          const before = from + (till - from) * (spot - 1 / pieces);
+          stroke(view, [[before, axon - thick - 6], [(before + x) / 2, axon - thick - 24], [x, axon - thick - 6]], 'rgba(255,217,122,0.7)', 1.5, [4, 4]);
+        }
       }
     }
-    line(view, from + 6, axon - 46, from + 6, axon - thick, RED, 2);
-    text(view, `+${p.stim} мВ`, from + 6, axon - 52, RED);
-    text(view, '1 м', (from + till) / 2, axon + thick + 22);
+    line(view, from + 2, axon - 52, from + 2, axon - thick, RED, 2);
+    fill(view, [[from - 3, axon - thick - 8], [from + 7, axon - thick - 8], [from + 2, axon - thick]], RED);
+    text(view, `+${p.stim} мВ`, from + 2, axon - 58, RED);
+    line(view, from, axon + thick + 22, till, axon + thick + 22, 'rgba(255,255,255,0.35)');
+    for (const x of [from, till]) line(view, x, axon + thick + 17, x, axon + thick + 27, 'rgba(255,255,255,0.35)');
+    text(view, '1 м', (from + till) / 2, axon + thick + 38);
 
     // напряжение на мембране в начале волокна
     const left = 44;
     const right = w - 16;
-    const top = h * 0.46;
-    const base = h - 56;
+    const top = h * 0.5;
+    const base = h - 58;
     const y = (mv: number) => base - ((mv + 90) / 130) * (base - top);
+    panel(view, 8, top - 26, w - 16, base - top + 48, '#ff9ac2', 0.06);
     for (const mv of [REST, THRESHOLD, 0, 40]) {
-      line(view, left, y(mv), right, y(mv), mv === THRESHOLD ? PURPLE : '#333', 1, mv === THRESHOLD ? [5, 5] : []);
+      line(view, left, y(mv), right, y(mv), mv === THRESHOLD ? PURPLE : 'rgba(255,255,255,0.1)', 1, mv === THRESHOLD ? [5, 5] : []);
       text(view, `${mv}`, left - 6, y(mv) + 4, undefined, 'right');
     }
-    text(view, 'мВ', left, top - 8, undefined, 'left');
+    text(view, 'мВ', left, top - 10, undefined, 'left');
     text(view, 'мс', right, base + 16, undefined, 'right');
     for (let ms = 0; ms <= 5; ms++) text(view, `${ms}`, left + ((right - left - 24) * ms) / 5, base + 16);
     const shown = t > 0 ? Math.min(5, t) : 5;
     const points: P[] = [];
     for (let ms = 0; ms <= shown + 1e-9; ms += 0.05) points.push([left + ((right - left - 24) * ms) / 5, y(membrane(ms, p.stim))]);
-    curve(view, points, YELLOW);
+    stroke(view, points, 'rgba(255,217,122,0.25)', 7);
+    stroke(view, points, YELLOW, 2.2);
+    c.restore();
     caption(view, !fires ? 'Ниже порога: импульса нет' : t >= travel ? `Дошёл: 1 м за ${ru(1000 / nerveSpeed(p.d, p.myelin))} мс` : 'Порог пройден: импульс пошёл');
   },
 
@@ -163,57 +204,158 @@ export const volcano: Scene = {
 
   draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
-    const hidden = task !== null && t < 7;
-    const kind = hidden ? 2 : eruption(p.si, p.gas);
     const c = view.ctx;
-    const ground = h - 90;
+    const hidden = task !== null && t < 7;
+    const kind = hidden ? 0 : eruption(p.si, p.gas);
+    const live = t > 0 && !hidden;
+    const grow = live ? Math.min(1, t / 4) : 0;
+    const ash = live && kind > 1 ? grow * (kind === 3 ? 1 : 0.45) : 0;
+    const ground = h * 0.74;
     const mid = w / 2;
     // щит низкий и широкий, конус из густой лавы — крутой
-    const half = Math.min(w * 0.46, h * (p.si < 55 ? 0.75 : p.si < 65 ? 0.52 : 0.42));
-    const tall = h * (p.si < 55 ? 0.2 : p.si < 65 ? 0.34 : 0.4);
+    const half = Math.min(w * 0.5, h * (p.si < 55 ? 0.95 : p.si < 65 ? 0.62 : 0.5));
+    const tall = h * (p.si < 55 ? 0.22 : p.si < 65 ? 0.35 : 0.4);
     const top = ground - tall;
-    const mouth = 12;
-    c.fillStyle = '#4a382c';
-    c.beginPath();
-    c.moveTo(mid - half, ground);
-    c.lineTo(mid - mouth, top);
-    c.lineTo(mid, top + 12);
-    c.lineTo(mid + mouth, top);
-    c.lineTo(mid + half, ground);
-    c.fill();
-    c.fillStyle = '#2a211a';
+    const mouth = Math.max(10, half * (p.si < 55 ? 0.09 : 0.11));
+    frame(view);
+    c.fillStyle = gradient(view, 0, 0, 0, ground, [[0, blend('#0d1430', '#14101a', ash)], [0.55, blend('#35406e', '#3a2a30', ash)], [1, blend('#e28a5e', '#a8462a', ash)]]);
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) dot(view, [noise(i) * w, noise(i + 77) * h * 0.3], 0.8, '#ffffff', (0.3 + 0.3 * Math.sin(clock * 2 + i)) * (1 - ash));
+    fill(view, jagged([[0, ground], [0, ground - h * 0.1], [w * 0.16, ground - h * 0.17], [w * 0.3, ground - h * 0.06], [w * 0.62, ground - h * 0.08], [w * 0.82, ground - h * 0.2], [w, ground - h * 0.12], [w, ground]], h * 0.035, 5), blend('#2a2a4a', '#241a20', ash));
+
+    // склоны вулкана
+    const side = (dir: number): P[] => jagged([[mid + dir * mouth, top], [mid + dir * (mouth + (half - mouth) * 0.3), top + tall * 0.44], [mid + dir * (mouth + (half - mouth) * 0.62), top + tall * 0.77], [mid + dir * half, ground]], tall * 0.06, dir > 0 ? 40 : 80, 7);
+    const left = side(-1);
+    const right = side(1);
+    const body: P[] = [...[...left].reverse(), [mid - mouth * 0.4, top + 9], [mid + mouth * 0.4, top + 11], ...right];
+    fill(view, body, gradient(view, 0, top, 0, ground, [[0, '#3d2a26'], [0.5, '#5a3d2e'], [1, '#3f3a2c']]));
+    c.save();
+    trace(view, body);
+    c.clip();
+    // слои старых извержений: лава и пепел
+    for (let i = 1; i < 9; i++) {
+      const y = top + i * tall * 0.17;
+      stroke(view, jagged([[mid - half, y + tall * 0.55], [mid, y - tall * 0.06], [mid + half, y + tall * 0.55]], 5, i * 13, 9), i % 2 ? 'rgba(180,110,80,0.28)' : 'rgba(20,12,10,0.35)', i % 2 ? 4 : 7);
+    }
+    fill(view, [[mid, top], [mid + half, ground], [mid + half * 0.28, ground]], 'rgba(10,6,14,0.32)');
+    c.restore();
+    stroke(view, left, 'rgba(255,190,140,0.55)', 1.5);
+    stroke(view, right, 'rgba(255,190,140,0.2)', 1.5);
+
+    // земля в разрезе
+    c.fillStyle = gradient(view, 0, ground, 0, h, [[0, '#4a382a'], [0.35, '#33241c'], [1, '#1c1310']]);
     c.fillRect(0, ground, w, h - ground);
-    // очаг и жерло
-    c.fillStyle = '#c2451e';
+    for (let i = 0; i < 4; i++) stroke(view, jagged([[0, ground + 10 + i * h * 0.055], [w * 0.5, ground + 16 + i * h * 0.062], [w, ground + 8 + i * h * 0.055]], 9, i * 31, 14), i % 2 ? 'rgba(140,100,70,0.35)' : 'rgba(0,0,0,0.35)', 3);
+    stroke(view, [[0, ground], [w, ground]], '#5f7a3e', 3);
+    for (let i = 0; i < 26; i++) {
+      const x = noise(i + 210) * w;
+      if (Math.abs(x - mid) > half * 0.86) conifer(view, x, ground + 2, 12 + noise(i + 220) * 14, '#1f3d2c');
+    }
+    for (const x of [w * 0.07, w * 0.11, w * 0.91]) {
+      if (Math.abs(x - mid) < half * 0.9) continue;
+      c.fillStyle = '#c9b393';
+      c.fillRect(x - 6, ground - 8, 12, 9);
+      fill(view, [[x - 8, ground - 8], [x, ground - 16], [x + 8, ground - 8]], '#8a3b2c');
+      c.fillStyle = '#ffd97a';
+      c.fillRect(x - 2, ground - 5, 3, 3);
+    }
+
+    // очаг магмы и жерло
+    const chamber: P = [mid, h * 0.89];
+    const wideR = Math.min(w * 0.24, 130);
+    glow(view, chamber, wideR * 1.5, '#ff6a1f', 0.45);
+    c.fillStyle = gradient(view, 0, chamber[1] - h * 0.07, 0, chamber[1] + h * 0.07, [[0, '#ff8a2a'], [0.5, '#d8431a'], [1, '#7a1c0c']]);
     c.beginPath();
-    c.ellipse(mid, ground + 36, Math.min(70, w * 0.18), 22, 0, 0, Math.PI * 2);
+    c.ellipse(chamber[0], chamber[1], wideR, h * 0.065, 0, 0, Math.PI * 2);
     c.fill();
-    line(view, mid, ground + 20, mid, top + 10, '#c2451e', 10);
+    for (let i = 0; i < 14; i++) {
+      const a = clock * (0.25 + noise(i) * 0.3) * (i % 2 ? 1 : -1) + noise(i + 3) * 6.28;
+      glow(view, [chamber[0] + Math.cos(a) * wideR * 0.7 * noise(i + 9), chamber[1] + Math.sin(a) * h * 0.04], 6 + noise(i + 5) * 8, '#ffd27a', 0.6);
+    }
+    const pipe = (y: number) => mid + Math.sin(y * 0.055) * 4;
+    const channel: P[] = [];
+    for (let y = chamber[1] - h * 0.055; y > top + 8; y -= 8) channel.push([pipe(y), y]);
+    channel.push([mid, top + 8]);
+    stroke(view, channel, 'rgba(255,100,30,0.35)', mouth * 1.5);
+    stroke(view, channel, '#e8561c', mouth * 0.8);
+    stroke(view, channel, '#ffb13d', mouth * 0.3);
     const bubbles = Math.round(p.gas * 4);
     for (let i = 0; i < bubbles; i++) {
-      const k = (clock * (p.si < 55 ? 0.35 : 0.12) + i / bubbles) % 1;
-      dot(view, [mid + Math.sin(i * 7) * 3, ground + 30 - k * (ground + 30 - top - 10)], 1.5 + k * 2.5, BLUE);
+      const k = (clock * (p.si < 55 ? 0.3 : 0.11) + i / bubbles) % 1;
+      const y = chamber[1] - k * (chamber[1] - top - 14);
+      ball(view, [pipe(y) + Math.sin(i * 7) * mouth * 0.2, y], 1.5 + k * 2.8, '#bfe4ff');
     }
-    if (t > 0 && !hidden) {
-      const grow = Math.min(1, t / 4);
+    glow(view, [mid, top + 4], mouth * 3 + Math.sin(clock * 5) * 3, '#ff7a2f', 0.75);
+
+    // пока тихо — лёгкий дымок
+    if (!live) {
+      for (let i = 0; i < 8; i++) {
+        const k = (clock * 0.09 + i / 8) % 1;
+        puff(view, [mid + k * k * w * 0.12 + Math.sin(i * 3 + clock) * 4, top - 4 - k * h * 0.22], 6 + k * 18, '#d8d4de', '#8a8494', 0.55 * (1 - k));
+      }
+    } else {
+      const flow = (points: P[], reach: number, width: number) => {
+        const part = points.slice(0, Math.max(2, Math.round(points.length * reach))).map(([x, y]): P => [x, y + 2]);
+        stroke(view, part, 'rgba(255,110,20,0.35)', width * 2.6);
+        stroke(view, part, '#ff5a14', width);
+        stroke(view, part, '#ffd24a', width * 0.4, [10, 9], -clock * (p.si < 55 ? 26 : 8));
+        glow(view, part[part.length - 1], width * 2.4, '#ff7a2f', 0.8);
+      };
       if (kind < 3) {
-        // потоки лавы по склонам: жидкая уходит дальше
-        const reach = grow * (p.si < 55 ? 0.95 : p.si < 65 ? 0.6 : 0.3);
-        for (const side of [-1, 1]) {
-          line(view, mid + side * mouth, top, mid + side * (mouth + (half - mouth) * reach), top + tall * reach, '#ff6a1f', p.si < 55 ? 7 : 11);
+        const reach = grow * (p.si < 55 ? 1 : p.si < 65 ? 0.62 : 0.35);
+        flow(left, reach, p.si < 55 ? 6 : 9);
+        flow(right, reach * 0.82, p.si < 55 ? 5 : 8);
+        // фонтан лавы
+        for (let i = 0; i < (kind === 1 ? 46 : 30); i++) {
+          const k = (clock * (0.7 + noise(i) * 0.5) + noise(i + 11)) % 1;
+          const x = mid + (noise(i + 22) - 0.5) * k * half * (kind === 1 ? 0.5 : 0.9);
+          const y = top - (noise(i + 33) * 0.6 + 0.4) * tall * (kind === 1 ? 0.55 : 0.7) * 4 * k * (1 - k) * grow;
+          glow(view, [x, y], 5, '#ff7a2f', 0.8);
+          dot(view, [x, y], 2.4 * (1 - k * 0.5), '#ffe08a');
         }
       }
-      const count = [14, 60, 220][kind - 1];
-      const height = [h * 0.12, h * 0.26, top - 20][kind - 1];
-      for (let i = 0; i < count; i++) {
-        const k = (clock * 0.4 + i * 0.618) % 1;
-        const spread = Math.sin(i * 12.9) * (6 + k * k * (kind === 3 ? w * 0.28 : w * 0.08));
-        const y = top - k * height * grow;
-        if (kind === 3) dot(view, [mid + spread, y], 3 + k * 9, '#9a938c', 0.35);
-        else dot(view, [mid + spread, y], 2.5, i % 3 || kind === 1 ? '#ffb03a' : '#9a938c');
+      if (kind > 1) {
+        const big = kind === 3;
+        const height = (big ? top - h * 0.1 : top * 0.42) * grow;
+        // столб пепла: клубы растут с высотой и расходятся зонтиком
+        const count = big ? 150 : 46;
+        const scale = Math.min(1.4, Math.max(0.7, h / 360));
+        for (let i = 0; i < count; i++) {
+          const k = (clock * (big ? 0.16 : 0.12) + i / count) % 1;
+          const umbrella = big ? Math.max(0, k - 0.66) * 2.4 : 0;
+          const x = mid + Math.sin(i * 12.9) * (mouth * 0.6 + k * half * (big ? 0.3 : 0.18) + umbrella * w * 0.3);
+          const y = top - Math.min(k, 0.82) * height * 1.2 + Math.cos(i * 4.1) * 8;
+          puff(view, [x, y], ((big ? 11 : 8) + k * (big ? 30 : 20) * grow) * scale, blend('#c8bcb4', '#8f8890', k), blend('#4a3f42', '#2e2a34', k), 0.92 * (1 - Math.max(0, k - 0.8) * 4));
+        }
+        glow(view, [mid, top - height * 0.12], mouth * 4, '#ff7a2f', 0.6);
+        // раскалённые бомбы по дугам
+        for (let i = 0; i < (big ? 18 : 8); i++) {
+          const k = (clock * (0.45 + noise(i) * 0.3) + noise(i + 90)) % 1;
+          const dir = noise(i + 91) - 0.5;
+          const path = (q: number): P => [mid + dir * q * half * 1.7, top - (0.45 + noise(i + 92) * 0.55) * tall * 4 * q * (1 - q * 0.82) * grow];
+          stroke(view, [path(Math.max(0, k - 0.08)), path(k)], 'rgba(255,140,50,0.7)', 2);
+          dot(view, path(k), 2.6, '#ffd24a');
+        }
+        if (big) {
+          // раскалённая туча катится по склону
+          for (const slope of [left, right]) {
+            for (let i = 0; i < 44; i++) {
+              const k = ((clock * 0.14 + i / 44) % 1) * grow;
+              const q = slope[Math.floor(k * (slope.length - 1))];
+              puff(view, [q[0] + Math.sin(i * 5.3) * 6, q[1] + 1 - noise(i + 130) * k * 12], 4 + k * 13 + noise(i + 140) * 4, '#998c86', '#4a3e40', 0.42 * (1 - k * 0.5));
+            }
+          }
+          if (Math.sin(clock * 9) > 0.93) {
+            const x = mid + Math.sin(Math.floor(clock * 3) * 8) * half * 0.35;
+            const y = top - height * 0.75;
+            stroke(view, jagged([[x, y], [x + 14, y + 26], [x - 4, y + 44], [x + 10, y + 72]], 10, Math.floor(clock * 3), 3), '#f4f0ff', 2);
+            glow(view, [x, y + 30], 60, '#d8ccff', 0.45);
+          }
+        }
       }
     }
-    caption(view, hidden ? 'Что случится, когда магма дойдёт до верха?' : `${rock(p.si)}: ${KIND[kind - 1]}`);
+    c.restore();
+    caption(view, hidden ? 'Что случится, когда магма дойдёт до верха?' : `${rock(p.si)}: ${KIND[eruption(p.si, p.gas) - 1]}`);
   },
 
   judge(p, task) {
@@ -305,22 +447,36 @@ export const blackHole: Scene = {
 
   draw(view, p, t, task) {
     const { w, h } = view;
-    const unit = Math.min(w / 20, (h - 40) / 17);
+    const c = view.ctx;
+    const unit = Math.min(w / 20, (h - 40) / 16);
     const mid: P = [w / 2, (h - 30) / 2];
     const to = ([x, y]: P): P => [mid[0] + x * unit, mid[1] - y * unit];
-    for (let i = 0; i < 90; i++) dot(view, [(Math.abs(Math.sin(i * 127.1)) * 997) % w, (Math.abs(Math.sin(i * 311.7)) * 683) % h], 0.8, '#fff', 0.45);
-    view.ctx.globalAlpha = 0.35;
-    for (const b of BUNDLE) curve(view, ray(b).points.map(to), BLUE, 1);
-    view.ctx.globalAlpha = 1;
-    ring(view, mid, 1.5 * unit, RED, 1);
-    dot(view, mid, unit, '#000');
-    ring(view, mid, unit, '#ffb35c', 2);
+    c.save();
+    frame(view);
+    c.fillStyle = '#02030a';
+    c.fillRect(0, 0, w, h);
+    starfield(view, t);
+    // свечение у самой тени
+    glow(view, mid, unit * 4.5, '#ff8a3a', 0.28);
+    glow(view, mid, unit * 2, '#ffd9a0', 0.55);
+    for (const b of BUNDLE) stroke(view, ray(b).points.map(to), 'rgba(124,196,255,0.4)', 1.2);
+    dot(view, mid, unit, '#000000');
+    ring(view, mid, unit + 3, 'rgba(255,170,80,0.35)', 6);
+    ring(view, mid, unit + 1, '#ffd9a0', 2);
+    c.setLineDash([5, 5]);
+    ring(view, mid, 1.5 * unit, RED, 1.2);
+    c.setLineDash([]);
     const mine = ray(p.b);
     const count = Math.max(2, Math.round(mine.points.length * (t > 0 ? Math.min(1, t / 6) : 1)));
     const shown = mine.points.slice(0, count).map(to);
-    curve(view, shown, YELLOW, 2.5);
-    dot(view, shown[shown.length - 1], 4, YELLOW);
-    text(view, `${ru(horizon(p.M), 1)} км`, mid[0], mid[1] + unit + 16, '#ffb35c');
+    stroke(view, shown, 'rgba(255,217,122,0.3)', 8);
+    stroke(view, shown, YELLOW, 2.5);
+    glow(view, shown[shown.length - 1], 14, '#fff2c4', 0.95);
+    dot(view, shown[shown.length - 1], 3.5, '#fff8e0');
+    ball(view, [14, to([0, p.b])[1]], 7, '#fff0c0');
+    text(view, `${ru(horizon(p.M), 1)} км`, mid[0], mid[1] + 1.5 * unit + 18, '#ffd9a0');
+    c.restore();
+    c.restore();
     caption(view, task ? `Масса: ${p.M} солнечных` : mine.captured ? 'Луч ушёл под горизонт' : `Луч повернул на ${ru(mine.bend, 0)}°`);
   },
 

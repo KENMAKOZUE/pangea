@@ -2,9 +2,11 @@
 import { line, text, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
 import type { Scene } from '../types.ts';
-import { GREEN, RED, YELLOW, curve, green, rad, red, ring, vector, yellow, type P } from './common.ts';
+import { GREEN, RED, YELLOW, curve, dot, green, rad, red, ring, vector, yellow, type P } from './common.ts';
 import { ball, blend, glow, tint } from './chem-art.ts';
 import { caption } from './euclid.ts';
+import { cloud, conifer, fill, frame, gradient, jagged, smooth, stroke, trace } from './land-art.ts';
+import { tr } from '../i18n.ts';
 import { earth, noise, starfield, sun } from './sky.ts';
 import { backdrop, near, panel } from './themes.ts';
 
@@ -396,7 +398,10 @@ export const seasons: Scene = {
 
 export const PHASES = ['испарение', 'конденсация', 'осадки', 'сток'];
 /** Где на картинке идёт каждый процесс (доли ширины и высоты). */
-const SPOTS: P[] = [[0.2, 0.56], [0.46, 0.17], [0.72, 0.4], [0.56, 0.72]];
+const SPOTS: P[] = [[0.17, 0.52], [0.42, 0.14], [0.68, 0.29], [0.57, 0.6]];
+/** Поверхность суши и морского дна, доли ширины и высоты. */
+const LAND: P[] = [[0, 0.9], [0.14, 0.86], [0.28, 0.76], [0.38, 0.668], [0.45, 0.645], [0.54, 0.6], [0.62, 0.52], [0.69, 0.42], [0.75, 0.31], [0.8, 0.21], [0.85, 0.32], [0.89, 0.37], [0.94, 0.31], [1.02, 0.43]];
+const RIVER: P[] = [[0.775, 0.34], [0.755, 0.43], [0.695, 0.485], [0.665, 0.56], [0.57, 0.605], [0.49, 0.655], [0.425, 0.668]];
 
 export const water: Scene = {
   alive: true,
@@ -432,60 +437,151 @@ export const water: Scene = {
 
   draw(view, p, _t, task, clock = 0) {
     const { w, h } = view;
+    const c = view.ctx;
+    const at = ([fx, fy]: P): P => [fx * w, fy * h];
     const heat = (p.sun - 1) / 4;
-    sky(view, blend('#1a2a52', '#2f6fc0', heat), blend('#7f9ac0', '#bfe4ff', heat), h);
-    sun(view, [w * 0.1, h * 0.14], 14 + p.sun * 3);
-    // гора и река
-    poly(view, [[w * 0.45, h * 0.78], [w * 0.8, h * 0.3], [w * 1.05, h * 0.78]], '#5c6b4e');
-    poly(view, [[w * 0.64, h * 0.52], [w * 0.8, h * 0.3], [w * 0.93, h * 0.51], [w * 0.84, h * 0.47], [w * 0.77, h * 0.53], [w * 0.71, h * 0.46]], p.air < 0 ? '#f4f8ff' : p.air < 8 ? '#dfe8f2' : '#8a9478');
-    view.ctx.fillStyle = '#4c7a3e';
-    view.ctx.fillRect(0, h * 0.76, w, h * 0.24);
-    const river: P[] = Array.from({ length: 30 }, (_, i) => {
-      const k = i / 29;
-      return [w * (0.76 - 0.36 * k) + Math.sin(k * 9) * 10, h * (0.53 + 0.27 * k)];
-    });
-    curve(view, river, '#3f8fd0', 9);
-    for (let i = 0; i < 9; i++) {
-      const k = (clock * 0.16 * p.sun * 0.5 + i / 9) % 1;
-      const q = river[Math.floor(k * 29)];
-      glow(view, q, 6, '#e8f6ff', 0.9);
+    const sea = h * 0.67;
+    const unit = Math.min(w, h);
+    frame(view);
+    c.fillStyle = gradient(view, 0, 0, 0, sea, [[0, blend('#17264a', '#1f5fae', heat)], [0.6, blend('#4a6a9a', '#6fb0ea', heat)], [1, blend('#c9b7b0', '#ffe2b8', heat)]]);
+    c.fillRect(0, 0, w, h);
+    const sunAt: P = [w * 0.09, h * 0.13];
+    for (let i = 0; i < 7; i++) {
+      // лучи, падающие на океан
+      const x = w * (0.02 + i * 0.055);
+      fill(view, [sunAt, [x, sea], [x + w * 0.018, sea]], `rgba(255,224,150,${0.02 + heat * 0.05})`);
     }
+    sun(view, sunAt, unit * (0.035 + p.sun * 0.008));
+
+    // дальние хребты в дымке
+    fill(view, jagged([at([0.3, 0.67]), at([0.47, 0.46]), at([0.56, 0.55]), at([0.66, 0.38]), at([0.82, 0.52]), at([0.92, 0.27]), at([1.02, 0.4]), at([1.02, 0.67])], h * 0.03, 3), 'rgba(92,116,160,0.55)');
+    fill(view, jagged([at([0.4, 0.67]), at([0.58, 0.5]), at([0.7, 0.58]), at([0.9, 0.44]), at([1.02, 0.55]), at([1.02, 0.67])], h * 0.025, 9), 'rgba(62,92,120,0.7)');
+
     // океан
-    view.ctx.fillStyle = '#2a6fb0';
-    view.ctx.beginPath();
-    view.ctx.moveTo(0, h);
-    for (let x = 0; x <= w * 0.44; x += 8) view.ctx.lineTo(x, h * 0.72 + Math.sin(x * 0.06 + clock * 2) * 3);
-    view.ctx.lineTo(w * 0.44, h);
-    view.ctx.fill();
-    // пар поднимается и собирается в облако
-    for (let i = 0; i < p.sun * 9; i++) {
-      const k = (clock * (0.09 + 0.02 * p.sun) + noise(i)) % 1;
-      const x = w * (0.04 + noise(i + 20) * 0.34) + k * k * w * 0.2 + Math.sin(clock * 2 + i) * 5;
-      glow(view, [x, h * 0.71 - k * h * 0.5], 7 + k * 6, '#eaf6ff', 0.75 * (1 - k * 0.6));
+    c.fillStyle = gradient(view, 0, sea, 0, h, [[0, '#2f86c4'], [0.4, '#155a93'], [1, '#07233f']]);
+    c.fillRect(0, sea, w * 0.46, h - sea);
+    for (let row = 0; row < 5; row++) {
+      const y = sea + row * row * h * 0.008 + 2;
+      const wave: P[] = [];
+      for (let x = 0; x <= w * 0.42; x += 6) wave.push([x, y + Math.sin(x * 0.07 - clock * (2 - row * 0.25) + row * 2) * (2.2 - row * 0.3)]);
+      stroke(view, wave, `rgba(200,235,255,${0.55 - row * 0.09})`, row ? 1 : 2);
     }
-    const cloud = (cx: number, cy: number, size: number, color: string) => {
-      for (const [dx, dy, r] of [[-1.3, 0.25, 0.75], [-0.55, -0.3, 1], [0.45, -0.4, 1.1], [1.3, 0.2, 0.8], [0.1, 0.3, 1]]) {
-        glow(view, [cx + dx * size, cy + dy * size], r * size * 1.25, color, 0.95);
-      }
+    for (let i = 0; i < 26; i++) {
+      // солнечная дорожка на воде
+      const y = sea + 4 + noise(i) * h * 0.1;
+      const x = w * 0.09 + (noise(i + 5) - 0.5) * (y - sea + 20) * 1.6;
+      line(view, x, y, x + 6 + noise(i + 2) * 8, y, `rgba(255,226,150,${(0.1 + heat * 0.5) * (0.5 + 0.5 * Math.sin(clock * 3 + i))})`, 1.5);
+    }
+
+    // суша в разрезе
+    const top = smooth(LAND.map(at), 8);
+    const land: P[] = [...top, [w * 1.02, h], [0, h]];
+    fill(view, land, gradient(view, 0, h * 0.2, 0, h, [[0, '#8a8f86'], [0.3, '#5f7a4a'], [0.62, '#3f6a38'], [0.75, '#5a4630'], [1, '#2a1f18']]));
+    c.save();
+    trace(view, land);
+    c.clip();
+    // освещённые и теневые склоны
+    fill(view, [at([0.8, 0.21]), at([0.88, 0.5]), at([0.84, 0.67]), at([1.02, 0.67]), at([1.02, 0.2])], 'rgba(0,10,20,0.28)');
+    fill(view, [at([0.94, 0.31]), at([0.97, 0.55]), at([1.02, 0.6]), at([1.02, 0.4])], 'rgba(0,10,20,0.2)');
+    fill(view, [at([0.8, 0.21]), at([0.7, 0.45]), at([0.73, 0.55]), at([0.79, 0.37])], 'rgba(255,240,200,0.12)');
+    // почва, водоносный слой и порода
+    const layer = (from: number, color: string) => fill(view, [...smooth([at([0, from + 0.14]), at([0.3, from + 0.04]), at([0.55, from]), at([0.8, from + 0.02]), at([1.02, from - 0.01])], 10), [w * 1.02, h], [0, h]], color);
+    layer(0.74, '#6b5138');
+    layer(0.8, '#35566b');
+    layer(0.87, '#3b2d23');
+    for (let i = 0; i < 70; i++) dot(view, [w * noise(i + 300), h * (0.77 + noise(i + 400) * 0.22)], 1 + noise(i + 500) * 2, '#000000', 0.22);
+    // подземные воды медленно текут к морю
+    for (const fy of [0.822, 0.846]) {
+      const under = smooth([at([0.92, fy + 0.012]), at([0.7, fy + 0.006]), at([0.55, fy - 0.004]), at([0.34, fy + 0.03]), at([0.2, fy + 0.085])], 10);
+      stroke(view, under, 'rgba(150,215,255,0.65)', 1.6, [6, 12], clock * 14);
+    }
+    c.restore();
+    stroke(view, top.filter(([x]) => x > w * 0.38 && x < w * 0.72), '#8fbf5a', 2);
+    stroke(view, smooth([at([0.3, 0.745]), at([0.38, 0.668]), at([0.45, 0.645])], 10), '#e8d29a', 5);
+
+    // снежная шапка
+    if (p.air < 8) {
+      const low = p.air < 0 ? 0.42 : 0.31;
+      const ridge = top.filter(([x, y]) => x > w * 0.68 && x < w * 0.9 && y < h * low);
+      const first = ridge[0];
+      const last = ridge[ridge.length - 1];
+      const edge = jagged([last, [w * 0.815, h * (low - 0.01)], [w * 0.785, h * (low - 0.06)], [w * 0.755, h * (low + 0.005)], first], h * 0.035, 21, 5);
+      fill(view, [...ridge, ...edge], gradient(view, w * 0.7, 0, w * 0.9, 0, [[0, '#ffffff'], [0.55, '#eef5ff'], [1, '#a9bedb']]));
+    }
+
+    // лес
+    for (let i = 0; i < 46; i++) {
+      const fx = 0.47 + noise(i + 600) * 0.53;
+      const surface = top.reduce((best, q) => (Math.abs(q[0] - fx * w) < Math.abs(best[0] - fx * w) ? q : best))[1];
+      const y = surface + 10 + noise(i + 700) * Math.max(0, sea - surface - 6);
+      const river = RIVER.map(at).some(([x, ry]) => Math.abs(x - fx * w) < w * 0.045 && Math.abs(ry - y) < h * 0.06);
+      if (!river && y < h * 0.69 && y > h * 0.4) conifer(view, fx * w, y, unit * (0.028 + noise(i + 800) * 0.022), i % 3 ? '#27593a' : '#356f3c');
+    }
+
+    // река расширяется к устью
+    const path = smooth(RIVER.map(at), 10);
+    const wide = (i: number) => 1.2 + (i / path.length) * unit * 0.018;
+    fill(view, [...path.map(([x, y], i): P => [x, y - wide(i)]), ...path.map(([x, y], i): P => [x, y + wide(i)]).reverse()], '#4aa6dc');
+    stroke(view, path, 'rgba(225,246,255,0.85)', 1.6, [5, 14], -clock * (10 + p.sun * 6));
+
+    glow(view, at([0.425, 0.672]), unit * 0.05, '#8fd0ff', 0.6);
+
+    // пар: струйки над океаном
+    for (let i = 0; i < 3 + p.sun * 2; i++) {
+      const x = w * (0.05 + (i / (3 + p.sun * 2)) * 0.3);
+      const wisp: P[] = [];
+      for (let k = 0; k <= 16; k++) wisp.push([x + Math.sin(k * 0.7 - clock * 2 + i * 2) * (3 + k * 0.5) + k * k * w * 0.00045, sea - 4 - (k / 16) * h * 0.4]);
+      stroke(view, wisp, 'rgba(225,244,255,0.16)', 6);
+      stroke(view, wisp, 'rgba(240,250,255,0.5)', 1.4, [7, 13], -clock * (12 + p.sun * 5) - i * 9);
+    }
+
+    // облака: белое над морем и тяжёлое над горами
+    const drift = Math.sin(clock * 0.3) * 6;
+    const size = unit * (0.036 + p.sun * 0.005);
+    cloud(view, w * 0.42 + drift, h * 0.17, size, '#ffffff', '#b9c9e4');
+    cloud(view, w * 0.7 - drift, h * 0.13, size * 1.15, '#e3e9f4', '#66759a');
+    const snow = p.air < 0;
+    for (let i = 0; i < p.sun * 16; i++) {
+      const k = (clock * (snow ? 0.22 : 0.85) + noise(i + 40)) % 1;
+      const x = w * (0.64 + noise(i + 60) * 0.14) - drift + k * w * 0.025;
+      const y = h * 0.16 + k * h * 0.22;
+      if (snow) dot(view, [x + Math.sin(clock * 3 + i) * 4, y], 1 + noise(i) * 1.5, '#ffffff', 0.95);
+      else line(view, x, y, x + 1.5, y + 9, 'rgba(190,230,255,0.85)', 1.4);
+    }
+
+    // круговые стрелки
+    const arrow = (points: P[]) => {
+      const bend = smooth(points.map(at), 14);
+      stroke(view, bend, 'rgba(255,255,255,0.55)', 2, [2, 8], -clock * 18);
+      const [x, y] = bend[bend.length - 1];
+      const [px, py] = bend[bend.length - 5];
+      const a = Math.atan2(y - py, x - px);
+      fill(view, [[x, y], [x - 10 * Math.cos(a - 0.5), y - 10 * Math.sin(a - 0.5)], [x - 10 * Math.cos(a + 0.5), y - 10 * Math.sin(a + 0.5)]], 'rgba(255,255,255,0.8)');
     };
-    const drift = Math.sin(clock * 0.3) * 8;
-    cloud(w * 0.46 + drift, h * 0.17, 20 + p.sun * 4, '#f2f7ff');
-    cloud(w * 0.73 - drift, h * 0.2, 18 + p.sun * 5, '#c3cfe0');
-    for (let i = 0; i < p.sun * 14; i++) {
-      const k = (clock * (p.air < 0 ? 0.25 : 0.9) + noise(i + 40)) % 1;
-      const x = w * (0.66 + noise(i + 60) * 0.17) - k * 14;
-      const y = h * 0.25 + k * h * 0.24;
-      if (p.air < 0) ball(view, [x + Math.sin(clock * 3 + i) * 4, y], 2.2, '#ffffff');
-      else line(view, x, y, x - 2, y + 8, 'rgba(160,215,255,0.9)', 1.6);
-    }
-    SPOTS.forEach(([fx, fy], i) => {
-      const at: P = [fx * w, fy * h];
+    arrow([[0.2, 0.43], [0.25, 0.27], [0.33, 0.19]]);
+    arrow([[0.5, 0.09], [0.55, 0.065], [0.61, 0.08]]);
+    arrow([[0.83, 0.17], [0.91, 0.24], [0.9, 0.3]]);
+    arrow([[0.52, 0.72], [0.44, 0.745], [0.33, 0.72]]);
+
+    // кружки, в лаборатории — с названиями
+    SPOTS.forEach((spot, i) => {
+      const [x, y] = at(spot);
       const chosen = p.pick === i + 1;
-      if (chosen) glow(view, at, 44, '#ffd97a', 0.8);
-      ring(view, at, 15 + Math.sin(clock * 3 + i) * 2, chosen ? YELLOW : 'rgba(255,255,255,0.8)', 2);
-      text(view, String(i + 1), at[0], at[1] + 4, '#fff');
+      if (chosen) glow(view, [x, y], 40, '#ffd97a', 0.9);
+      const pulse = 13 + Math.sin(clock * 3 + i) * 1.5;
+      dot(view, [x, y], pulse, '#08121f', 0.72);
+      ring(view, [x, y], pulse, chosen ? YELLOW : '#ffffff', 2);
+      text(view, String(i + 1), x, y + 4, '#fff');
+      if (task || w < 300) return;
+      const name = PHASES[i];
+      const half = c.measureText(tr(name)).width / 2 + 7;
+      c.fillStyle = 'rgba(6,14,28,0.7)';
+      c.beginPath();
+      c.roundRect(x - half, y + 18, half * 2, 18, 9);
+      c.fill();
+      text(view, name, x, y + 31, chosen ? YELLOW : '#eaf4ff');
     });
-    panel(view, 10, h - 36, w - 20, 28, '#000000', 0.45);
+    c.restore();
     caption(view, p.pick && !task ? `${p.pick}. ${PHASES[p.pick - 1]}` : 'Нажми на кружок');
   },
 
