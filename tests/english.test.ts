@@ -49,7 +49,7 @@ test('все тексты тем переводятся', () => {
   for (const scene of scenes) {
     for (const s of [scene.nav, scene.title, scene.subtitle, scene.section]) check(s);
     const note = notes.get(scene)!;
-    for (const s of [note.source, note.simplified, note.sheet ? `Лист Леонардо да Винчи: ${note.sheet[1]}` : '']) check(s);
+    for (const s of [note.source, note.simplified, note.record ?? '', note.sheet ? `Лист Леонардо да Винчи: ${note.sheet[1]}` : '']) check(s);
     if (note.sheet) check(`Настоящий лист Леонардо. ${note.sheet[1]} Викисклад, общественное достояние. Нажми, чтобы увеличить.`);
     for (const p of scene.params) {
       check(p.label);

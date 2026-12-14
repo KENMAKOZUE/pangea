@@ -11,8 +11,8 @@ import { backdrop, motes, panel } from './themes.ts';
 /** [название, радиус в земных, расстояние от Солнца в а. е., цвет днём, цвет ночью]. */
 export const PLANETS: [string, number, number, string, string][] = [
   ['Меркурий', 0.38, 0.39, '#c9b8a6', '#3a322c'], ['Венера', 0.95, 0.72, '#f3d08a', '#5a3d18'], ['Земля', 1, 1, '#8fd3ff', '#0b2350'],
-  ['Марс', 0.53, 1.52, '#ff8a5c', '#4a1c10'], ['Юпитер', 11.2, 5.2, '#e8c39a', '#4a2f1e'], ['Сатурн', 9.45, 9.58, '#f0dba4', '#4f3f1c'],
-  ['Уран', 4.0, 19.2, '#a8ecec', '#134a52'], ['Нептун', 3.88, 30.1, '#6f9bff', '#0e2466'],
+  ['Марс', 0.53, 1.52, '#ff8a5c', '#4a1c10'], ['Юпитер', 11.2, 5.2, '#e8c39a', '#4a2f1e'], ['Сатурн', 9.45, 9.57, '#f0dba4', '#4f3f1c'],
+  ['Уран', 4.0, 19.2, '#a8ecec', '#134a52'], ['Нептун', 3.88, 30.2, '#6f9bff', '#0e2466'],
 ];
 /** Сколько минут свет идёт от Солнца. */
 export const lightMinutes = (au: number) => au * 8.317;
@@ -102,7 +102,7 @@ export const planets: Scene = {
 /** Время жизни на главной последовательности, млрд лет. */
 export const lifetime = (mass: number) => 10 * mass ** -2.5;
 export const STAR_END = ['белый карлик', 'нейтронная звезда', 'чёрная дыра'];
-export const ending = (mass: number) => (mass < 8 ? 1 : mass < 25 ? 2 : 3);
+export const ending = (mass: number) => (mass < 10 ? 1 : mass < 40 ? 2 : 3);
 const STAGE_NAMES = ['облако газа', 'обычная звезда', 'гигант', 'финал'];
 
 export const starlife: Scene = {
@@ -112,19 +112,19 @@ export const starlife: Scene = {
   title: 'Как рождается и умирает звезда',
   subtitle: 'Всё решает масса: чем тяжелее звезда, тем ярче она горит, тем меньше живёт и тем бурнее конец.',
   params: [
-    { key: 'm', label: 'Масса звезды (в массах Солнца)', unit: '', color: YELLOW, min: 1, max: 40, step: 1, value: 1 },
+    { key: 'm', label: 'Масса звезды (в массах Солнца)', unit: '', color: YELLOW, min: 1, max: 50, step: 1, value: 1 },
     { key: 'stage', label: 'Этап: облако, звезда, гигант, финал', unit: '', color: GREEN, min: 1, max: 4, step: 1, value: 2 },
     { key: 'ans', label: 'Твой ответ: 1 белый карлик, 2 нейтронная звезда, 3 чёрная дыра', unit: '', color: RED, min: 1, max: 3, step: 1, value: 1, taskOnly: true },
   ],
   legend: [['#ffd97a', 'лёгкая звезда — жёлтая'], ['#9cc4ff', 'тяжёлая — голубая'], ['#ff6b4a', 'гигант']],
 
   makeTask() {
-    const m = pick([1, 2, 5, 12, 20, 30, 40]);
+    const m = pick([1, 2, 5, 15, 20, 30, 50]);
     return {
       text: `Звезда в ${m} раз${m % 10 >= 2 && m % 10 <= 4 && (m < 10 || m > 20) ? 'а' : ''} тяжелее Солнца. Чем закончится её жизнь?`,
       fixed: { m },
       target: ending(m),
-      hint: `\\begin{gathered}M<8:\\ \\text{белый карлик}\\\\8\\le M<25:\\ \\text{нейтронная звезда}\\end{gathered}`,
+      hint: `\\begin{gathered}M<10:\\ \\text{белый карлик}\\\\10\\le M<40:\\ \\text{нейтронная звезда}\\end{gathered}`,
     };
   },
 

@@ -247,6 +247,8 @@ function open(next: Scene, nextMode: Mode) {
   }
   $('more').hidden = !note.link;
   if (note.link) $<HTMLAnchorElement>('more').href = note.link;
+  $('record').textContent = tr(note.record ?? '');
+  $('record-row').hidden = !note.record;
   $('simplified').textContent = tr(note.simplified);
   $('simplified-row').hidden = !note.simplified;
   $('task').hidden = !task;
