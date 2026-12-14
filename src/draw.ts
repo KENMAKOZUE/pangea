@@ -1,3 +1,4 @@
+import { tr } from './i18n.ts';
 import { C } from './colors.ts';
 
 export interface View { ctx: CanvasRenderingContext2D; w: number; h: number }
@@ -40,7 +41,7 @@ export function arrow(v: View, x: number, y: number, len: number, color: string,
   c.fill();
   // подпись не должна обрезаться краем экрана
   c.font = FONT;
-  const half = c.measureText(label).width / 2 + 2;
+  const half = c.measureText(tr(label)).width / 2 + 2;
   text(v, label, Math.min(v.w - half, Math.max(half, x + len / 2)), y - 9, color);
 }
 

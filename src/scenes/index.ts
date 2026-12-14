@@ -9,6 +9,7 @@ import { crystals, decay, flames, metals } from './chemlab.ts';
 import { konigsberg, shortest } from './graphs.ts';
 import { logic } from './logic.ts';
 import { contraction, dilation } from './relativity.ts';
+import { hearing, planets, starlife, vision } from './human.ts';
 import { binary, cipher, labyrinth } from './codes.ts';
 import { plates, quake, seasons, water } from './earth.ts';
 import { heart, punnett, selection } from './life.ts';
@@ -63,6 +64,7 @@ export const groups: { name: string; sections: { name: SectionName; about: strin
   },
   { name: 'Биология', sections: [{ name: 'Биология', about: 'Клетка, ДНК, сердце, наследственность и отбор' }] },
   { name: 'Земля', sections: [{ name: 'Земля', about: 'Плиты, землетрясения, времена года и вода' }] },
+  { name: 'Человек', sections: [{ name: 'Человек', about: 'Как мы видим и слышим' }] },
   { name: 'Информатика', sections: [{ name: 'Алгоритмы', about: 'Сортировки, поиск и лабиринт' }, { name: 'Логика', about: 'Вентили, двоичные числа и шифр' }] },
   {
     name: 'Мастерская Леонардо',
@@ -255,6 +257,14 @@ const list: [Scene, string, string, string?][] = [
     'Постоянные N₂O₄ взяты приближённо, равновесие на экране наступает за секунды.'],
   [organic, 'Теория строения органических веществ Бутлерова (1861).',
     'Только прямые цепи; настоящие молекулы гнутся и вращаются.'],
+  [planets, 'Размеры и расстояния планет по данным NASA.',
+    'Размеры и расстояния показаны в разных масштабах; орбиты считаются кругами.'],
+  [starlife, 'Теория эволюции звёзд XX века.',
+    'Границы масс приближённые, формула времени жизни грубая.'],
+  [vision, 'Ход лучей в глазу объяснил Кеплер (1604).',
+    'Глаз упрощён до одной линзы; роговица не выделена.'],
+  [hearing, 'Бегущую волну в улитке открыл Георг фон Бекеши (Нобелевская премия 1961).',
+    'Косточки и улитка нарисованы схематично, место на улитке — по формуле Гринвуда.'],
 ];
 
 /** Настоящие листы: [папка в public/sheets, подпись]. Все с Викисклада, общественное достояние. */

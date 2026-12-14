@@ -1,4 +1,5 @@
 // Построения из «Начал» Евклида. t — это прогресс построения в секундах.
+import { tr } from '../i18n.ts';
 import { C } from '../colors.ts';
 import { line, text, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
@@ -80,7 +81,8 @@ function segment(view: View, p: P, q: P, color: string, k = 1, width = 2) {
 
 /** Подпись под чертежом; на узком экране переносится на вторую строку. */
 export const caption = (view: View, s: string) => {
-  const words = s.split(' ');
+  // переводим до переноса: по частям фразу в словаре не найти
+  const words = tr(s).split(' ');
   const fits = (line: string) => view.ctx.measureText(line).width <= view.w - 16;
   let head = words.length;
   while (head > 1 && !fits(words.slice(0, head).join(' '))) head--;

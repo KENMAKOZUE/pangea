@@ -87,3 +87,14 @@ input:disabled { opacity: .35; }
   canvas { flex: none; height: 360px; min-height: 0; }
 }
 #names p { color: #9a9a9a; margin-top: 8px; max-width: 640px; line-height: 1.5; }
+#why { border: 1px solid #2a2a2a; border-radius: 14px; padding: 12px 16px; margin: 12px 0; }
+#why summary { cursor: pointer; color: #ffd97a; }
+#why p { margin: 10px 0 0; color: #cfcfcf; line-height: 1.6; }
+#levels { flex-wrap: wrap; margin-bottom: 12px; }
+#levels[hidden], #why[hidden] { display: none; }
+button.exam { border-color: #5a4a22; color: #ffd97a; }
+#cards article button.exam { margin-top: 12px; }
+#cards section > button.exam { margin-top: 12px; }
+.exam-title { color: #ffd97a; align-self: center; }
+button:disabled { opacity: 0.4; cursor: default; }
+

@@ -4,6 +4,9 @@ import './style.css';
 import { C } from './colors.ts';
 import { find } from './find.ts';
 import { giants } from './home.ts';
+import { lang, setLang, tr, trTex } from './i18n.ts';
+import { load, save } from './progress.ts';
+import { TOPICS } from './why.ts';
 import type { View } from './draw.ts';
 import { chemistryGroups, groups, notes, scenes } from './scenes/index.ts';
 import { law3 } from './scenes/law3.ts';
@@ -23,11 +26,49 @@ let last = 0;
 /** Время для фонового движения «живых» сцен. */
 let clock = 0;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** Темы с решённой задачей. Живёт до перезагрузки страницы. */
-const solved = new Set<Scene>();
-const star = (s: Scene) => (solved.has(s) ? `★ ${s.nav}` : s.nav);
+/** Звёзды за задачи, лучшие экзамены и выбранный уровень. */
+const progress = load();
 
-const tex = (el: HTMLElement, source: string) => katex.render(source, el, { throwOnError: false, displayMode: true });
+const topics = new Map(TOPICS.map(([nav, id, ru, en]) => [nav, { id, ru, en }]));
+const idOf = (s: Scene) => topics.get(s.nav)!.id;
+const byId = new Map(scenes.map((s) => [idOf(s), s]));
+const starsOf = (s: Scene) => progress.stars[idOf(s)] ?? 0;
+const star = (s: Scene) => (starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr(s.nav)}` : tr(s.nav));
+
+const LEVELS = ['Лёгкий', 'Средний', 'Сложный'];
+const EXAM_LENGTH = 5;
+/** Идущий экзамен: темы по порядку, номер текущей и сколько решено. */
+let exam: { section: string; list: Scene[]; at: number; score: number; over: boolean } | null = null;
+/** Ответ уже дан, а уровень разрешает только одну попытку. */
+let answered = false;
+
+const strict = () => task !== null && (exam !== null || progress.level === 3);
+const tex = (el: HTMLElement, source: string) => katex.render(trTex(source), el, { throwOnError: false, displayMode: true });
+
+/** Переводит то, что написано прямо в index.html. */
+function translatePage() {
+  document.documentElement.lang = lang;
+  $('lang').textContent = lang === 'ru' ? 'EN' : 'RU';
+  $('lang').setAttribute('aria-label', lang === 'ru' ? 'Switch to English' : 'Переключить на русский');
+  if (lang === 'ru') return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent!.replace(/\s+/g, ' ');
+    if (text.trim()) node.textContent = tr(text);
+  }
+  for (const el of document.querySelectorAll('[placeholder], [aria-label], [alt]')) {
+    for (const name of ['placeholder', 'aria-label', 'alt']) {
+      const value = el.getAttribute(name);
+      if (value && el.id !== 'lang') el.setAttribute(name, tr(value));
+    }
+  }
+}
+
+// надписи на холсте переводятся в одном месте
+const fillText = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function (text, x, y, max) {
+  fillText.call(this, tr(String(text)), x, y, max as number);
+};
 
 /** Ползунки, видимые в текущем режиме. */
 function visible(p: Param): boolean {
@@ -48,56 +89,85 @@ window.addEventListener('scroll', keepPlace, { passive: true });
 // событие прокрутки может запоздать, поэтому запоминаем ещё и в момент нажатия, до перехода
 document.addEventListener('click', keepPlace, true);
 
-// Адрес страницы хранит тему (#0, #1, …) или меню химии (#chem), чтобы работали «назад» и обновление.
+// Адрес страницы хранит тему (#rainbow), экзамен (#exam-rainbow) или меню химии (#chem).
 function route() {
-  const index = location.hash.slice(1);
-  const next = index === '' || index === 'chem' ? undefined : scenes[Number(index)];
-  const chem = next ? isChemistry(next) : index === 'chem';
+  let hash = location.hash.slice(1);
+  // старые ссылки с номером темы продолжают открываться
+  if (/^\d+$/.test(hash) && scenes[Number(hash)]) {
+    hash = idOf(scenes[Number(hash)]);
+    history.replaceState(null, '', `#${hash}`);
+  }
+  const testing = hash.startsWith('exam-');
+  const next = byId.get(testing ? hash.slice(5) : hash);
+  const chem = next ? isChemistry(next) : hash === 'chem';
   document.body.classList.toggle('chem', chem);
   $('home').hidden = !!next;
   $('lab').hidden = !next;
   $('back').hidden = !next && !chem;
   const back = $<HTMLAnchorElement>('back');
   back.href = next && chem ? '#chem' : '#';
-  back.textContent = next && chem ? '← Химия' : '← Все разделы';
+  back.textContent = tr(next && chem ? '← Химия' : '← Все разделы');
   $('scenes').hidden = !next;
   $('modes').hidden = !next;
   running = false;
-  if (next) open(next, 'lab');
+  exam = null;
+  if (next && testing) startExam(next.section);
+  else if (next) open(next, 'lab');
   else renderHome(chem); // звёзды могли измениться
-  menuShown = next ? null : index;
-  window.scrollTo({ top: next ? 0 : places[index] ?? 0, behavior: 'instant' });
+  menuShown = next ? null : chem ? 'chem' : '';
+  window.scrollTo({ top: next ? 0 : places[menuShown!] ?? 0, behavior: 'instant' });
 }
 
-const goTo = (s: Scene) => { location.hash = String(scenes.indexOf(s)); };
+const goTo = (s: Scene) => { location.hash = idOf(s); };
+
+function startExam(section: string) {
+  const own = scenes.filter((s) => s.section === section).map((s) => ({ s, order: Math.random() })).sort((a, b) => a.order - b.order).map((x) => x.s);
+  exam = { section, list: Array.from({ length: EXAM_LENGTH }, (_, i) => own[i % own.length]), at: 0, score: 0, over: false };
+  open(exam.list[0], 'task');
+}
+
+function examButton(section: string) {
+  const best = progress.exams[section];
+  const first = scenes.find((s) => s.section === section)!;
+  const button = tab(tr(best === undefined ? 'Экзамен по разделу' : `Экзамен по разделу · лучший ${best} из ${EXAM_LENGTH}`), false, () => {
+    const address = `exam-${idOf(first)}`;
+    if (location.hash === `#${address}`) route();
+    else location.hash = address;
+  });
+  button.className = 'exam';
+  return button;
+}
 
 function renderHome(chem: boolean) {
   const here = scenes.filter((s) => isChemistry(s) === chem);
-  const stars = here.filter((s) => solved.has(s)).length;
-  $('progress').textContent = stars ? `★ Решено задач: ${stars} из ${here.length}` : `Реши задачу в любой теме и получи звезду. Всего тем: ${here.length}.`;
-  $('lead').textContent = chem ? 'Химическая лаборатория: собирай атомы, грей вещества и запускай реакции.' : 'Крути значения и смотри, как работают законы физики и математики.';
+  const done = here.filter((s) => starsOf(s)).length;
+  const stars = here.reduce((sum, s) => sum + starsOf(s), 0);
+  $('progress').textContent = tr(done ? `★ Решено задач: ${done} из ${here.length}. Звёзд: ${stars} из ${here.length * 3}` : `Реши задачу в любой теме и получи звезду. Всего тем: ${here.length}.`);
+  $('lead').textContent = tr(chem ? 'Химическая лаборатория: собирай атомы, грей вещества и запускай реакции.' : 'Крути значения и смотри, как работают законы физики и математики.');
   $('names').hidden = chem;
   $('portal').hidden = chem;
   $('giants').replaceChildren(...giants.map((g) => {
     const tile = document.createElement('button');
-    tile.innerHTML = `<b>${g.letter}</b><span>${g.name}</span><small>${g.years}</small><small>${g.gave}</small>`;
+    tile.innerHTML = `<b>${g.letter}</b><span>${tr(g.name)}</span><small>${tr(g.years)}</small><small>${tr(g.gave)}</small>`;
     tile.onclick = () => (g.scene ? goTo(g.scene) : $('workshop').scrollIntoView({ behavior: 'smooth' }));
     return tile;
   }));
   $('cards').replaceChildren(...(chem ? chemistryGroups : groups).map((group) => {
     const block = document.createElement('section');
-    block.innerHTML = `<h2>${group.name}</h2><div class="grid"></div>`;
+    block.innerHTML = `<h2>${tr(group.name)}</h2><div class="grid"></div>`;
     const workshop = group.sections[0].name === 'Леонардо';
     if (workshop) block.id = 'workshop';
     // мастерская и химия — карточки с картинками, остальное — списки тем
     const names = group.sections.map((s) => s.name);
     block.querySelector('.grid')!.replaceChildren(...workshop || chem ? scenes.filter((s) => names.includes(s.section)).map(sketchCard) : group.sections.map((section) => {
       const card = document.createElement('article');
-      card.innerHTML = `<h3>${section.name}</h3><p>${section.about}</p><div class="topics"></div>`;
+      card.innerHTML = `<h3>${tr(section.name)}</h3><p>${tr(section.about)}</p><div class="topics"></div>`;
       card.querySelector('.topics')!.replaceChildren(
         ...scenes.filter((s) => s.section === section.name).map((s) => tab(star(s), false, () => goTo(s))));
+      card.append(examButton(section.name));
       return card;
     }));
+    if (workshop || chem) block.append(...names.map(examButton));
     return block;
   }));
 }
@@ -122,12 +192,20 @@ function sketchCard(s: Scene) {
 }
 
 function renderTabs() {
+  if (exam) {
+    const title = document.createElement('span');
+    title.className = 'exam-title';
+    title.textContent = tr(`Экзамен: ${exam.section} — задача ${exam.at + 1} из ${EXAM_LENGTH}`);
+    $('scenes').replaceChildren(title);
+    $('modes').replaceChildren(tab(tr('Выйти'), false, () => goTo(scene)));
+    return;
+  }
   $('scenes').replaceChildren(...scenes
     .filter((s) => s.section === scene.section)
-    .map((s) => tab(star(s), s === scene, () => goTo(s))));
+    .map((s) => tab(star(s), s === scene, () => goTo(s))), examButton(scene.section));
   $('modes').replaceChildren(
-    tab('Лаборатория', mode === 'lab', () => open(scene, 'lab')),
-    tab('Задача', mode === 'task', () => open(scene, 'task')),
+    tab(tr('Лаборатория'), mode === 'lab', () => open(scene, 'lab')),
+    tab(tr('Задача'), mode === 'task', () => open(scene, 'task')),
   );
 }
 
@@ -145,11 +223,17 @@ function open(next: Scene, nextMode: Mode) {
   task = mode === 'task' ? scene.makeTask() : null;
   values = Object.fromEntries(scene.params.map((p) => [p.key, p.value]));
   Object.assign(values, task?.fixed);
+  answered = false;
 
-  $('title').textContent = scene.title;
-  $('subtitle').textContent = scene.subtitle;
+  $('title').textContent = tr(scene.title);
+  $('subtitle').textContent = tr(scene.subtitle);
+  // объяснение — только в лаборатории, чтобы не подсказывать ответ
+  const why = $<HTMLDetailsElement>('why');
+  why.hidden = mode !== 'lab';
+  why.open = false;
+  $('why-text').textContent = topics.get(scene.nav)![lang];
   const note = notes.get(scene)!;
-  $('source').textContent = note.source;
+  $('source').textContent = tr(note.source);
   const original = $('original');
   original.hidden = !note.sheet;
   if (note.sheet) {
@@ -158,24 +242,35 @@ function open(next: Scene, nextMode: Mode) {
     original.querySelector('a')!.href = src;
     const img = original.querySelector('img')!;
     img.src = src;
-    img.alt = `Лист Леонардо да Винчи: ${about}`;
-    original.querySelector('figcaption')!.textContent = `Настоящий лист Леонардо. ${about} Викисклад, общественное достояние. Нажми, чтобы увеличить.`;
+    img.alt = tr(`Лист Леонардо да Винчи: ${about}`);
+    original.querySelector('figcaption')!.textContent = tr(`Настоящий лист Леонардо. ${about} Викисклад, общественное достояние. Нажми, чтобы увеличить.`);
   }
   $('more').hidden = !note.link;
   if (note.link) $<HTMLAnchorElement>('more').href = note.link;
-  $('simplified').textContent = note.simplified;
+  $('simplified').textContent = tr(note.simplified);
   $('simplified-row').hidden = !note.simplified;
   $('task').hidden = !task;
-  $('next').hidden = !task;
-  $('hint').hidden = true;
+  $('next').hidden = !task || exam !== null;
+  $('next').textContent = tr('Новая задача');
+  $('reset').hidden = false;
+  $('run').hidden = false;
+  $('levels').hidden = exam !== null;
+  $('levels').replaceChildren(...LEVELS.map((name, i) => tab(`${tr(name)} ${'★'.repeat(i + 1)}`, progress.level === i + 1, () => {
+    progress.level = i + 1;
+    save(progress);
+    open(scene, 'task');
+  })));
+  // лёгкий: подсказка открыта; сложный и экзамен: подсказки нет
+  $('hint-btn').hidden = strict();
+  $('hint').hidden = !(task && !exam && progress.level === 1);
   if (task) {
-    $('task-text').textContent = task.text;
+    $('task-text').textContent = tr(task.text);
     tex($('hint'), task.hint);
   }
   $('legend').replaceChildren(...scene.legend.map(([color, label]) => {
     const item = document.createElement('span');
     item.style.setProperty('--c', color);
-    item.textContent = label;
+    item.textContent = tr(label);
     return item;
   }));
   canvas.style.cursor = scene.tap ? 'pointer' : '';
@@ -189,12 +284,12 @@ function renderParams() {
     const row = document.createElement('label');
     row.style.setProperty('--c', p.color);
     const locked = task !== null && p.key in task.fixed;
-    row.innerHTML = `<span>${p.label}</span><output></output><input type="range" min="${p.min}" max="${p.max}" step="${p.step}">`;
+    row.innerHTML = `<span>${tr(p.label)}</span><output></output><input type="range" min="${p.min}" max="${p.max}" step="${p.step}">`;
     const input = row.querySelector('input')!;
     const output = row.querySelector('output')!;
-    const show = () => { output.textContent = `${String(values[p.key]).replace('.', ',')} ${p.unit}`; };
+    const show = () => { output.textContent = tr(`${String(values[p.key]).replace('.', ',')} ${p.unit}`); };
     input.value = String(values[p.key]);
-    input.disabled = locked;
+    input.disabled = locked || answered;
     input.oninput = () => {
       values[p.key] = Number(input.value);
       show();
@@ -206,7 +301,8 @@ function renderParams() {
 }
 
 function renderFormulas() {
-  $('formulas').replaceChildren(...scene.formulas(values, task).map((source) => {
+  // на сложном уровне и экзамене формулы не показываются
+  $('formulas').replaceChildren(...(strict() ? [] : scene.formulas(values, task)).map((source) => {
     const el = document.createElement('div');
     tex(el, source);
     return el;
@@ -222,19 +318,27 @@ function restore() {
 function reset() {
   t = 0;
   running = false;
-  $('run').textContent = 'Запустить';
+  $('run').textContent = tr('Запустить');
+  $<HTMLButtonElement>('run').disabled = false;
+  $<HTMLButtonElement>('reset').disabled = false;
   $('result').textContent = '';
   renderFormulas();
   paint();
 }
 
 function toggle() {
+  if (answered) return;
   if (!running && t >= scene.duration(values, task)) reset();
   running = !running;
   if (running && t === 0) scene.sound?.(values);
   // на телефоне ползунки ниже сцены: поднимаем анимацию в экран
   if (running && matchMedia('(max-width: 820px)').matches) canvas.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('run').textContent = running ? 'Пауза' : 'Дальше';
+  $('run').textContent = tr(running ? 'Пауза' : 'Дальше');
+  // одна попытка: после запуска ответ уже не поменять
+  if (running && strict()) {
+    answered = true;
+    for (const el of [...$('params').querySelectorAll('input'), $<HTMLButtonElement>('run'), $<HTMLButtonElement>('reset')]) el.disabled = true;
+  }
   if (running) {
     last = performance.now();
     requestAnimationFrame(frame);
@@ -256,15 +360,43 @@ function frame(now: number) {
 function finish(end: number) {
   t = end;
   running = false;
-  $('run').textContent = 'Ещё раз';
+  $('run').textContent = tr('Ещё раз');
   if (!task) return;
   const { ok, message } = scene.judge(values, task);
   if (ok) {
-    solved.add(scene);
-    renderTabs();
+    const level = exam ? 2 : progress.level;
+    progress.stars[idOf(scene)] = Math.max(starsOf(scene), level);
+    save(progress);
+    if (!exam) renderTabs();
   }
-  $('result').textContent = ok ? `★ ${message}` : message;
+  $('result').textContent = ok ? `★ ${tr(message)}` : tr(message);
   $('result').style.color = ok ? C.accel : C.force;
+  if (exam) {
+    if (ok) exam.score++;
+    const lastOne = exam.at === EXAM_LENGTH - 1;
+    $('next').hidden = false;
+    $('next').textContent = tr(lastOne ? 'Результат' : 'Следующая задача');
+  }
+}
+
+/** «Новая задача», а на экзамене — переход к следующей или итог. */
+function next() {
+  if (!exam) return open(scene, 'task');
+  if (exam.over) return startExam(exam.section);
+  if (exam.at < EXAM_LENGTH - 1) {
+    exam.at++;
+    return open(exam.list[exam.at], 'task');
+  }
+  exam.over = true;
+  const { section, score } = exam;
+  progress.exams[section] = Math.max(progress.exams[section] ?? 0, score);
+  save(progress);
+  $('task-text').textContent = tr(`Экзамен окончен. Решено ${score} из ${EXAM_LENGTH}, оценка ${Math.max(2, score)}.`);
+  $('result').textContent = '';
+  $('run').hidden = true;
+  $('reset').hidden = true;
+  $('params').replaceChildren();
+  $('next').textContent = tr('Пройти ещё раз');
 }
 
 function paint() {
@@ -285,19 +417,21 @@ const menu = $<HTMLDialogElement>('menu');
 const query = $<HTMLInputElement>('query');
 
 function renderFound() {
-  const list = find(scenes, query.value);
+  // искать нужно по тому тексту, который видит читатель
+  const seen = scenes.map((s) => ({ nav: tr(s.nav), title: tr(s.title), subtitle: tr(s.subtitle), section: tr(s.section), real: s }));
+  const list = find(seen, query.value).map((found) => found.real);
   // без запроса темы собраны по разделам, при поиске — одним списком по важности
   const groupsFound = query.value.trim() ? [['Найдено', list] as const]
     : [...new Set(list.map((s) => s.section))].map((name) => [name, list.filter((s) => s.section === name)] as const);
   $('found').replaceChildren(...groupsFound.flatMap(([name, found]) => {
     const title = document.createElement('h3');
-    title.textContent = found.length ? name : 'Ничего не нашлось';
+    title.textContent = tr(found.length ? name : 'Ничего не нашлось');
     return [title, ...found.map((s) => {
       const item = document.createElement('button');
       item.className = 'item';
       item.innerHTML = '<span></span><small></small>';
       item.querySelector('span')!.textContent = star(s);
-      item.querySelector('small')!.textContent = s.section;
+      item.querySelector('small')!.textContent = tr(s.section);
       item.onclick = () => { menu.close(); goTo(s); };
       return item;
     })];
@@ -341,6 +475,7 @@ function idle(now: number) {
 requestAnimationFrame(idle);
 
 canvas.onclick = (e) => {
+  if (answered) return;
   const box = canvas.getBoundingClientRect();
   const next = scene.tap?.({ ctx, w: box.width, h: box.height }, values, e.clientX - box.left, e.clientY - box.top);
   if (!next || Object.keys(next).some((key) => task && key in task.fixed)) return;
@@ -351,8 +486,13 @@ canvas.onclick = (e) => {
 
 $('run').onclick = toggle;
 $('reset').onclick = restore;
-$('next').onclick = () => open(scene, 'task');
+$('next').onclick = next;
+$('lang').onclick = () => {
+  setLang(lang === 'ru' ? 'en' : 'ru');
+  location.reload();
+};
 $('hint-btn').onclick = () => { $('hint').hidden = !$('hint').hidden; };
 new ResizeObserver(paint).observe(canvas);
 window.addEventListener('hashchange', route);
+translatePage();
 route();

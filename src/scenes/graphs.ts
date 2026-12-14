@@ -1,5 +1,6 @@
 // Графы: кёнигсбергские мосты и поиск кратчайшего пути.
 import { line, text, type View } from '../draw.ts';
+import { lang } from '../i18n.ts';
 import { pick } from '../tex.ts';
 import type { Scene, Values } from '../types.ts';
 import { YELLOW, curve, green, ring, yellow, type P } from './common.ts';
@@ -196,7 +197,7 @@ export const konigsberg: Scene = {
 };
 
 const EDGES: [number, number][] = [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [0, 3], [3, 6], [1, 4], [4, 7], [2, 5], [5, 8], [0, 4], [4, 8], [2, 4], [4, 6]];
-const NODES = 'АБВГДЕЖЗИ';
+const NODES = lang === 'en' ? 'ABCDEFGHI' : 'АБВГДЕЖЗИ';
 
 export const weights = (city: number) => EDGES.map((_, i) => 1 + Math.floor(noise(city * 57 + i) * 9));
 

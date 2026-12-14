@@ -13,6 +13,7 @@
     <nav id="scenes" aria-label="Темы"></nav>
     <div class="right">
       <div id="modes" class="segmented"></div>
+      <button id="lang" type="button">EN</button>
       <button id="menu-open" aria-haspopup="dialog">☰ Меню</button>
     </div>
   </header>
@@ -44,6 +45,7 @@
       <canvas id="canvas"></canvas>
       <p id="result" role="status"></p>
       <div id="legend"></div>
+      <details id="why"><summary>Почему так?</summary><p id="why-text"></p></details>
       <dl id="notes">
         <div><dt>Откуда</dt><dd><span id="source"></span> <a id="more" target="_blank" rel="noopener">Подробнее ↗</a></dd></div>
         <div id="simplified-row"><dt>Что упрощено</dt><dd id="simplified"></dd></div>
@@ -55,6 +57,7 @@
     </section>
     <aside>
       <div id="task" hidden>
+        <div id="levels" class="segmented" role="group" aria-label="Уровень"></div>
         <p id="task-text"></p>
         <button id="hint-btn" class="link">Подсказка</button>
         <div id="hint" hidden></div>

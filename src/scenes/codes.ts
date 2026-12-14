@@ -1,5 +1,6 @@
 // Информатика: двоичные числа, шифр Цезаря, лабиринт.
 import { line, text, type View } from '../draw.ts';
+import { lang } from '../i18n.ts';
 import { pick } from '../tex.ts';
 import type { Scene, Values } from '../types.ts';
 import { GREEN, YELLOW, curve, green, ring, yellow, type P } from './common.ts';
@@ -79,9 +80,10 @@ export const binary: Scene = {
   },
 };
 
-export const ALPHABET = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
-export const caesar = (word: string, shift: number) => [...word].map((c) => ALPHABET[(ALPHABET.indexOf(c) + shift + 33) % 33]).join('');
-const WORDS = ['ПАНГЕЯ', 'АРХИМЕД', 'КОМЕТА', 'МОЛЕКУЛА', 'ЛАБИРИНТ', 'ЭВРИКА'];
+export const ALPHABET = lang === 'en' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+const LETTERS = ALPHABET.length;
+export const caesar = (word: string, shift: number) => [...word].map((c) => ALPHABET[(ALPHABET.indexOf(c) + shift + LETTERS) % LETTERS]).join('');
+const WORDS = lang === 'en' ? ['PANGEA', 'ARCHIMEDES', 'COMET', 'MOLECULE', 'LABYRINTH', 'EUREKA'] : ['ПАНГЕЯ', 'АРХИМЕД', 'КОМЕТА', 'МОЛЕКУЛА', 'ЛАБИРИНТ', 'ЭВРИКА'];
 
 export const cipher: Scene = {
   alive: true,
@@ -91,18 +93,18 @@ export const cipher: Scene = {
   subtitle: 'Каждую букву заменяют на ту, что стоит на несколько мест дальше по алфавиту. Покрути диск.',
   params: [
     { key: 'word', label: 'Слово', unit: '', color: GREEN, min: 1, max: 6, step: 1, value: 1 },
-    { key: 'shift', label: 'Сдвиг', unit: 'букв', color: YELLOW, min: 0, max: 32, step: 1, value: 3 },
+    { key: 'shift', label: 'Сдвиг', unit: 'букв', color: YELLOW, min: 0, max: LETTERS - 1, step: 1, value: 3 },
   ],
   legend: [['#e8d9b0', 'внешний диск — обычные буквы'], ['#ffd97a', 'внутренний — шифр']],
 
   makeTask() {
     const word = pick([1, 2, 3, 4, 5, 6]);
-    const target = 3 + Math.floor(Math.random() * 25);
+    const target = 3 + Math.floor(Math.random() * (LETTERS - 6));
     return { text: `Перехвачено письмо: ${caesar(WORDS[word - 1], target)}. Найди сдвиг, которым его зашифровали.`, fixed: { word }, hidden: ['word'], target, hint: `\\text{крути сдвиг, пока не получится слово}` };
   },
 
   formulas(p, task) {
-    const law = `\\text{шифр}=(\\text{буква}+${yellow('k')})\\bmod 33`;
+    const law = `\\text{шифр}=(\\text{буква}+${yellow('k')})\\bmod ${LETTERS}`;
     if (task) return [law];
     return [law, `\\text{${WORDS[p.word - 1]}}\\to\\text{${caesar(WORDS[p.word - 1], p.shift)}}`];
   },
@@ -130,9 +132,9 @@ export const cipher: Scene = {
     disc(R - 22, '#2a1d0c', '#d8a848');
     disc(R - 46, '#5a421c', '#8a6a30');
     const turn = t > 0 && t < 6 ? p.shift * Math.min(1, t / 4) : p.shift;
-    for (let i = 0; i < 33; i++) {
-      const a = (i / 33) * Math.PI * 2 - Math.PI / 2;
-      const b = ((i - turn) / 33) * Math.PI * 2 - Math.PI / 2;
+    for (let i = 0; i < LETTERS; i++) {
+      const a = (i / LETTERS) * Math.PI * 2 - Math.PI / 2;
+      const b = ((i - turn) / LETTERS) * Math.PI * 2 - Math.PI / 2;
       const used = WORDS[p.word - 1].includes(ALPHABET[i]) && !task;
       text(view, ALPHABET[i], centre[0] + Math.cos(a) * (R - 11), centre[1] + Math.sin(a) * (R - 11) + 4, used ? '#ffffff' : '#c8b07a');
       text(view, ALPHABET[i], centre[0] + Math.cos(b) * (R - 34), centre[1] + Math.sin(b) * (R - 34) + 4, '#ffd97a');
