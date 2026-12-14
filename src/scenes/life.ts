@@ -5,6 +5,7 @@ import type { Scene, Values } from '../types.ts';
 import { GREEN, RED, YELLOW, curve, dot, green, red, ring, yellow, type P } from './common.ts';
 import { ball, blend, drift, glow, tint } from './chem-art.ts';
 import { caption } from './euclid.ts';
+import { callout, labelBox, numbered, type Callout } from './callout.ts';
 import { fill, frame, stroke } from './land-art.ts';
 import { noise } from './sky.ts';
 import { backdrop, panel } from './themes.ts';
@@ -22,23 +23,41 @@ function along(points: P[], k: number): P {
   return [points[i][0] + (points[i + 1][0] - points[i][0]) * s, points[i][1] + (points[i + 1][1] - points[i][1]) * s];
 }
 
-/** Части сердца, на которые можно нажать (координаты рисунка 400×470). */
-const PARTS: { at: P; r: number; name: string; about: string }[] = [
-  { at: [154, 224], r: 30, name: 'Правое предсердие', about: 'принимает кровь из тела' },
-  { at: [172, 306], r: 36, name: 'Правый желудочек', about: 'гонит кровь в лёгкие' },
-  { at: [252, 208], r: 30, name: 'Левое предсердие', about: 'принимает кровь из лёгких' },
-  { at: [250, 298], r: 34, name: 'Левый желудочек', about: 'гонит кровь по телу' },
-  { at: [234, 110], r: 30, name: 'Аорта', about: 'самая крупная артерия' },
-  { at: [200, 160], r: 22, name: 'Лёгочная артерия', about: 'несёт кровь без кислорода в лёгкие' },
-  { at: [147, 110], r: 24, name: 'Верхняя полая вена', about: 'кровь от головы и рук' },
-  { at: [140, 330], r: 24, name: 'Нижняя полая вена', about: 'кровь от туловища и ног' },
-  { at: [304, 194], r: 22, name: 'Лёгочные вены', about: 'несут кровь с кислородом в сердце' },
+/** Части сердца: tip — куда показывает линия (координаты рисунка), side — в какой колонке подпись. */
+const PARTS: { name: string; about: string; tip: P; side: 'left' | 'right'; row: number }[] = [
+  { name: 'верхняя полая вена', about: 'кровь от головы и рук', tip: [232, 128], side: 'left', row: 118 },
+  { name: 'лёгочная артерия', about: 'несёт кровь без кислорода в лёгкие', tip: [218, 172], side: 'left', row: 168 },
+  { name: 'правое предсердие', about: 'принимает кровь из тела', tip: [232, 238], side: 'left', row: 228 },
+  { name: 'трёхстворчатый клапан', about: 'не пускает кровь назад', tip: [240, 296], side: 'left', row: 290 },
+  { name: 'правый желудочек', about: 'гонит кровь в лёгкие', tip: [262, 352], side: 'left', row: 352 },
+  { name: 'нижняя полая вена', about: 'кровь от туловища и ног', tip: [233, 440], side: 'left', row: 430 },
+  { name: 'аорта', about: 'самая крупная артерия', tip: [362, 112], side: 'right', row: 100 },
+  { name: 'лёгочные вены', about: 'несут кровь с кислородом в сердце', tip: [440, 226], side: 'right', row: 186 },
+  { name: 'левое предсердие', about: 'принимает кровь из лёгких', tip: [362, 232], side: 'right', row: 250 },
+  { name: 'митральный клапан', about: 'не пускает кровь назад', tip: [355, 286], side: 'right', row: 296 },
+  { name: 'левый желудочек', about: 'гонит кровь по телу', tip: [368, 338], side: 'right', row: 342 },
+  { name: 'перегородка', about: 'не даёт крови смешаться', tip: [316, 350], side: 'right', row: 400 },
 ];
 
-/** Рисунок сердца 400×470 вписан в холст. */
+/** Рисунок занимает x 150…480, y 62…470; на узком холсте под ним список названий. */
 function heartLayout({ w, h }: View) {
-  const scale = Math.min(w / 410, (h - 34) / 470);
-  return { scale, dx: (w - 400 * scale) / 2, dy: (h - 34 - 470 * scale) / 2 };
+  const narrow = w < 470;
+  const space = h - (narrow ? 128 : 40);
+  const scale = narrow ? Math.min((w - 20) / 330, space / 420) : Math.min((w - 250) / 270, (h - 40) / 420);
+  const dx = w / 2 - 308 * scale;
+  const dy = 6 + (space - 420 * scale) / 2 - 56 * scale;
+  return { narrow, scale, at: ([x, y]: P): P => [dx + x * scale, dy + y * scale], dx, dy };
+}
+
+function heartCallouts(view: View, chosen: number): Callout[] {
+  const { at } = heartLayout(view);
+  return PARTS.map((part, i) => ({
+    name: part.name,
+    tip: at(part.tip),
+    at: [part.side === 'left' ? 6 : view.w - 6, at([0, part.row])[1]],
+    align: part.side,
+    active: chosen === i + 1,
+  }));
 }
 
 export const heart: Scene = {
@@ -72,175 +91,152 @@ export const heart: Scene = {
   duration: () => 8,
 
   tap(view, _p, x, y): Values | null {
-    const { scale, dx, dy } = heartLayout(view);
-    const at: P = [(x - dx) / scale, (y - dy) / scale];
-    const i = PARTS.findIndex((part) => Math.hypot(at[0] - part.at[0], at[1] - part.at[1]) < part.r);
+    const { narrow } = heartLayout(view);
+    const i = heartCallouts(view, 0).findIndex((label, k) => {
+      if (Math.hypot(x - label.tip[0], y - label.tip[1]) < 20) return true;
+      if (narrow) return Math.abs(y - (view.h - 112 + Math.floor(k / 2) * 14 - 4)) < 7 && (x < view.w / 2) === (k % 2 === 0);
+      const box = labelBox(view, label);
+      return x >= box.left && x <= box.left + box.width && Math.abs(y - label.at[1]) < 11;
+    });
     return i < 0 ? null : { part: i + 1 };
   },
 
-  draw(view, p, _t, task, clock = 0) {
+  draw(view, p, _t, _task, clock = 0) {
     const { w, h } = view;
     const c = view.ctx;
-    const { scale, dx, dy } = heartLayout(view);
-    backdrop(view, '#22101a', '#0b0408', '#ff5a6e');
-    const flow = drift('heart', clock, p.bpm / 420);
+    const { narrow, scale, dx, dy } = heartLayout(view);
+    backdrop(view, '#1c0f18', '#0a0407', '#ff5a6e');
+    const flow = drift('heart', clock, p.bpm / 520);
     const beat = drift('beat', clock, p.bpm / 60) % 1;
     // сначала сжимаются предсердия, потом желудочки
     const atria = Math.exp(-((beat - 0.08) ** 2) / 0.003);
     const ventricles = Math.exp(-((beat - 0.32) ** 2) / 0.008);
-    const chosen = p.part ? PARTS[p.part - 1] : null;
     c.save();
     frame(view);
+    c.save();
     c.translate(dx, dy);
     c.scale(scale, scale);
 
-    const tube = (points: P[], width: number, color: string, dark: string) => {
-      stroke(view, points, dark, width + 4);
-      stroke(view, points, color, width);
-      stroke(view, points.map(([x, y]): P => [x - width * 0.18, y]), 'rgba(255,255,255,0.22)', width * 0.18);
-    };
-    const blue = '#7d8fe8';
-    const blueDark = '#3f4a9a';
-    const red = '#e8606a';
-    const redDark = '#8f2436';
-
-    // лёгкие с бронхами
-    const breath = 1 + 0.035 * Math.sin(clock * 1.6);
-    stroke(view, [[200, 24], [200, 72], [132, 112]], '#d9c3b8', 9);
-    stroke(view, [[200, 72], [268, 112]], '#d9c3b8', 9);
-    for (const side of [-1, 1]) {
-      const at = (x: number, y: number): P => [200 + side * (x * breath), 150 + (y - 150) * breath];
-      const paint = c.createRadialGradient(200 + side * 135, 130, 10, 200 + side * 135, 160, 120);
-      paint.addColorStop(0, '#f3a8b4');
-      paint.addColorStop(1, '#a4506a');
-      c.fillStyle = paint;
-      c.beginPath();
-      c.moveTo(...at(70, 62));
-      c.bezierCurveTo(...at(130, 40), ...at(188, 130), ...at(184, 232));
-      c.bezierCurveTo(...at(182, 272), ...at(128, 250), ...at(96, 238));
-      c.bezierCurveTo(...at(62, 200), ...at(58, 100), ...at(70, 62));
-      c.fill();
-      for (const [x, y] of [[132, 112], [150, 170], [126, 208], [162, 214]] as const) {
-        stroke(view, [at(68, 98), at((68 + x) / 2 + 8, (98 + y) / 2 - 8), at(x, y)], 'rgba(255,235,235,0.35)', 3);
-      }
-    }
-
-    // сосуды позади сердца: лёгочные вены и нисходящая аорта
-    tube([[318, 196], [285, 188], [258, 192]], 13, red, redDark);
-    tube([[84, 188], [150, 172], [232, 186]], 13, red, redDark);
-    tube([[268, 96], [296, 122], [296, 300], [296, 392], [262, 420]], 20, red, redDark);
-    // тело: сеть капилляров, где кровь отдаёт кислород
-    const net = c.createLinearGradient(130, 0, 270, 0);
-    net.addColorStop(0, blue);
-    net.addColorStop(1, red);
-    for (let i = 0; i < 4; i++) {
-      c.strokeStyle = net;
-      c.lineWidth = 4;
-      c.beginPath();
-      c.moveTo(138, 420);
-      c.bezierCurveTo(170, 392 + i * 19, 230, 392 + i * 19, 262, 420);
-      c.stroke();
-    }
-    tube([[154, 236], [142, 300], [136, 380], [138, 420]], 20, blue, blueDark);
-
-    // стенка сердца
-    const squeeze = 1 - 0.035 * ventricles;
-    const q = (x: number, y: number): P => [200 + (x - 200) * squeeze, 270 + (y - 270) * squeeze];
-    glow(view, [208, 270], 150, '#ff2a48', 0.18 + 0.3 * ventricles);
-    const shape = (start: P, curves: [P, P, P][], paint: string | CanvasGradient, edge?: string, width = 0) => {
+    const BLUE_IN = '#7f95e6';
+    const BLUE_EDGE = '#34427f';
+    const RED_IN = '#e66a72';
+    const RED_EDGE = '#7d1f31';
+    const VIOLET = '#9a8ade';
+    const path = (start: P, curves: [P, P, P][]) => {
       c.beginPath();
       c.moveTo(...start);
       for (const [c1, c2, end] of curves) c.bezierCurveTo(...c1, ...c2, ...end);
+    };
+    /** Сосуд: тёмная стенка и светлый просвет одной и той же кривой. */
+    const vessel = (start: P, curves: [P, P, P][], width: number, color: string, edge: string) => {
+      c.lineCap = 'butt';
+      c.lineJoin = 'round';
+      path(start, curves);
+      c.strokeStyle = edge;
+      c.lineWidth = width + 5;
+      c.stroke();
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+    };
+    const straight = (a: P, b: P): [P, P, P] => [a, b, b];
+
+    // позади сердца: лёгочные вены, нижняя полая вена, нисходящая аорта
+    vessel([150, 252], [straight([150, 252], [340, 248])], 15, RED_IN, RED_EDGE);
+    vessel([160, 278], [straight([160, 278], [340, 262])], 15, RED_IN, RED_EDGE);
+    vessel([465, 218], [straight([465, 218], [370, 230])], 15, RED_IN, RED_EDGE);
+    vessel([465, 252], [straight([465, 252], [370, 250])], 15, RED_IN, RED_EDGE);
+    vessel([233, 470], [straight([233, 470], [240, 280])], 30, BLUE_IN, BLUE_EDGE);
+    vessel([392, 190], [[[408, 240], [404, 400], [404, 470]]], 28, RED_IN, RED_EDGE);
+
+    // мышца сердца
+    const squeeze = 1 - 0.03 * ventricles;
+    const q = (x: number, y: number): P => [305 + (x - 305) * squeeze, 310 + (y - 310) * squeeze];
+    const blob = (start: P, curves: [P, P, P][], paint: string | CanvasGradient, edge: string, width: number, move = q) => {
+      path(move(...start), curves.map(([a, b, d]): [P, P, P] => [move(...a), move(...b), move(...d)]));
       c.fillStyle = paint;
       c.fill();
-      if (edge) {
-        c.strokeStyle = edge;
-        c.lineWidth = width;
-        c.stroke();
-      }
+      c.strokeStyle = edge;
+      c.lineWidth = width;
+      c.stroke();
     };
-    const muscle = c.createRadialGradient(215, 260, 20, 215, 270, 130);
-    muscle.addColorStop(0, '#d9546a');
-    muscle.addColorStop(1, '#8e1f38');
-    shape(q(122, 196), [
-      [q(142, 164), q(186, 184), q(200, 200)],
-      [q(224, 160), q(290, 162), q(292, 214)],
-      [q(316, 268), q(290, 346), q(250, 376)],
-      [q(196, 380), q(110, 306), q(112, 244)],
-      [q(108, 222), q(112, 206), q(122, 196)],
-    ], muscle, '#f4a0ac', 3);
-    // четыре камеры; левый желудочек меньше внутри, потому что стенка у него толще
-    const shrink = (cx: number, cy: number, k: number) => (x: number, y: number): P => q(cx + (x - cx) * k, cy + (y - cy) * k);
-    const ra = shrink(154, 222, 1 - 0.14 * atria);
-    shape(ra(126, 212), [[ra(134, 184), ra(182, 190), ra(188, 214)], [ra(194, 244), ra(170, 256), ra(146, 254)], [ra(120, 252), ra(118, 232), ra(126, 212)]], '#5566c4', '#c3ccff', 2);
-    const la = shrink(248, 206, 1 - 0.14 * atria);
-    shape(la(218, 196), [[la(226, 176), la(276, 176), la(280, 206)], [la(282, 230), la(258, 240), la(238, 236)], [la(212, 232), la(208, 214), la(218, 196)]], '#c23a4e', '#ffc0c8', 2);
-    const rv = shrink(170, 300, 1 - 0.2 * ventricles);
-    shape(rv(132, 266), [[rv(156, 254), rv(198, 256), rv(208, 268)], [rv(214, 300), rv(222, 340), rv(234, 358)], [rv(186, 356), rv(130, 312), rv(132, 266)]], '#6474d4', '#c3ccff', 2);
-    const lv = shrink(248, 292, 1 - 0.24 * ventricles);
-    shape(lv(226, 250), [[lv(244, 240), lv(270, 244), lv(272, 260)], [lv(280, 298), lv(268, 336), lv(250, 354)], [lv(232, 328), lv(218, 280), lv(226, 250)]], '#d2465a', '#ffc0c8', 2);
-    // клапаны: между предсердием и желудочком открыты, пока желудочки не сжались
+    const muscle = c.createRadialGradient(310, 320, 30, 310, 310, 140);
+    muscle.addColorStop(0, '#d65a6c');
+    muscle.addColorStop(1, '#9a2c42');
+    blob([210, 214], [
+      [[226, 186], [280, 196], [300, 214]],
+      [[320, 190], [390, 184], [398, 220]],
+      [[432, 268], [430, 356], [378, 428]],
+      [[330, 434], [232, 396], [204, 326]],
+      [[190, 288], [194, 236], [210, 214]],
+    ], muscle, '#f2a2ac', 3);
+
+    // полости; у левого желудочка стенка самая толстая
+    const inner = (cx: number, cy: number, k: number) => (x: number, y: number) => q(cx + (x - cx) * k, cy + (y - cy) * k);
+    blob([214, 226], [[[228, 208], [272, 208], [282, 232]], [[288, 262], [280, 284], [266, 290]], [[240, 296], [216, 286], [212, 266]], [[208, 250], [208, 236], [214, 226]]], '#5d70c8', '#c9d2ff', 2.5, inner(248, 250, 1 - 0.13 * atria));
+    blob([320, 222], [[[334, 206], [382, 208], [388, 232]], [[392, 256], [382, 272], [368, 276]], [[350, 280], [322, 274], [318, 260]], [[314, 246], [314, 232], [320, 222]]], '#c94454', '#ffc6cc', 2.5, inner(352, 244, 1 - 0.13 * atria));
+    blob([218, 308], [[[240, 298], [272, 298], [294, 304]], [[302, 338], [322, 374], [356, 404]], [[308, 408], [240, 378], [220, 340]], [[212, 326], [212, 314], [218, 308]]], '#6a7ed6', '#c9d2ff', 2.5, inner(262, 345, 1 - 0.16 * ventricles));
+    blob([324, 290], [[[344, 282], [380, 282], [392, 296]], [[402, 326], [396, 362], [376, 392]], [[352, 374], [332, 342], [322, 312]], [[318, 302], [320, 294], [324, 290]]], '#d34c5c', '#ffc6cc', 2.5, inner(358, 330, 1 - 0.2 * ventricles));
+    // проходы из предсердий в желудочки и створки клапанов
     const shut = Math.min(1, ventricles * 1.6);
-    for (const [left, right, y] of [[136, 188, 257], [226, 272, 243]] as const) {
+    for (const [left, right, y, color] of [[226, 272, 292, '#6174cc'], [332, 378, 280, '#cd4857']] as const) {
+      c.fillStyle = color;
+      c.fillRect(left + 3, y - 8, right - left - 6, 22);
       const mid = (left + right) / 2;
-      for (const [edge, tip] of [[left, mid - 2], [right, mid + 2]]) {
-        const flap: P = [edge + (tip - edge) * (0.35 + 0.65 * shut), y + 20 * (1 - shut)];
-        stroke(view, [q(edge, y), q(...flap)], '#fff0e8', 3);
-        for (const k of [0.4, 0.6]) line(view, ...q(...flap), ...q(edge + (right - left) * (edge === left ? k * 0.5 : -k * 0.5), y + 44), 'rgba(255,240,232,0.35)', 0.8);
+      for (const [edge, tip] of [[left, mid], [right, mid]]) {
+        const end = q(edge + (tip - edge) * (0.45 + 0.55 * shut), y + 18 * (1 - shut));
+        stroke(view, [q(edge, y - 1), end], '#fff4ec', 4);
+        line(view, ...end, ...q(edge + (tip - edge) * 0.3, y + 46), 'rgba(255,244,236,0.45)', 1);
       }
     }
 
-    // сосуды спереди: полые вены, лёгочный ствол, аорта
-    tube([[148, 56], [146, 130], [150, 210]], 20, blue, blueDark);
-    tube([[226, 92], [224, 58]], 10, red, redDark);
-    tube([[248, 90], [252, 56]], 10, red, redDark);
-    tube([[238, 252], [224, 196], [222, 130], [228, 96], [248, 84], [268, 96]], 23, red, redDark);
-    tube([[190, 262], [198, 190], [204, 142]], 22, '#8a86e0', '#47419a');
-    tube([[204, 142], [160, 122], [96, 132]], 14, '#8a86e0', '#47419a');
-    tube([[204, 142], [256, 134], [316, 142]], 14, '#8a86e0', '#47419a');
-    // полулунные клапаны открываются, когда желудочки выталкивают кровь
-    for (const [x, y] of [[193, 242], [235, 238]] as const) {
-      const open = 2 + 8 * ventricles;
-      stroke(view, [q(x - 11, y), q(x - open, y - 9)], '#fff0e8', 2.5);
-      stroke(view, [q(x + 11, y), q(x + open, y - 9)], '#fff0e8', 2.5);
+    // спереди: верхняя полая вена, лёгочные ветви, аорта, лёгочный ствол
+    vessel([236, 70], [[[234, 130], [236, 180], [240, 230]]], 30, BLUE_IN, BLUE_EDGE);
+    vessel([300, 176], [[[270, 150], [220, 168], [160, 164]]], 22, VIOLET, BLUE_EDGE);
+    vessel([300, 176], [[[340, 160], [400, 166], [465, 162]]], 22, VIOLET, BLUE_EDGE);
+    for (const [from, till] of [[[318, 118], [308, 66]], [[344, 108], [344, 60]], [[368, 116], [382, 68]]] as [P, P][]) vessel(from, [straight(from, till)], 13, RED_IN, RED_EDGE);
+    vessel([330, 300], [[[318, 250], [296, 190], [304, 140]], [[314, 96], [386, 94], [392, 190]]], 34, RED_IN, RED_EDGE);
+    vessel([278, 312], [[[284, 260], [284, 210], [300, 176]]], 28, VIOLET, BLUE_EDGE);
+    // клапаны на выходе из желудочков открываются при сжатии
+    for (const [x, y] of [[280, 298], [328, 290]] as const) {
+      const open = 3 + 9 * ventricles;
+      stroke(view, [q(x - 13, y), q(x - open, y - 11)], '#fff4ec', 3);
+      stroke(view, [q(x + 13, y), q(x + open, y - 11)], '#fff4ec', 3);
     }
 
-    // клетки крови по кругу
+    // кровь: сверху и снизу — в правую половину и в лёгкие, из лёгких — в левую и по телу
     const ROUTES: [P[], string, number][] = [
-      // из тела в правое предсердие и желудочек, оттуда в лёгкие
-      [[[138, 420], [136, 380], [142, 300], [154, 232], [162, 236], [162, 280], [180, 318], [194, 290], [190, 262], [198, 190], [204, 142], [160, 122], [96, 132]], blue, 9],
-      [[[148, 56], [146, 130], [150, 210], [162, 236]], blue, 3],
-      [[[204, 142], [256, 134], [316, 142]], blue, 3],
-      // из лёгких в левое сердце и по всему телу
-      [[[318, 196], [285, 188], [248, 206], [250, 244], [250, 300], [250, 330], [238, 290], [238, 252], [224, 196], [222, 130], [228, 96], [248, 84], [268, 96], [296, 122], [296, 300], [296, 392], [262, 420]], '#ff7a84', 12],
-      [[[84, 188], [150, 172], [232, 186], [248, 206]], '#ff7a84', 4],
-      [[[228, 96], [224, 58]], '#ff7a84', 1],
-      [[[250, 90], [252, 56]], '#ff7a84', 1],
-      [[[262, 420], [200, 440], [138, 420]], '#c87ab4', 3],
+      [[[236, 70], [236, 180], [244, 250], [248, 298], [262, 350], [284, 330], [280, 290], [284, 220], [300, 176], [220, 166], [160, 164]], '#c3d0ff', 10],
+      [[[233, 470], [240, 290], [246, 252]], '#c3d0ff', 4],
+      [[[300, 176], [380, 163], [465, 162]], '#c3d0ff', 3],
+      [[[465, 220], [370, 232], [352, 250], [355, 290], [366, 345], [340, 332], [330, 292], [308, 220], [304, 140], [330, 102], [370, 106], [390, 140], [398, 260], [404, 470]], '#ffd0d4', 13],
+      [[[150, 252], [260, 249], [352, 250]], '#ffd0d4', 4],
+      [[[344, 106], [344, 60]], '#ffd0d4', 1],
     ];
     ROUTES.forEach(([points, color, count], k) => {
-      for (let i = 0; i < count; i++) ball(view, along(points, flow + i / count + k * 0.04), 3.6, color);
+      for (let i = 0; i < count; i++) dot(view, along(points, flow + i / count + k * 0.05), 3.2, color);
     });
-
-    if (chosen) ring(view, chosen.at, chosen.r + 4 + Math.sin(clock * 5) * 2, YELLOW, 2.5);
+    // стрелки на концах сосудов
+    const head = ([x, y]: P, angle: number) => fill(view, [[x + 9 * Math.cos(angle), y + 9 * Math.sin(angle)], [x + 7 * Math.cos(angle + 2.4), y + 7 * Math.sin(angle + 2.4)], [x + 7 * Math.cos(angle - 2.4), y + 7 * Math.sin(angle - 2.4)]], '#ffffff');
+    head([236, 92], Math.PI / 2);
+    head([233, 448], -Math.PI / 2);
+    head([172, 164], Math.PI);
+    head([452, 162], 0);
+    head([344, 74], -Math.PI / 2);
+    head([404, 452], Math.PI / 2);
+    head([448, 219], Math.PI + 0.12);
+    head([448, 252], Math.PI);
+    head([172, 251], 0);
     c.restore();
 
-    // подписи в обычном масштабе, чтобы читались на любом экране
-    const put = (name: string, [x, y]: P, color = '#fff') => text(view, name, dx + x * scale, dy + y * scale, color);
-    if (w >= 300) {
-      put('лёгкие', [62, 262], '#ffc4d0');
-      put('тело', [200, 455], '#e8c0a0');
-      if (!task) {
-        put('ПП', [154, 224]);
-        put('ПЖ', [172, 302]);
-        put('ЛП', [252, 210]);
-        put('ЛЖ', [250, 290]);
-        put('аорта', [304, 80], '#ffc0c8');
-      }
-    }
-    text(view, 'Нажми на часть сердца, чтобы узнать, что это', w / 2, 18, 'rgba(255,255,255,0.55)');
+    // подписи в обычном масштабе
+    const chosen = p.part ?? 0;
+    const labels = heartCallouts(view, chosen);
+    if (narrow) numbered(view, labels, h - 112);
+    else for (const label of labels) callout(view, label);
+    const part = PARTS[chosen - 1];
     c.restore();
-    caption(view, chosen && !task ? `${chosen.name}: ${chosen.about}` : `Пульс ${p.bpm}: ударов в секунду ${ru(p.bpm / 60, 1)}`);
+    caption(view, part ? `${part.name[0].toUpperCase()}${part.name.slice(1)}: ${part.about}` : `Пульс ${p.bpm}: нажми на часть сердца`);
   },
 
   judge(p, task) {
@@ -367,15 +363,42 @@ function beetle(view: View, [x, y]: P, r: number, color: string, angle: number) 
 
 const HUNT = 2; // секунды на одного жука
 
-/** Кого схватит птица в этот раз: кого лучше видно, того чаще (в 1,8 раза, как в модели). */
-export function victim(k: number, bg: number, isDark: (i: number) => boolean, count: number): number {
+/** Кого схватит птица: кого лучше видно, того чаще (в 1,8 раза, как в модели). seed — случайность захода. */
+export function victim(seed: number, bg: number, isDark: (i: number) => boolean, free: number[]): number {
   const fit = bg === 1 ? 1.8 : bg === 2 ? 1 / 1.8 : 1;
-  const all = Array.from({ length: count }, (_, i) => i);
-  const darks = all.filter(isDark);
-  const lights = all.filter((i) => !isDark(i));
+  const darks = free.filter(isDark);
+  const lights = free.filter((i) => !isDark(i));
   const chance = (lights.length * fit) / (lights.length * fit + darks.length);
-  const pool = noise(k * 3 + 1) < chance ? lights : darks;
-  return pool[Math.min(pool.length - 1, Math.floor(noise(k * 7 + 5) * pool.length))] ?? 0;
+  const pool = noise(seed * 3 + 1) < chance ? lights : darks;
+  return pool[Math.min(pool.length - 1, Math.floor(noise(seed * 7 + 5) * pool.length))] ?? 0;
+}
+
+/** Охота помнит, где птица и кого она уже съела: иначе она перескакивала бы с места на место. */
+const hunting = { round: 0, start: -1e9, target: 0, side: 1, from: null as P | null, at: null as P | null, eaten: new Map<number, number>() };
+
+/** Двигает охоту ко времени clock и возвращает долю текущего захода 0…1. */
+function hunt(clock: number, bg: number, isDark: (i: number) => boolean, count: number): number {
+  let stage = (clock - hunting.start) / HUNT;
+  if (stage >= 0 && stage < 1) return stage;
+  if (stage < 0 || stage > 2) {
+    // тему открыли заново
+    hunting.eaten.clear();
+    hunting.from = hunting.at = null;
+    hunting.start = clock;
+  } else {
+    hunting.eaten.set(hunting.target, hunting.round);
+    hunting.from = hunting.at;
+    hunting.start += HUNT;
+  }
+  stage = (clock - hunting.start) / HUNT;
+  hunting.round++;
+  const free = Array.from({ length: count }, (_, i) => i).filter((i) => hunting.round - (hunting.eaten.get(i) ?? -99) > 7);
+  hunting.target = victim(hunting.round, bg, isDark, free);
+  const column = hunting.target % 8;
+  const was = hunting.from?.[0] ?? 0.5;
+  // у края птица садится с внутренней стороны
+  hunting.side = column === 0 ? -1 : column === 7 ? 1 : (column + 0.5) / 8 >= was ? 1 : -1;
+  return stage;
 }
 
 /** Синица: side — куда смотрит, wing −1…1, peck 0…1 — наклон к жуку, held — жук в клюве. */
@@ -469,36 +492,36 @@ export const selection: Scene = {
       30 + ((w - 60) * ((i % 8) + 0.2 + noise(i + 71) * 0.6)) / 8 + Math.sin(clock * 0.7 + i) * 3,
       44 + ((h - 130) * (Math.floor(i / 8) + 0.2 + noise(i + 91) * 0.6)) / 5 + Math.cos(clock * 0.6 + i) * 3,
     ];
-    // охота: каждые HUNT секунд птица хватает одного жука
-    const round = Math.floor(clock / HUNT);
-    const stage = clock / HUNT - round;
-    const prey = (k: number) => victim(k, p.bg, isDark, count);
-    const target = prey(round);
-    const eaten = new Set([1, 2, 3, 4, 5].map((back) => prey(round - back)));
+    // охота: жертва выбирается один раз за перелёт, а птица летит оттуда, где сидела
+    const stage = hunt(clock, p.bg, isDark, count);
+    const target = hunting.target;
     for (let i = 0; i < count; i++) {
-      if (eaten.has(i) || (i === target && stage > 0.55)) continue;
-      // на месте съеденного вырастает новый жук
-      const born = i === prey(round - 6) && !eaten.has(i) ? Math.min(1, stage * 3) : 1;
-      beetle(view, place(i), 9 * born, isDark(i) ? '#3a2a22' : '#d8c9a8', (noise(i + 13) - 0.5) * 2.4 + Math.sin(clock + i) * 0.15);
+      if (i === target && stage > 0.55) continue;
+      const eatenAt = hunting.eaten.get(i);
+      // на месте съеденного через несколько заходов вырастает новый жук
+      const born = eatenAt === undefined ? 1 : Math.min(1, Math.max(0, hunting.round - eatenAt - 6 + stage));
+      if (born > 0) beetle(view, place(i), 9 * born, isDark(i) ? '#3a2a22' : '#d8c9a8', (noise(i + 13) - 0.5) * 2.4 + Math.sin(clock + i) * 0.15);
     }
-    // перелёт по дуге от прошлой жертвы к новой, потом клюёт и глотает
-    const from = place(prey(round - 1));
     const to = place(target);
+    // клюв дотягивается до жука, а птица не уходит за край
+    const side = hunting.side;
+    const perch: P = [to[0] - side * 46, to[1] - 6];
+    const from: P = hunting.from ? [hunting.from[0] * w, hunting.from[1] * h] : perch;
     const fly = Math.min(1, stage / 0.5);
     const ease = fly * fly * (3 - 2 * fly);
-    const side = to[0] >= from[0] ? 1 : -1;
     const peck = stage > 0.5 && stage < 0.68 ? Math.sin(((stage - 0.5) / 0.18) * Math.PI) : 0;
-    const bx = from[0] + (to[0] - from[0]) * ease - side * 42;
-    const by = from[1] + (to[1] - from[1]) * ease - 10 - Math.sin(Math.PI * fly) * 46;
+    const bx = from[0] + (perch[0] - from[0]) * ease;
+    const by = from[1] + (perch[1] - from[1]) * ease - Math.sin(Math.PI * fly) * 34;
+    hunting.at = [bx / w, by / h];
     const holding = stage >= 0.55 && stage < 0.88;
-    bird(view, [bx, by], side, fly < 1 ? Math.sin(clock * 22) : -0.4, peck, holding ? isDark(target) : null);
+    bird(view, [bx, by], side, fly < 1 ? Math.sin(clock * 22) * Math.sin(Math.PI * fly) - 0.4 * (1 - Math.sin(Math.PI * fly)) : -0.4, peck, holding ? isDark(target) : null);
     if (holding) {
       // крошки летят, когда птица жуёт
       for (let i = 0; i < 6; i++) {
         const k = (stage - 0.55) / 0.33;
-        dot(view, [to[0] + (noise(i + round) - 0.5) * 34 * k, to[1] + k * k * 22 - noise(i + 2) * 10 * k], 1.8, isDark(target) ? '#2a1e18' : '#f0e4c8', 1 - k);
+        dot(view, [to[0] + (noise(i + hunting.round) - 0.5) * 34 * k, to[1] + k * k * 22 - noise(i + 2) * 10 * k], 1.8, isDark(target) ? '#2a1e18' : '#f0e4c8', 1 - k);
       }
-      text(view, 'хрум!', bx + side * 26, by - 22, '#ffffff');
+      text(view, 'хрум!', bx + side * 26, by - 26, '#ffffff');
     }
     panel(view, 16, h - 66, w - 32, 22, '#000000', 0.5);
     c.fillStyle = '#3a2a22';

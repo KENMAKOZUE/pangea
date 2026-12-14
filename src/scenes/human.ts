@@ -4,6 +4,7 @@ import { n, pick, ru } from '../tex.ts';
 import type { Scene } from '../types.ts';
 import { GREEN, RED, YELLOW, curve, green, ring, yellow, type P } from './common.ts';
 import { ball, blend, glow, tint } from './chem-art.ts';
+import { callout, numbered } from './callout.ts';
 import { caption } from './euclid.ts';
 import { noise, planet, starfield, sun } from './sky.ts';
 import { backdrop, motes, panel } from './themes.ts';
@@ -283,6 +284,16 @@ export const vision: Scene = {
       const q = (clock * 0.7 + k * 0.2) % 1;
       glow(view, [x + (through[0] - x) * Math.abs(q), eye[1] - 18 + (through[1] - eye[1] + 18) * Math.abs(q)], 6, '#fff2b0', 0.9);
     }
+    // зрительный нерв и подписи частей глаза
+    curve(view, [[eye[0] + R * 0.94, eye[1] + R * 0.3], [eye[0] + R * 1.12, eye[1] + R * 0.42], [eye[0] + R * 1.3, eye[1] + R * 0.46]], '#e8cf8a', Math.max(5, R * 0.13));
+    const parts = [
+      { name: 'хрусталик', tip: [lens[0], lens[1] - R * 0.26] as P, at: [eye[0] - R * 1.35, eye[1] - R - 14] as P },
+      { name: 'сетчатка', tip: [eye[0] + Math.cos(-0.6) * R * 0.9, eye[1] + Math.sin(-0.6) * R * 0.9] as P, at: [w - 6, eye[1] - R - 14] as P, align: 'right' as const },
+      { name: 'стекловидное тело', tip: [eye[0] - R * 0.25, eye[1] + R * 0.6] as P, at: [6, eye[1] + R - 4] as P, align: 'left' as const },
+      { name: 'зрительный нерв', tip: [eye[0] + R * 1.2, eye[1] + R * 0.45] as P, at: [w - 6, eye[1] + R + 22] as P, align: 'right' as const },
+    ];
+    if (w < 470) numbered(view, parts, 14);
+    else for (const label of parts) callout(view, label);
     // что видит человек
     const blur = Math.min(1, Math.abs(miss) / 3);
     const screen: P = [w * 0.5, h - 92];
@@ -387,8 +398,17 @@ export const hearing: Scene = {
       const goal = spiral(place(FREQS[task.target - 1]));
       ring(view, goal, 15 + Math.sin(clock * 4) * 2, GREEN, 2.5);
     }
-    text(view, 'перепонка', drum, mid + 66, '#e8c0b0');
-    text(view, 'улитка', centre[0], centre[1] + R + 30, '#e8c0b0');
+    // подписи частей уха
+    const parts = [
+      { name: 'слуховой проход', tip: [drum * 0.45, mid - 22] as P, at: [6, mid - 76] as P, align: 'left' as const },
+      { name: 'барабанная перепонка', tip: [drum + 2, mid + 30] as P, at: [6, mid + 78] as P, align: 'left' as const },
+      { name: 'молоточек', tip: [drum + 14, mid - 10] as P, at: [drum + 4, mid - 108] as P },
+      { name: 'наковальня', tip: [drum + 38, mid - 8] as P, at: [drum + 56, mid - 82] as P },
+      { name: 'стремечко', tip: [drum + 62, mid - 1] as P, at: [drum + 90, mid + 56] as P },
+      { name: 'улитка', tip: [centre[0] + R * 0.7, centre[1] - R * 0.7] as P, at: [w - 6, mid - R - 14] as P, align: 'right' as const },
+    ];
+    if (w < 470) numbered(view, parts, 14);
+    else for (const label of parts) callout(view, label);
     // клавиши высоты
     const step = Math.min(56, (w - 24) / 8);
     for (let i = 0; i < 8; i++) {

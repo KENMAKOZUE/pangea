@@ -4,6 +4,7 @@ import { n, pick, ru } from '../tex.ts';
 import type { Scene, Values } from '../types.ts';
 import { GREEN, RED, YELLOW, curve, green, red, ring, yellow, type P } from './common.ts';
 import { ball, glow, stick, tint } from './chem-art.ts';
+import { callout, numbered } from './callout.ts';
 import { caption } from './euclid.ts';
 import { noise } from './sky.ts';
 import { backdrop, motes, near, panel } from './themes.ts';
@@ -134,6 +135,24 @@ export const mitosis: Scene = {
       }
     }
     if (spindle > 0.02) for (const pole of poles) { glow(view, pole, 16, '#f0f0b0', 0.8 * spindle); ball(view, pole, 4, '#f0f0b0'); }
+    // подписи того, что сейчас видно в клетке
+    const home = cells[0];
+    const edge = (angle: number): P => [home[0][0] + Math.cos(angle) * home[1], home[0][1] + Math.sin(angle) * home[2]];
+    const chromosome: P = split >= 0.02
+      ? [cells[1][0][0], cells[1][0][1] - ((p.pairs - 1) / 2) * size * 0.4]
+      : [mid[0] + size * 0.12 + ease((s - 2.2) / 1.2) * R * 0.78, row(p.pairs - 1) * ease(s - 1.1) + mid[1] * (1 - ease(s - 1.1))];
+    const parts = [
+      { name: 'мембрана', tip: edge(Math.PI * 1.22), at: [6, 30] as P, align: 'left' as const },
+      { name: s < 0.6 ? 'хроматин' : 'хромосомы', tip: chromosome, at: [w - 6, h - 62] as P, align: 'right' as const },
+      ...(s < 1.3 ? [{ name: 'ядро', tip: [mid[0] + R * 0.37, mid[1] - R * 0.37] as P, at: [w - 6, 30] as P, align: 'right' as const }] : []),
+      ...(late > 0.5 ? [{ name: 'новое ядро', tip: [cells[cells.length - 1][0][0] + (split < 0.02 ? R * 0.78 : 0), mid[1] - R * 0.36] as P, at: [w - 6, 30] as P, align: 'right' as const }] : []),
+      ...(spindle > 0.5 ? [
+        { name: 'веретено деления', tip: [(poles[0][0] + 2 * mid[0] - chromosome[0]) / 2, (poles[0][1] + chromosome[1]) / 2] as P, at: [6, h - 62] as P, align: 'left' as const },
+        { name: 'полюс клетки', tip: poles[1], at: [w - 6, 30] as P, align: 'right' as const },
+      ] : []),
+    ];
+    if (w < 470) numbered(view, parts, 16);
+    else for (const label of parts) callout(view, label);
     const stage = STAGES[Math.round(s)];
     caption(view, task && t < 12 ? `Стадия ${Math.round(s) + 1} из 6` : `${Math.round(s) + 1}. ${stage[0].toUpperCase()}${stage.slice(1)}`);
   },
@@ -246,6 +265,15 @@ export const dna: Scene = {
         ball(view, q.xy, size, BASES[base - 1][1]);
         text(view, BASES[base - 1][0], q.xy[0], q.xy[1] + 4, '#000');
       }
+    }
+    if (twist < 0.05) {
+      const parts = [
+        { name: 'сахаро-фосфатная цепь', tip: [xs[1] + (xs[2] - xs[1]) / 2, mid - half] as P, at: [6, mid - half - 44] as P, align: 'left' as const },
+        { name: 'пара оснований', tip: [xs[6], mid - half * 0.45] as P, at: [w - 6, mid - half - 44] as P, align: 'right' as const },
+        { name: 'достраиваемая цепь', tip: [xs[1] + (xs[2] - xs[1]) / 2, mid + half] as P, at: [6, mid + half + 40] as P, align: 'left' as const },
+      ];
+      if (w < 470) numbered(view, parts, 16);
+      else for (const label of parts) callout(view, label);
     }
     panel(view, w / 2 - 90, h - 68, 180, 26, all ? '#8ce99a' : '#c9a7ff', 0.12);
     text(view, all ? 'обе цепи совпали' : `пар: ${ok.filter(Boolean).length} из 8`, w / 2, h - 51, all ? '#8ce99a' : '#cbb8ee');

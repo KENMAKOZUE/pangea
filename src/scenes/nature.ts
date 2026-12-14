@@ -1,6 +1,7 @@
 // Нервный импульс, вулканы и чёрная дыра.
 import { line, text } from '../draw.ts';
 import { ball, blend, glow } from './chem-art.ts';
+import { callout, numbered } from './callout.ts';
 import { conifer, fill, frame, gradient, jagged, puff, stroke, trace } from './land-art.ts';
 import { noise, starfield } from './sky.ts';
 import { backdrop, panel } from './themes.ts';
@@ -149,6 +150,20 @@ export const nerve: Scene = {
     line(view, from, axon + thick + 22, till, axon + thick + 22, 'rgba(255,255,255,0.35)');
     for (const x of [from, till]) line(view, x, axon + thick + 17, x, axon + thick + 27, 'rgba(255,255,255,0.35)');
     text(view, '1 м', (from + till) / 2, axon + thick + 38);
+
+    // подписи частей нейрона
+    const lift = axon - thick / 2 - 6;
+    const parts = [
+      { name: 'дендриты', tip: [soma[0] - 12, soma[1] - 24] as P, at: [6, axon - 46] as P, align: 'left' as const },
+      { name: 'тело клетки и ядро', tip: [soma[0], soma[1] + 8] as P, at: [6, axon + 58] as P, align: 'left' as const },
+      p.myelin
+        ? { name: 'миелиновая оболочка', tip: [from + piece * 1.5, axon + thick / 2 + 5] as P, at: [from + piece * 1.7, axon + 58] as P }
+        : { name: 'аксон', tip: [from + piece * 1.5, axon + thick / 2] as P, at: [from + piece * 1.7, axon + 58] as P },
+      ...(p.myelin ? [{ name: 'перехват Ранвье', tip: [from + piece * 3, axon - thick / 2] as P, at: [from + piece * 3.2, lift - 30] as P }] : []),
+      { name: 'окончания аксона', tip: [till + 30, axon - 22] as P, at: [w - 6, axon - 48] as P, align: 'right' as const },
+    ];
+    if (w < 470) numbered(view, parts, axon + 62);
+    else for (const label of parts) callout(view, label);
 
     // напряжение на мембране в начале волокна
     const left = 44;
