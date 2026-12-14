@@ -47,7 +47,8 @@ export const projectile: Scene = {
     const { w, h } = view;
     const maxL = 44;
     const ppm = Math.min((w - 40) / maxL, (h - 90) / 22);
-    const ground = h - 45;
+    // на узком экране подпись в две строки: землю поднимаем выше
+    const ground = h - (w < 470 ? 62 : 45);
     const to = (x: number, y: number): P => [20 + x * ppm, ground - y * ppm];
     const vx = p.v * Math.cos(rad(p.angle));
     const vy = p.v * Math.sin(rad(p.angle));

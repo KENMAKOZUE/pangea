@@ -150,8 +150,8 @@ export const galton: Scene = {
       const [x1, y1] = peg(r + 1, k + coin(b, r));
       dot(view, [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - 4], 3, BLUE);
     }
-    const base = h - 40;
-    const tall = h * 0.3;
+    const base = h - 52;
+    const tall = h * 0.28;
     const expected = bins.map((_, k) => (BALLS * choose(rows, k)) / 2 ** rows);
     const max = Math.max(...expected) * 1.25;
     bins.forEach((count, k) => {

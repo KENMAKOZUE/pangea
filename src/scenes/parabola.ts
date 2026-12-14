@@ -111,7 +111,7 @@ export const parabola: Scene = {
     for (let i = 0; i <= 60; i++) c.lineTo(...to([(W * i) / 60, 4 * h * (i / 60) * (1 - i / 60)]));
     c.stroke();
 
-    text(view, 'A', to(A)[0] - 8, to(A)[1] + 16, C.white);
+    text(view, 'A', to(A)[0] - 14, to(A)[1] - 6, C.white);
     text(view, 'C', to(Cc)[0] + 8, to(Cc)[1] + 16, C.white);
     text(view, 'F', to(F)[0] - 10, to(F)[1], C.white);
     text(view, 'H', to(hang)[0], to(hang)[1] - 8, YELLOW);

@@ -25,18 +25,18 @@ function along(points: P[], k: number): P {
 
 /** Части сердца: tip — куда показывает линия (координаты рисунка), side — в какой колонке подпись. */
 const PARTS: { name: string; about: string; tip: P; side: 'left' | 'right'; row: number }[] = [
-  { name: 'верхняя полая вена', about: 'кровь от головы и рук', tip: [232, 128], side: 'left', row: 118 },
-  { name: 'лёгочная артерия', about: 'несёт кровь без кислорода в лёгкие', tip: [218, 172], side: 'left', row: 168 },
-  { name: 'правое предсердие', about: 'принимает кровь из тела', tip: [232, 238], side: 'left', row: 228 },
-  { name: 'трёхстворчатый клапан', about: 'не пускает кровь назад', tip: [240, 296], side: 'left', row: 290 },
-  { name: 'правый желудочек', about: 'гонит кровь в лёгкие', tip: [262, 352], side: 'left', row: 352 },
-  { name: 'нижняя полая вена', about: 'кровь от туловища и ног', tip: [233, 440], side: 'left', row: 430 },
-  { name: 'аорта', about: 'самая крупная артерия', tip: [362, 112], side: 'right', row: 100 },
-  { name: 'лёгочные вены', about: 'несут кровь с кислородом в сердце', tip: [440, 226], side: 'right', row: 186 },
-  { name: 'левое предсердие', about: 'принимает кровь из лёгких', tip: [362, 232], side: 'right', row: 250 },
-  { name: 'митральный клапан', about: 'не пускает кровь назад', tip: [355, 286], side: 'right', row: 296 },
-  { name: 'левый желудочек', about: 'гонит кровь по телу', tip: [368, 338], side: 'right', row: 342 },
-  { name: 'перегородка', about: 'не даёт крови смешаться', tip: [316, 350], side: 'right', row: 400 },
+  { name: 'верхняя полая вена', about: 'кровь от головы и рук', tip: [232, 130], side: 'left', row: 118 },
+  { name: 'лёгочная артерия', about: 'несёт кровь без кислорода в лёгкие', tip: [196, 164], side: 'left', row: 168 },
+  { name: 'правое предсердие', about: 'принимает кровь из тела', tip: [222, 236], side: 'left', row: 228 },
+  { name: 'трёхстворчатый клапан', about: 'не пускает кровь назад', tip: [240, 298], side: 'left', row: 290 },
+  { name: 'правый желудочек', about: 'гонит кровь в лёгкие', tip: [266, 362], side: 'left', row: 352 },
+  { name: 'нижняя полая вена', about: 'кровь от туловища и ног', tip: [219, 434], side: 'left', row: 430 },
+  { name: 'аорта', about: 'самая крупная артерия', tip: [356, 100], side: 'right', row: 100 },
+  { name: 'лёгочные вены', about: 'несут кровь с кислородом в сердце', tip: [438, 220], side: 'right', row: 186 },
+  { name: 'левое предсердие', about: 'принимает кровь из лёгких', tip: [374, 234], side: 'right', row: 250 },
+  { name: 'митральный клапан', about: 'не пускает кровь назад', tip: [368, 288], side: 'right', row: 296 },
+  { name: 'левый желудочек', about: 'гонит кровь по телу', tip: [376, 344], side: 'right', row: 342 },
+  { name: 'перегородка', about: 'не даёт крови смешаться', tip: [323, 368], side: 'right', row: 400 },
 ];
 
 /** Рисунок занимает x 150…480, y 62…470; на узком холсте под ним список названий. */
@@ -117,116 +117,150 @@ export const heart: Scene = {
     c.translate(dx, dy);
     c.scale(scale, scale);
 
-    const BLUE_IN = '#7f95e6';
-    const BLUE_EDGE = '#34427f';
-    const RED_IN = '#e66a72';
-    const RED_EDGE = '#7d1f31';
-    const VIOLET = '#9a8ade';
-    const path = (start: P, curves: [P, P, P][]) => {
+    const BLUE_IN = '#6f86da';
+    const BLUE_EDGE = '#2c3a78';
+    const RED_IN = '#e0606c';
+    const RED_EDGE = '#7a1b2e';
+    const VIOLET = '#9486da';
+    type Curve = [P, P, P];
+    /** Трубка (width) или полость (без width); move сжимает полость при ударе. */
+    type Part = { start: P; curves: Curve[]; width?: number; paint?: string | CanvasGradient; move?: (x: number, y: number) => P };
+    const trace = ({ start, curves, move }: Part) => {
+      const to = (p: P): P => (move ? move(...p) : p);
       c.beginPath();
-      c.moveTo(...start);
-      for (const [c1, c2, end] of curves) c.bezierCurveTo(...c1, ...c2, ...end);
+      c.moveTo(...to(start));
+      for (const [c1, c2, end] of curves) c.bezierCurveTo(...to(c1), ...to(c2), ...to(end));
     };
-    /** Сосуд: тёмная стенка и светлый просвет одной и той же кривой. */
-    const vessel = (start: P, curves: [P, P, P][], width: number, color: string, edge: string) => {
+    const straight = (a: P, b: P): Curve => [a, b, b];
+    // Сначала стенки всех частей, потом все просветы: трубки и камеры срастаются без перегородок на стыках.
+    const system = (parts: Part[], color: string, edge: string) => {
       c.lineCap = 'butt';
       c.lineJoin = 'round';
-      path(start, curves);
-      c.strokeStyle = edge;
-      c.lineWidth = width + 5;
-      c.stroke();
-      c.strokeStyle = color;
-      c.lineWidth = width;
-      c.stroke();
+      for (const part of parts) {
+        trace(part);
+        c.strokeStyle = edge;
+        c.lineWidth = part.width ? part.width + 8 : 8;
+        c.stroke();
+      }
+      for (const part of parts) {
+        trace(part);
+        if (part.width) {
+          c.strokeStyle = part.paint ?? color;
+          c.lineWidth = part.width;
+          c.stroke();
+        } else {
+          c.fillStyle = part.paint ?? color;
+          c.fill();
+        }
+      }
     };
-    const straight = (a: P, b: P): [P, P, P] => [a, b, b];
 
-    // позади сердца: лёгочные вены, нижняя полая вена, нисходящая аорта
-    vessel([150, 252], [straight([150, 252], [340, 248])], 15, RED_IN, RED_EDGE);
-    vessel([160, 278], [straight([160, 278], [340, 262])], 15, RED_IN, RED_EDGE);
-    vessel([465, 218], [straight([465, 218], [370, 230])], 15, RED_IN, RED_EDGE);
-    vessel([465, 252], [straight([465, 252], [370, 250])], 15, RED_IN, RED_EDGE);
-    vessel([233, 470], [straight([233, 470], [240, 280])], 30, BLUE_IN, BLUE_EDGE);
-    vessel([392, 190], [[[408, 240], [404, 400], [404, 470]]], 28, RED_IN, RED_EDGE);
-
-    // мышца сердца
     const squeeze = 1 - 0.03 * ventricles;
     const q = (x: number, y: number): P => [305 + (x - 305) * squeeze, 310 + (y - 310) * squeeze];
-    const blob = (start: P, curves: [P, P, P][], paint: string | CanvasGradient, edge: string, width: number, move = q) => {
-      path(move(...start), curves.map(([a, b, d]): [P, P, P] => [move(...a), move(...b), move(...d)]));
-      c.fillStyle = paint;
-      c.fill();
-      c.strokeStyle = edge;
-      c.lineWidth = width;
-      c.stroke();
-    };
-    const muscle = c.createRadialGradient(310, 320, 30, 310, 310, 140);
-    muscle.addColorStop(0, '#d65a6c');
-    muscle.addColorStop(1, '#9a2c42');
-    blob([210, 214], [
-      [[226, 186], [280, 196], [300, 214]],
-      [[320, 190], [390, 184], [398, 220]],
-      [[432, 268], [430, 356], [378, 428]],
-      [[330, 434], [232, 396], [204, 326]],
-      [[190, 288], [194, 236], [210, 214]],
-    ], muscle, '#f2a2ac', 3);
-
-    // полости; у левого желудочка стенка самая толстая
     const inner = (cx: number, cy: number, k: number) => (x: number, y: number) => q(cx + (x - cx) * k, cy + (y - cy) * k);
-    blob([214, 226], [[[228, 208], [272, 208], [282, 232]], [[288, 262], [280, 284], [266, 290]], [[240, 296], [216, 286], [212, 266]], [[208, 250], [208, 236], [214, 226]]], '#5d70c8', '#c9d2ff', 2.5, inner(248, 250, 1 - 0.13 * atria));
-    blob([320, 222], [[[334, 206], [382, 208], [388, 232]], [[392, 256], [382, 272], [368, 276]], [[350, 280], [322, 274], [318, 260]], [[314, 246], [314, 232], [320, 222]]], '#c94454', '#ffc6cc', 2.5, inner(352, 244, 1 - 0.13 * atria));
-    blob([218, 308], [[[240, 298], [272, 298], [294, 304]], [[302, 338], [322, 374], [356, 404]], [[308, 408], [240, 378], [220, 340]], [[212, 326], [212, 314], [218, 308]]], '#6a7ed6', '#c9d2ff', 2.5, inner(262, 345, 1 - 0.16 * ventricles));
-    blob([324, 290], [[[344, 282], [380, 282], [392, 296]], [[402, 326], [396, 362], [376, 392]], [[352, 374], [332, 342], [322, 312]], [[318, 302], [320, 294], [324, 290]]], '#d34c5c', '#ffc6cc', 2.5, inner(358, 330, 1 - 0.2 * ventricles));
-    // проходы из предсердий в желудочки и створки клапанов
+
+    // нисходящая аорта уходит за сердце
+    system([{ start: [390, 150], curves: [[[408, 200], [402, 330], [404, 470]]], width: 26 }], RED_IN, RED_EDGE);
+
+    // мышца сердца
+    trace({ start: [197, 226], move: q, curves: [
+      [[208, 196], [266, 196], [298, 224]],
+      [[330, 194], [400, 190], [410, 232]],
+      [[436, 278], [428, 372], [378, 432]],
+      [[320, 436], [222, 402], [199, 340]],
+      [[186, 302], [186, 250], [197, 226]],
+    ] });
+    const muscle = c.createRadialGradient(310, 320, 30, 310, 310, 140);
+    muscle.addColorStop(0, '#c9495e');
+    muscle.addColorStop(1, '#8e253c');
+    c.fillStyle = muscle;
+    c.fill();
+    c.strokeStyle = '#f0929e';
+    c.lineWidth = 2.5;
+    c.stroke();
+
+    // ветви лёгочной артерии: за аортой и верхней полой веной
+    system([
+      { start: [320, 180], curves: [[[290, 162], [232, 168], [160, 164]]], width: 20 },
+      { start: [320, 180], curves: [[[352, 162], [404, 166], [466, 162]]], width: 20 },
+    ], VIOLET, BLUE_EDGE);
+
+    // левая половина: лёгочные вены → предсердие → желудочек → аорта
+    system([
+      { start: [466, 214], curves: [straight([466, 214], [370, 232])], width: 16 },
+      { start: [466, 254], curves: [straight([466, 254], [370, 250])], width: 16 },
+      // левое предсердие
+      { start: [326, 228], move: inner(356, 244, 1 - 0.11 * atria), curves: [[[336, 208], [384, 208], [392, 232]], [[398, 256], [386, 274], [368, 278]], [[346, 282], [326, 276], [322, 262]], [[320, 248], [320, 238], [326, 228]]] },
+      // проход через митральный клапан
+      { start: [357, 262], curves: [straight([357, 262], [357, 308])], width: 40 },
+      // левый желудочек
+      { start: [326, 298], move: inner(358, 338, 1 - 0.15 * ventricles), curves: [[[344, 288], [384, 288], [394, 304]], [[404, 334], [398, 376], [374, 402]], [[350, 386], [326, 348], [320, 320]], [[318, 310], [320, 302], [326, 298]]] },
+      // аорта с дугой и тремя ветвями к голове и рукам
+      { start: [336, 318], curves: [[[322, 270], [296, 214], [298, 150]], [[300, 92], [386, 88], [392, 160]]], width: 30 },
+      { start: [318, 118], curves: [straight([318, 118], [308, 62])], width: 12 },
+      { start: [346, 108], curves: [straight([346, 108], [346, 58])], width: 12 },
+      { start: [370, 114], curves: [straight([370, 114], [384, 66])], width: 12 },
+    ], RED_IN, RED_EDGE);
+
+    // правая половина: полые вены → предсердие → желудочек → лёгочный ствол
+    const trunk = c.createLinearGradient(0, 300, 0, 200);
+    trunk.addColorStop(0, BLUE_IN);
+    trunk.addColorStop(1, VIOLET);
+    system([
+      { start: [234, 66], curves: [[[232, 130], [236, 190], [240, 232]]], width: 28 },
+      { start: [219, 470], curves: [[[219, 380], [216, 296], [236, 262]]], width: 26 },
+      // правое предсердие
+      { start: [212, 232], move: inner(242, 250, 1 - 0.11 * atria), curves: [[[224, 212], [266, 212], [278, 234]], [[286, 260], [278, 282], [262, 290]], [[238, 298], [212, 290], [206, 272]], [[202, 256], [204, 244], [212, 232]]] },
+      // проход через трёхстворчатый клапан
+      { start: [252, 274], curves: [straight([252, 274], [260, 322])], width: 40 },
+      // правый желудочек
+      { start: [228, 312], move: inner(266, 346, 1 - 0.13 * ventricles), curves: [[[242, 302], [274, 302], [296, 292]], [[304, 326], [316, 372], [352, 404]], [[308, 412], [248, 388], [232, 350]], [[224, 334], [222, 320], [228, 312]]] },
+      // лёгочный ствол
+      { start: [286, 312], curves: [[[284, 262], [318, 236], [320, 181]]], width: 26, paint: trunk },
+      // развилка лёгочного ствола: короткие начала ветвей срастаются с ним без шва
+      { start: [308, 175], curves: [[[312, 178], [316, 180], [320, 180]], [[324, 180], [328, 178], [333, 175]]], width: 18, paint: VIOLET },
+    ], BLUE_IN, BLUE_EDGE);
+
+    // предсердно-желудочковые клапаны: две створки и нити к стенке
     const shut = Math.min(1, ventricles * 1.6);
-    for (const [left, right, y, color] of [[226, 272, 292, '#6174cc'], [332, 378, 280, '#cd4857']] as const) {
-      c.fillStyle = color;
-      c.fillRect(left + 3, y - 8, right - left - 6, 22);
+    for (const [left, right, y] of [[232, 280, 296], [336, 380, 284]] as const) {
       const mid = (left + right) / 2;
-      for (const [edge, tip] of [[left, mid], [right, mid]]) {
-        const end = q(edge + (tip - edge) * (0.45 + 0.55 * shut), y + 18 * (1 - shut));
-        stroke(view, [q(edge, y - 1), end], '#fff4ec', 4);
-        line(view, ...end, ...q(edge + (tip - edge) * 0.3, y + 46), 'rgba(255,244,236,0.45)', 1);
+      for (const edge of [left, right]) {
+        const end = q(edge + (mid - edge) * (0.42 + 0.56 * shut), y + 20 * (1 - shut));
+        const bend = q(edge + (mid - edge) * 0.3, y + 3);
+        stroke(view, [q(edge, y - 3), bend, end], '#fff4ec', 3.5);
+        for (const spread of [0.12, 0.34]) line(view, ...end, ...q(edge + (mid - edge) * spread, y + 44), 'rgba(255,244,236,0.4)', 1);
       }
     }
-
-    // спереди: верхняя полая вена, лёгочные ветви, аорта, лёгочный ствол
-    vessel([236, 70], [[[234, 130], [236, 180], [240, 230]]], 30, BLUE_IN, BLUE_EDGE);
-    vessel([300, 176], [[[270, 150], [220, 168], [160, 164]]], 22, VIOLET, BLUE_EDGE);
-    vessel([300, 176], [[[340, 160], [400, 166], [465, 162]]], 22, VIOLET, BLUE_EDGE);
-    for (const [from, till] of [[[318, 118], [308, 66]], [[344, 108], [344, 60]], [[368, 116], [382, 68]]] as [P, P][]) vessel(from, [straight(from, till)], 13, RED_IN, RED_EDGE);
-    vessel([330, 300], [[[318, 250], [296, 190], [304, 140]], [[314, 96], [386, 94], [392, 190]]], 34, RED_IN, RED_EDGE);
-    vessel([278, 312], [[[284, 260], [284, 210], [300, 176]]], 28, VIOLET, BLUE_EDGE);
     // клапаны на выходе из желудочков открываются при сжатии
-    for (const [x, y] of [[280, 298], [328, 290]] as const) {
-      const open = 3 + 9 * ventricles;
-      stroke(view, [q(x - 13, y), q(x - open, y - 11)], '#fff4ec', 3);
-      stroke(view, [q(x + 13, y), q(x + open, y - 11)], '#fff4ec', 3);
+    for (const [x, y] of [[287, 290], [329, 292]] as const) {
+      const open = 3 + 8 * ventricles;
+      stroke(view, [q(x - 12, y), q(x - open, y - 10)], '#fff4ec', 3);
+      stroke(view, [q(x + 12, y), q(x + open, y - 10)], '#fff4ec', 3);
     }
 
     // кровь: сверху и снизу — в правую половину и в лёгкие, из лёгких — в левую и по телу
     const ROUTES: [P[], string, number][] = [
-      [[[236, 70], [236, 180], [244, 250], [248, 298], [262, 350], [284, 330], [280, 290], [284, 220], [300, 176], [220, 166], [160, 164]], '#c3d0ff', 10],
-      [[[233, 470], [240, 290], [246, 252]], '#c3d0ff', 4],
-      [[[300, 176], [380, 163], [465, 162]], '#c3d0ff', 3],
-      [[[465, 220], [370, 232], [352, 250], [355, 290], [366, 345], [340, 332], [330, 292], [308, 220], [304, 140], [330, 102], [370, 106], [390, 140], [398, 260], [404, 470]], '#ffd0d4', 13],
-      [[[150, 252], [260, 249], [352, 250]], '#ffd0d4', 4],
-      [[[344, 106], [344, 60]], '#ffd0d4', 1],
+      [[[234, 66], [236, 200], [246, 252], [254, 296], [264, 350], [296, 352], [288, 300], [298, 252], [316, 222], [320, 180], [250, 165], [160, 164]], '#dde5ff', 10],
+      [[[219, 470], [218, 330], [234, 268], [248, 256]], '#dde5ff', 4],
+      [[[320, 180], [390, 165], [466, 162]], '#dde5ff', 3],
+      [[[466, 214], [374, 232], [357, 252], [357, 298], [364, 354], [366, 372], [344, 332], [326, 286], [303, 220], [298, 150], [318, 106], [348, 102], [384, 122], [398, 200], [404, 470]], '#ffe0e3', 14],
+      [[[466, 254], [370, 250], [357, 262]], '#ffe0e3', 3],
+      [[[346, 102], [346, 58]], '#ffe0e3', 1],
     ];
     ROUTES.forEach(([points, color, count], k) => {
-      for (let i = 0; i < count; i++) dot(view, along(points, flow + i / count + k * 0.05), 3.2, color);
+      for (let i = 0; i < count; i++) dot(view, along(points, flow + i / count + k * 0.05), 3, color);
     });
     // стрелки на концах сосудов
     const head = ([x, y]: P, angle: number) => fill(view, [[x + 9 * Math.cos(angle), y + 9 * Math.sin(angle)], [x + 7 * Math.cos(angle + 2.4), y + 7 * Math.sin(angle + 2.4)], [x + 7 * Math.cos(angle - 2.4), y + 7 * Math.sin(angle - 2.4)]], '#ffffff');
-    head([236, 92], Math.PI / 2);
-    head([233, 448], -Math.PI / 2);
+    head([234, 84], Math.PI / 2);
+    head([219, 450], -Math.PI / 2);
     head([172, 164], Math.PI);
-    head([452, 162], 0);
-    head([344, 74], -Math.PI / 2);
+    head([454, 162], 0);
+    head([346, 72], -Math.PI / 2);
     head([404, 452], Math.PI / 2);
-    head([448, 219], Math.PI + 0.12);
-    head([448, 252], Math.PI);
-    head([172, 251], 0);
+    head([450, 217], Math.PI - 0.18);
+    head([450, 254], Math.PI);
     c.restore();
 
     // подписи в обычном масштабе

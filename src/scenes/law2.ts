@@ -76,7 +76,7 @@ export const law2: Scene = {
       line(view, 0, lane.y, w, lane.y, C.dim);
       strobe(view, t, 0.5, lane.y - 3, (time) => px(pushed(p.F, lane.m, p.mu, time).x));
       box(view, x, lane.y - 6, size, C.mass, `${ru(lane.m)} кг`, lane.ghost);
-      if (p.F > 0) arrow(view, x + size / 2, lane.y - 6 - size / 2, 8 + p.F * 1.8, C.force, `F = ${ru(p.F)}`);
+      if (p.F > 0) arrow(view, x + size / 2, lane.y - 6 - size / 2, 28 + p.F * 1.8, C.force, `F = ${ru(p.F)}`);
       const a = acceleration(p.F, lane.m, p.mu);
       if (!task && a > 0) arrow(view, x, lane.y - size - 16, Math.min(150, 8 + a * 6), C.accel, `a = ${ru(a)}`);
       if (p.mu > 0) arrow(view, x - size / 2, lane.y - 14, -(8 + Math.min(p.F, p.mu * lane.m * G) * 1.8), C.friction, 'Fтр');
@@ -85,7 +85,9 @@ export const law2: Scene = {
     }
 
     const floor = lanes[lanes.length - 1].y;
-    for (let x = Math.floor(cam / 4) * 4; x <= cam + LENGTH + 4; x += ppm > 20 ? 2 : 4) text(view, `${x} м`, px(x), floor + 32);
+    for (let x = Math.floor(cam / 4) * 4; x <= cam + LENGTH + 4; x += ppm > 20 ? 2 : 4) {
+      if (px(x) > 16 && px(x) < w - 16) text(view, `${x} м`, px(x), floor + 32);
+    }
     if (task) {
       const c = view.ctx;
       c.strokeStyle = C.white;

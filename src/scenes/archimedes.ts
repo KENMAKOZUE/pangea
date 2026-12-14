@@ -299,7 +299,7 @@ export const sphere: Scene = {
     shape(view, [[xs[2] - r, y + r], [xs[2] + r, y + r], [xs[2], y]], RED, 0.2);
     line(view, 10, y - k * r, w - 10, y - k * r, YELLOW, 1, [4, 4]);
 
-    const cut = h * 0.72;
+    const cut = h * 0.68;
     circle(view, xs[0], cut, r, C.white, 0.2);
     circle(view, xs[1], cut, r * Math.sqrt(1 - k * k), BLUE, 0.35);
     circle(view, xs[2], cut, r * Math.abs(k), RED, 0.35);
@@ -307,7 +307,7 @@ export const sphere: Scene = {
     text(view, '+', (xs[1] + xs[2]) / 2, cut + 4, C.white);
     const R2 = p.R * p.R;
     const h2 = (p.R * k) ** 2;
-    [R2, R2 - h2, h2].forEach((s, i) => text(view, `${ru(s, 1)}π`, xs[i], cut + 5 * unit + 14, [C.white, BLUE, RED][i]));
+    [R2, R2 - h2, h2].forEach((s, i) => text(view, `${ru(s, 1)}π`, xs[i], Math.min(cut + 5 * unit + 14, h - 34), [C.white, BLUE, RED][i]));
     caption(view, 'Площади срезов на одной высоте');
   },
 

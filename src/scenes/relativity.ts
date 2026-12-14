@@ -102,7 +102,7 @@ export const dilation: Scene = {
     const topY = 36;
     line(view, 50, topY, 50, topY + H, tint('#ff8a7a', 0.6), 2);
     clockBox(50, topY, '#7cc4ff', time / beat);
-    text(view, `на Земле: ${Math.floor(time / beat)} тиков`, 86, topY + H / 2 + 4, '#7cc4ff', 'left');
+    text(view, `на Земле тиков: ${Math.floor(time / beat)}`, 86, topY + H / 2 + 4, '#7cc4ff', 'left');
     // летящие часы: зеркала движутся, луч идёт наклонно
     const lowY = h - H - 100;
     const slow = time / beat / g;
@@ -120,7 +120,7 @@ export const dilation: Scene = {
     curve(view, trail, RED, 2);
     rocket(view, [x, lowY + H + 34], Math.min(96, w * 0.24) / g ** 0.5, 30, clock);
     clockBox(x, lowY, '#ffd97a', slow);
-    text(view, `на ракете: ${Math.floor(slow)} тиков`, w / 2, lowY - 22, YELLOW);
+    text(view, `на ракете тиков: ${Math.floor(slow)}`, w / 2, lowY - 22, YELLOW);
     caption(view, task && t < 12 ? 'Подбери скорость и запусти' : `${ru(p.v * 100, 0)}% скорости света: время на ракете медленнее в ${ru(g, 2)} раза`);
   },
 

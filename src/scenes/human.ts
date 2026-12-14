@@ -122,7 +122,7 @@ export const starlife: Scene = {
   makeTask() {
     const m = pick([1, 2, 5, 15, 20, 30, 50]);
     return {
-      text: `Звезда в ${m} раз${m % 10 >= 2 && m % 10 <= 4 && (m < 10 || m > 20) ? 'а' : ''} тяжелее Солнца. Чем закончится её жизнь?`,
+      text: m === 1 ? 'Звезда массой с наше Солнце. Чем закончится её жизнь?' : `Звезда в ${m} раз${m % 10 >= 2 && m % 10 <= 4 && (m < 10 || m > 20) ? 'а' : ''} тяжелее Солнца. Чем закончится её жизнь?`,
       fixed: { m },
       target: ending(m),
       hint: `\\begin{gathered}M<10:\\ \\text{белый карлик}\\\\10\\le M<40:\\ \\text{нейтронная звезда}\\end{gathered}`,
@@ -201,7 +201,8 @@ export const starlife: Scene = {
     STAGE_NAMES.forEach((name, i) => {
       const x = w / 2 + (i - 1.5) * step;
       panel(view, x - step / 2 + 3, h - 82, step - 6, 28, i + 1 === s ? '#ffd97a' : '#8899cc', i + 1 === s ? 0.3 : 0.06);
-      text(view, name, x, h - 64, i + 1 === s ? '#fff' : '#8899bb');
+      // в узкие клетки названия не помещаются: там номера, а название стоит в подписи
+      text(view, step < 105 ? String(i + 1) : name, x, h - 64, i + 1 === s ? '#fff' : '#8899bb');
     });
     caption(view, hidden || (task && s === 4) ? 'Что останется от звезды?' : s === 4 ? `Финал: ${STAR_END[ending(p.m) - 1]}` : STAGE_NAMES[s - 1]);
   },

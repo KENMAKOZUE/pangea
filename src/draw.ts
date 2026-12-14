@@ -18,6 +18,9 @@ export function line(v: View, x1: number, y1: number, x2: number, y2: number, co
   c.restore();
 }
 
+/** Шрифт, которым пишет text(): им же нужно мерить строки при переносе. */
+export const textFont = () => FONT;
+
 export function text(v: View, s: string, x: number, y: number, color: string = C.dim, align: CanvasTextAlign = 'center') {
   v.ctx.fillStyle = color;
   v.ctx.font = FONT;

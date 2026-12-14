@@ -63,7 +63,7 @@ export const law1: Scene = {
     line(view, 0, floor, w, floor, C.dim);
     for (let x = Math.floor(cam / 2) * 2; x <= cam + LENGTH + 4; x += 2) {
       line(view, px(x), floor, px(x), floor + 6, C.dim);
-      if (ppm > 20 || x % 4 === 0) text(view, `${x} м`, px(x), floor + 20); // на узком экране подписи реже
+      if ((ppm > 20 || x % 4 === 0) && px(x) > 16 && px(x) < w - 16) text(view, `${x} м`, px(x), floor + 20); // на узком экране подписи реже
     }
     if (task) {
       const c = view.ctx;

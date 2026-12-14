@@ -1,7 +1,7 @@
 // Построения из «Начал» Евклида. t — это прогресс построения в секундах.
 import { tr } from '../i18n.ts';
 import { C } from '../colors.ts';
-import { line, text, type View } from '../draw.ts';
+import { line, text, textFont, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
 import type { Scene } from '../types.ts';
 
@@ -83,12 +83,16 @@ function segment(view: View, p: P, q: P, color: string, k = 1, width = 2) {
 export const caption = (view: View, s: string) => {
   // переводим до переноса: по частям фразу в словаре не найти
   const words = tr(s).split(' ');
+  view.ctx.font = textFont();
   const fits = (line: string) => view.ctx.measureText(line).width <= view.w - 16;
-  let head = words.length;
-  while (head > 1 && !fits(words.slice(0, head).join(' '))) head--;
-  const rest = words.slice(head).join(' ');
-  text(view, words.slice(0, head).join(' '), view.w / 2, view.h - (rest ? 22 : 14), C.white);
-  if (rest) text(view, rest, view.w / 2, view.h - 6, C.white);
+  const rows: string[] = [];
+  for (let from = 0; from < words.length;) {
+    let till = words.length;
+    while (till > from + 1 && !fits(words.slice(from, till).join(' '))) till--;
+    rows.push(words.slice(from, till).join(' '));
+    from = till;
+  }
+  rows.forEach((row, i) => text(view, row, view.w / 2, view.h - (rows.length === 1 ? 14 : 6 + (rows.length - 1 - i) * 16), C.white));
 };
 
 export const equilateral: Scene = {

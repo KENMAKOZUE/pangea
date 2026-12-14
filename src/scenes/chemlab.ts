@@ -103,7 +103,8 @@ export const metals: Scene = {
       panel(view, x - step / 2 + 3, 12, step - 6, 24, i === p.metal - 1 ? '#ffd97a' : '#8ce99a', i === p.metal - 1 ? 0.35 : 0.06);
       text(view, s, x, 28, i === p.metal - 1 ? '#fff' : '#9ab8a8');
     });
-    text(view, 'активнее ← → спокойнее', w / 2, 50, '#6f8f7e');
+    panel(view, w / 2 - 92, 38, 184, 17, '#000000', 0.62);
+    text(view, 'активнее ← → спокойнее', w / 2, 50, '#9ab8a8');
     caption(view, t === 0 ? `${name} в кислоте. Нажми «Запустить»` : power ? `${name} (${symbol}): водорода набралось ${ru(gas * 100, 0)}%` : `${name} (${symbol}): пузырьков нет`);
   },
 

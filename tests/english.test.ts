@@ -8,7 +8,7 @@ import type { Param, Scene, Task, Values } from '../src/types.ts';
 // язык выбирается при загрузке модулей, поэтому сначала «браузер», потом импорт
 Object.assign(globalThis, { window: globalThis, localStorage: { getItem: (key: string) => (key === 'pangea-lang' ? 'en' : null), setItem() {} } });
 const { english, englishTex } = await import('../src/i18n.ts');
-const { scenes, notes, groups, chemistryGroups } = await import('../src/scenes/index.ts');
+const { scenes, notes, pages } = await import('../src/scenes/index.ts');
 const { giants } = await import('../src/home.ts');
 
 const RUSSIAN = /[А-Яа-яЁё]/;
@@ -88,18 +88,21 @@ test('все тексты тем переводятся', () => {
   assert.deepEqual([...new Map([...left].map((s) => [english(s).replace(/[\d.,]+/g, "0"), s])).values()], []);
 });
 
+test('буквы оснований ДНК не путаются с обозначениями в геометрии', () => {
+  assert.deepEqual(['А', 'Т', 'Г', 'Ц'].map(english), ['A', 'T', 'G', 'C']);
+});
+
 test('главный экран переводится', () => {
-  for (const group of [...groups, ...chemistryGroups]) {
-    check(group.name);
-    for (const section of group.sections) {
-      check(section.name);
-      check(section.about);
-      check(`Экзамен: ${section.name} — задача 2 из 5`);
-    }
+  for (const page of pages) {
+    check(page.name);
+    check(page.about);
+    check(`← ${page.name}`);
+    check(`Экзамен: ${page.name} — задача 2 из 5`);
+    for (const section of page.sections) check(section);
   }
   for (const g of giants) for (const s of [g.name, g.years, g.gave]) check(s);
   for (const s of [
-    'Лёгкий', 'Средний', 'Сложный', '← Химия', '← Все разделы', 'Экзамен по разделу', 'Экзамен по разделу · лучший 4 из 5',
+    'Лёгкий', 'Средний', 'Сложный', '← Главная', 'Итоговый экзамен', 'Итоговый экзамен · лучший 4 из 5', 'Решено', '★ Решено 3 из 12', 'Тем: 12',
     '★ Решено задач: 3 из 70. Звёзд: 7 из 210', 'Реши задачу в любой теме и получи звезду. Всего тем: 70.',
     'Выйти', 'Лаборатория', 'Задача', 'Новая задача', 'Запустить', 'Пауза', 'Дальше', 'Ещё раз', 'Результат', 'Следующая задача',
     'Экзамен окончен. Решено 3 из 5, оценка 3.', 'Пройти ещё раз', 'Найдено', 'Ничего не нашлось',

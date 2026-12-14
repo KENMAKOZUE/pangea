@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import katex from 'katex';
-import { chemistryGroups, groups, notes, scenes } from '../src/scenes/index.ts';
+import { notes, pages, scenes } from '../src/scenes/index.ts';
 import type { View } from '../src/draw.ts';
 import type { Param, Scene, Task, Values } from '../src/types.ts';
 
@@ -44,7 +44,7 @@ function solvable(scene: Scene, task: Task): boolean {
 const render = (source: string) => katex.renderToString(source, { throwOnError: true, strict: 'ignore' });
 
 test('у каждой темы есть пометка и раздел на главном экране', () => {
-  const sections = [...groups, ...chemistryGroups].flatMap((g) => g.sections.map((s) => s.name));
+  const sections = pages.flatMap((p) => p.sections);
   for (const scene of scenes) {
     assert.ok(notes.get(scene)?.source, scene.title);
     assert.ok(sections.includes(scene.section), scene.title);

@@ -22,19 +22,33 @@
       <input id="query" type="search" placeholder="Найти тему: маятник, луна, кислота…" autocomplete="off" aria-label="Поиск темы" />
       <button id="menu-close" aria-label="Закрыть">✕</button>
     </div>
-    <nav class="menu-links"><a href="#">Главная</a><a href="#chem">Химическая лаборатория</a></nav>
+    <nav class="menu-links" id="menu-links"></nav>
     <div id="found"></div>
   </dialog>
   <div id="home">
-    <p class="lead" id="lead"></p>
-    <p id="progress"></p>
-    <a id="portal" class="portal" href="#chem"><b>Химическая лаборатория</b><span>Атомы, связи, вещества и реакции →</span></a>
-    <section id="names" aria-labelledby="name-title">
-      <h2 id="name-title">Что значит PANGEA</h2>
-      <p>Пангея — по-гречески «вся земля»: когда-то вся суша была одним материком. У нас так же вместе все науки, а за буквами стоят люди.</p>
-      <div id="giants" class="giants"></div>
-    </section>
-    <div id="cards"></div>
+    <input id="search" type="search" placeholder="Найти тему: маятник, луна, кислота…" autocomplete="off" aria-label="Поиск темы" />
+    <div id="results" hidden></div>
+    <div id="overview">
+      <section id="names" aria-labelledby="name-title">
+        <h2 id="name-title">Что значит PANGEA</h2>
+        <p>Пангея — по-гречески «вся земля»: когда-то вся суша была одним материком. У нас так же вместе все науки, а за буквами стоят люди.</p>
+        <div id="giants" class="giants"></div>
+      </section>
+      <p id="progress"></p>
+      <div id="cards" class="grid"></div>
+    </div>
+  </div>
+  <div id="page" hidden>
+    <div id="side">
+      <a id="page-back" class="back-button" href="#">← Главная</a>
+      <button id="final" class="exam" type="button"></button>
+      <p id="page-progress"></p>
+    </div>
+    <div id="page-main">
+      <h2 id="page-title"></h2>
+      <p id="page-about"></p>
+      <div id="topics"></div>
+    </div>
   </div>
   <main id="lab" hidden>
     <section class="stage">

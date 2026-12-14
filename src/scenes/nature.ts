@@ -141,7 +141,7 @@ export const nerve: Scene = {
         }
       }
     }
-    text(view, 'Нажми на клетку — пойдёт импульс; на волокно — миелин', w / 2, 20, 'rgba(255,255,255,0.55)');
+    if (w >= 470) text(view, 'Нажми на клетку — пойдёт импульс; на волокно — миелин', w / 2, 20, 'rgba(255,255,255,0.55)');
     const rise = 20 + p.stim * 1.4;
     line(view, from + 2, axon - rise - thick, from + 2, axon - thick, RED, 2);
     ball(view, [from + 2, axon - rise - thick], 5, '#ff6b5a');
@@ -149,7 +149,7 @@ export const nerve: Scene = {
     text(view, `+${p.stim} мВ`, from + 34, axon - rise - thick + 4, RED, 'left');
     line(view, from, axon + thick + 22, till, axon + thick + 22, 'rgba(255,255,255,0.35)');
     for (const x of [from, till]) line(view, x, axon + thick + 17, x, axon + thick + 27, 'rgba(255,255,255,0.35)');
-    text(view, '1 м', (from + till) / 2, axon + thick + 38);
+    text(view, '1 м', from + (till - from) * 0.36, axon + thick + 38);
 
     // подписи частей нейрона
     const lift = axon - thick / 2 - 6;
@@ -157,7 +157,7 @@ export const nerve: Scene = {
       { name: 'дендриты', tip: [soma[0] - 12, soma[1] - 24] as P, at: [6, axon - 46] as P, align: 'left' as const },
       { name: 'тело клетки и ядро', tip: [soma[0], soma[1] + 8] as P, at: [6, axon + 58] as P, align: 'left' as const },
       p.myelin
-        ? { name: 'миелиновая оболочка', tip: [from + piece * 1.5, axon + thick / 2 + 5] as P, at: [from + piece * 1.7, axon + 58] as P }
+        ? { name: 'миелиновая оболочка', tip: [from + piece * 2.6, axon + thick / 2 + 5] as P, at: [from + piece * 3.5, axon + 58] as P }
         : { name: 'аксон', tip: [from + piece * 1.5, axon + thick / 2] as P, at: [from + piece * 1.7, axon + 58] as P },
       ...(p.myelin ? [{ name: 'перехват Ранвье', tip: [from + piece * 3, axon - thick / 2] as P, at: [from + piece * 3.2, lift - 30] as P }] : []),
       { name: 'окончания аксона', tip: [till + 30, axon - 22] as P, at: [w - 6, axon - 48] as P, align: 'right' as const },
@@ -168,7 +168,8 @@ export const nerve: Scene = {
     // напряжение на мембране в начале волокна
     const left = 44;
     const right = w - 16;
-    const top = h * 0.5;
+    // на узком экране над графиком стоит список частей нейрона
+    const top = w < 470 ? Math.max(h * 0.5, axon + 122) : h * 0.5;
     const base = h - 58;
     const y = (mv: number) => base - ((mv + 90) / 130) * (base - top);
     panel(view, 8, top - 26, w - 16, base - top + 48, '#ff9ac2', 0.06);
@@ -401,7 +402,7 @@ export const volcano: Scene = {
         }
       }
     }
-    text(view, 'Нажми на гору. Под землёй тяни: вбок — кремнезём, вверх — газ', w / 2, h - 34, 'rgba(255,255,255,0.6)');
+    if (w >= 470) text(view, 'Нажми на гору. Под землёй тяни: вбок — кремнезём, вверх — газ', w / 2, 20, 'rgba(255,255,255,0.6)');
     c.restore();
     caption(view, hidden ? 'Что случится, когда магма дойдёт до верха?' : `${rock(p.si)}: ${KIND[eruption(p.si, p.gas) - 1]}`);
   },

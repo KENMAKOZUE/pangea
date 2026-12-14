@@ -12,8 +12,8 @@ export interface Giant {
   name: string;
   years: string;
   gave: string;
-  /** Тема, которая открывается по нажатию; без неё — переход к планам. */
-  scene?: Scene;
+  /** Тема, которая открывается по нажатию. */
+  scene: Scene;
 }
 
 export const giants: Giant[] = [

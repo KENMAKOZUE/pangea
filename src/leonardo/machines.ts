@@ -481,8 +481,11 @@ export const gears: Scene = {
         if (py < h - 44) solid(view, [[px, py], [px + 9, py + 2], [px + 7, py + 11], [px - 1, py + 8]], WOOD, [px, py], [px + 9, py + 11]);
       }
     }
-    text(view, teeth(p.z1), c1[0], cy + r1 + m + 18, RED);
-    text(view, teeth(p.z2), c2[0], cy + r2 + m + 18, BLUE);
+    for (const [z, x, y, color] of [[p.z1, c1[0], cy + r1 + m + 18, RED], [p.z2, c2[0], cy + r2 + m + 18, BLUE]] as const) {
+      view.ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      view.ctx.fillRect(x - 34, y - 13, 68, 18);
+      text(view, teeth(z), x, y, color);
+    }
     const turns = (p.rpm * moving) / 60;
     caption(view, g.stall ? `Не тянет: грузу нужно ${ru(g.need, 0)} Н·м` : snapped ? 'Зуб сломался: нагрузка на него слишком велика' : `Оборотов: ведущая ${ru(turns)}, ведомая ${ru((turns * p.z1) / p.z2)}`);
   },

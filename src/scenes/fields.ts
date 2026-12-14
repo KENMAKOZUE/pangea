@@ -1,5 +1,6 @@
 // Электрическое поле, электромагнитная индукция и две щели.
-import { line, text, type View } from '../draw.ts';
+import { line, text, textFont, type View } from '../draw.ts';
+import { tr } from '../i18n.ts';
 import { n, pick, ru } from '../tex.ts';
 import type { Scene, Values } from '../types.ts';
 import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, red, ring, vector, yellow, type P } from './common.ts';
@@ -51,6 +52,9 @@ function chargeLayout({ w, h }: View) {
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 function grabHint(view: View, what: string) {
+  view.ctx.font = textFont();
+  const half = view.ctx.measureText(tr(what)).width / 2 + 8;
+  panel(view, view.w / 2 - half, 6, half * 2, 20, '#000000', 0.62);
   text(view, what, view.w / 2, 20, 'rgba(255,255,255,0.55)');
 }
 

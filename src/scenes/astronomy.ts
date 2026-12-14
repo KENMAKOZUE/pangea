@@ -92,6 +92,8 @@ export const phases: Scene = {
     const r = wide ? Math.min(w * 0.14, h * 0.28) : Math.min(w * 0.18, h * 0.16);
     const view2: P = wide ? [w * 0.77, (h - 30) / 2] : [w / 2, h - r - 58];
     face(view, view2, r, day);
+    view.ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    view.ctx.fillRect(view2[0] - 66, view2[1] - r - 23, 132, 18);
     text(view, 'так видно с Земли', view2[0], view2[1] - r - 10);
     const known = !task || t >= 12;
     caption(view, known ? `День ${ru(day)} · ${phaseName(day)} · освещено ${ru(lit(day) * 100, 0)}%` : `День ${ru(day)}`);
