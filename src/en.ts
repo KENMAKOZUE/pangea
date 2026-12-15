@@ -3180,4 +3180,6 @@ export const EN: [string, string][] = [
   ["хлоропласт", "chloroplast"],
   ["Не то: прибавь по очереди свет и газ в режиме «Лаборатория» и посмотри, что действительно ускоряет лист.", "Not that: add light and then gas in Lab mode and see what really speeds up the leaf."],
   ["Не то: подумай, на какой стороне изгиба вода течёт быстрее и что она тогда делает с берегом.", "Not that: think about which side of the bend the water flows faster on and what it then does to the bank."],
+  ["мРНК", "mRNA"],
+  ["тРНК", "tRNA"],
 ];
