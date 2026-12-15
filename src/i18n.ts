@@ -49,7 +49,7 @@ function prepare() {
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Буквы оснований ДНК. */
-const BASES: Record<string, string> = { А: 'A', Т: 'T', Г: 'G', Ц: 'C' };
+const BASES: Record<string, string> = { А: 'A', Т: 'T', Г: 'G', Ц: 'C', У: 'U' };
 
 function lookup(s: string): string | undefined {
   const known = exact.get(s);
@@ -67,7 +67,7 @@ function translate(s: string): string {
   if (trimmed !== s) return s.replace(trimmed, () => translate(trimmed));
   const known = lookup(s);
   if (known !== undefined) return known;
-  if (/^[АТГЦ]+$/.test(s)) return [...s].map((c) => BASES[c]).join('');
+  if (/^[АТГЦУ]+$/.test(s)) return [...s].map((c) => BASES[c]).join('');
   for (const { test, en } of patterns!) {
     const match = test.exec(s);
     if (!match) continue;

@@ -1,0 +1,585 @@
+// Тело человека: иммунитет, дыхание, мышцы, пищеварение и почки.
+import { line, text, type View } from '../draw.ts';
+import { n, pick, ru } from '../tex.ts';
+import type { Scene, Values } from '../types.ts';
+import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, red, ring, vector, yellow, type P } from './common.ts';
+import { ball, glow, tint } from './chem-art.ts';
+import { callout, numbered } from './callout.ts';
+import { fill, gradient, smooth, stroke } from './land-art.ts';
+import { TAU, clamp, finish, hint, judged, mark, plot, snap, split, stage } from './kit.ts';
+import { panel } from './themes.ts';
+import { noise } from './sky.ts';
+
+// ——— Иммунитет ———
+
+export const DAYS = 21;
+/** Ход болезни: вирус растёт сам и гибнет от антител. memory — организм уже знаком с вирусом. */
+export function illness(memory: boolean) {
+  const step = 0.05;
+  const virus: number[] = [];
+  const antibody: number[] = [];
+  let v = 1;
+  let a = memory ? 2 : 0;
+  for (let day = 0; day <= DAYS + 1e-9; day += step) {
+    virus.push(v);
+    antibody.push(a);
+    const started = day >= (memory ? 2 : 4);
+    const make = started ? (memory ? 1.3 : 0.7) * (a + 1) * (1 - a / (memory ? 1000 : 120)) : 0;
+    const grow = v * (0.7 - 0.04 * a);
+    v = clamp(v + grow * step, 0, 1000);
+    if (v < 0.5) v = 0;
+    a = Math.max(0, a + (make - (day > 14 ? 0.05 * a : 0)) * step);
+  }
+  const at = (list: number[], day: number) => list[clamp(Math.round(day / step), 0, list.length - 1)];
+  const peak = virus.indexOf(Math.max(...virus)) * step;
+  return { virus: (day: number) => at(virus, day), antibody: (day: number) => at(antibody, day), peak };
+}
+
+function antibodyShape(view: View, [x, y]: P, size: number, angle: number, color: string) {
+  const to = (dx: number, dy: number): P => [x + (dx * Math.cos(angle) - dy * Math.sin(angle)) * size, y + (dx * Math.sin(angle) + dy * Math.cos(angle)) * size];
+  stroke(view, [to(0, 1), to(0, 0), to(-0.8, -0.8)], color, 2.4);
+  stroke(view, [to(0, 0), to(0.8, -0.8)], color, 2.4);
+}
+
+function virusShape(view: View, at: P, r: number) {
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU;
+    const tip: P = [at[0] + Math.cos(a) * r * 1.6, at[1] + Math.sin(a) * r * 1.6];
+    line(view, ...at, ...tip, '#ff8a7a', 1.5);
+    dot(view, tip, r * 0.22, '#ffb3a8');
+  }
+  ball(view, at, r, '#e0493c');
+}
+
+export const immunity: Scene = {
+  drag: true,
+  alive: true,
+  tap(view, p, x): Values {
+    return { ...p, day: snap(((x - 26) / (view.w - 52)) * DAYS, 0, DAYS, 0.5) };
+  },
+  section: 'Человек',
+  nav: 'Иммунитет',
+  title: 'Почему второй раз болеют легче',
+  subtitle: 'В первый раз организм неделю подбирает антитела. Потом клетки памяти хранят образец и отвечают за пару дней. На этом держатся прививки.',
+  params: [
+    { key: 'memory', label: 'Встреча: 1 первая, 2 после прививки или болезни', unit: '', color: PURPLE, min: 1, max: 2, step: 1, value: 1 },
+    { key: 'day', label: 'День', unit: '', color: YELLOW, min: 0, max: DAYS, step: 0.5, value: 7 },
+  ],
+  legend: [[RED, 'вирус'], [BLUE, 'антитела'], [YELLOW, 'клетка, делающая антитела']],
+
+  makeTask() {
+    const memory = pick([1, 2]);
+    const target = Math.round(illness(memory === 2).peak * 2) / 2;
+    return {
+      text: memory === 1 ? 'Первая встреча с вирусом. Найди по графику день, когда вируса больше всего.' : 'Организм уже знаком с вирусом. Найди по графику день, когда вируса больше всего.',
+      fixed: { memory },
+      target,
+      hint: `\\text{найди вершину красной кривой}`,
+    };
+  },
+
+  formulas(p, task) {
+    if (task) return [`\\text{антитела метят вирус, клетки памяти помнят его}`];
+    return [p.memory === 2 ? `\\text{ответ с памятью: быстрее и сильнее}` : `\\text{первый ответ: антитела появляются не сразу}`];
+  },
+
+  duration: () => 8,
+
+  draw(view, p, t, task) {
+    const { w, h } = view;
+    stage(view, '#1e0d1c', '#0b060d', '#ff9ac2');
+    const course = illness(p.memory === 2);
+    const day = t > 0 ? (t / 8) * DAYS : p.day;
+    const scene = { x: 10, y: 28, w: w - 20, h: h * 0.5 - 30 };
+    panel(view, scene.x, scene.y, scene.w, scene.h, '#ff9ac2', 0.07);
+    const spot = (i: number, speed: number): P => [
+      scene.x + 14 + ((noise(i) + Math.sin(day * speed + i) * 0.04 + 1) % 1) * (scene.w - 28),
+      scene.y + 14 + ((noise(i + 70) + Math.cos(day * speed * 1.3 + i * 2) * 0.05 + 1) % 1) * (scene.h - 28),
+    ];
+    // клетки тела
+    for (let i = 0; i < 7; i++) {
+      const q = spot(i + 300, 0.15);
+      glow(view, q, 26, '#ff9ac2', 0.18);
+      ring(view, q, 17, 'rgba(255,154,194,0.45)', 2);
+      dot(view, q, 6, '#8a4a68');
+    }
+    const viruses = Math.ceil(Math.min(60, Math.sqrt(course.virus(day)) * 3));
+    const antibodies = Math.round(Math.min(70, Math.sqrt(course.antibody(day)) * 4));
+    for (let i = 0; i < viruses; i++) virusShape(view, spot(i + 11, 0.7), 5);
+    for (let i = 0; i < antibodies; i++) {
+      // часть антител уже села на вирусы
+      const q = i < viruses && i % 2 === 0 ? spot(i + 11, 0.7) : spot(i + 120, 0.9);
+      antibodyShape(view, [q[0] + 8, q[1] + 6], 7, noise(i) * TAU, '#7cc4ff');
+    }
+    if (p.memory === 2 || day >= 4) {
+      const cell: P = [scene.x + scene.w - 40, scene.y + scene.h - 36];
+      glow(view, cell, 40, '#ffd97a', 0.4);
+      ball(view, cell, 22, '#d8a53c');
+      dot(view, [cell[0] - 5, cell[1] + 3], 9, '#8a5a18');
+    }
+    const top = Math.max(200, course.virus(course.peak), course.antibody(14)) * 1.05;
+    // корень растягивает малые значения, иначе второй случай не виден
+    const box = { x: 12, y: h * 0.5 + 6, w: w - 24, h: h * 0.5 - 40 };
+    const at = plot(view, box, [
+      { color: RED, value: (d) => Math.sqrt(course.virus(d)), width: 2.5 },
+      { color: BLUE, value: (d) => Math.sqrt(course.antibody(d)), width: 2.5 },
+    ], { xmax: DAYS, ymax: Math.sqrt(top), x: 'дни', y: 'вирус и антитела' });
+    line(view, ...at(day, 0), ...at(day, Math.sqrt(top)), tint('#ffd97a', 0.8), 1.2, [4, 4]);
+    mark(view, at(day, Math.sqrt(course.virus(day))), RED);
+    mark(view, at(day, Math.sqrt(course.antibody(day))), BLUE);
+    hint(view, 'Тяни вбок: перематывай дни болезни');
+    const state = course.virus(day) < 0.5 ? 'вируса не осталось' : day < course.peak ? 'вирус размножается' : 'антитела побеждают';
+    finish(view, task ? `День ${ru(day)}` : `День ${ru(day)}: ${state}`);
+  },
+
+  judge(p, task) {
+    return judged(Math.abs(p.day - task.target) <= 0.5, `Верно: пик примерно на день ${ru(task.target)}.`, p.day > task.target ? 'Пик был раньше.' : 'Пик будет позже.');
+  },
+};
+
+// ——— Дыхание ———
+
+export const DEAD = 0.15; // объём дыхательных путей, где газы не обмениваются, л
+/** Воздух, дошедший до альвеол, л/мин. */
+export const alveolar = (rate: number, depth: number) => Math.max(0, depth - DEAD) * rate;
+
+export const breathing: Scene = {
+  drag: true,
+  alive: true,
+  tap(view, p, _x, y, first): Values {
+    if (first !== false) return { ...p, gy: y, gd: p.depth };
+    return { ...p, depth: snap(p.gd + (y - p.gy) / 120, 0.2, 2.5, 0.1) };
+  },
+  section: 'Человек',
+  nav: 'Дыхание',
+  title: 'Как воздух попадает в кровь',
+  subtitle: 'Диафрагма опускается, лёгкие растягиваются и втягивают воздух. В пузырьках-альвеолах кислород уходит в кровь, а углекислый газ — обратно.',
+  params: [
+    { key: 'rate', label: 'Вдохов в минуту', unit: '', color: YELLOW, min: 6, max: 30, step: 1, value: 14 },
+    { key: 'depth', label: 'Объём вдоха', unit: 'л', color: BLUE, min: 0.2, max: 2.5, step: 0.1, value: 0.5 },
+  ],
+  legend: [[BLUE, 'кислород'], [PURPLE, 'углекислый газ'], [RED, 'кровь']],
+
+  makeTask() {
+    const [depth, rate] = pick([[0.5, 12], [0.5, 20], [0.4, 16], [0.65, 10], [1.15, 8], [0.35, 30], [0.9, 12]]);
+    const flow = alveolar(rate, depth);
+    return {
+      text: `Объём вдоха ${ru(depth)} л, в дыхательных путях остаётся 0,15 л. Сколько раз в минуту дышать, чтобы до альвеол доходило ${ru(flow, 2)} л?`,
+      fixed: { depth },
+      target: rate,
+      hint: `V_{\\text{альв}}=(V_{\\text{вдох}}-0{,}15)\\cdot f`,
+    };
+  },
+
+  formulas(p, task) {
+    const law = `V_{\\text{альв}}=(V_{\\text{вдох}}-V_{\\text{мёртв}})\\cdot f`;
+    if (task) return [law];
+    return [law, `(${blue(n(p.depth, 1))}-0{,}15)\\cdot ${yellow(p.rate)}=${green(n(alveolar(p.rate, p.depth), 2))}\\,\\text{л/мин}`];
+  },
+
+  duration: () => 8,
+
+  draw(view, p, _t, task, clock = 0) {
+    const [chest, zoom] = split(view, 0.56);
+    stage(view, '#14182e', '#090a14', '#8fd0ff');
+    const period = 60 / p.rate;
+    const phase = (clock % period) / period;
+    const fillUp = (1 - Math.cos(phase * TAU)) / 2;
+    const inhale = phase < 0.5;
+    const s = Math.min(chest.w, chest.h * 1.05);
+    const cx = chest.x + chest.w / 2;
+    const top = chest.y + chest.h * 0.06;
+    const swell = 1 + fillUp * 0.14 * Math.min(1.4, p.depth);
+    const base = top + s * (0.62 + fillUp * 0.07 * Math.min(1.4, p.depth));
+    // рёбра
+    for (let i = 0; i < 6; i++) {
+      for (const d of [-1, 1]) stroke(view, smooth([[cx + d * 8, top + s * (0.18 + i * 0.075)], [cx + d * s * 0.34 * swell, top + s * (0.2 + i * 0.08)], [cx + d * s * 0.4 * swell, top + s * (0.29 + i * 0.08)]]), 'rgba(230,220,200,0.22)', 5);
+    }
+    for (const d of [-1, 1]) {
+      const at = (x: number, y: number): P => [cx + d * x * s * swell, top + s * y * (0.95 + fillUp * 0.08)];
+      const shape = smooth([at(0.04, 0.2), at(0.16, 0.13), at(0.28, 0.27), at(0.34, 0.54), at(0.2, 0.6), at(0.06, 0.52), at(0.04, 0.2)]);
+      fill(view, shape, gradient(view, cx, top, cx + d * s * 0.35, base, [[0, '#ffb0bc'], [1, '#a84a66']]));
+      // бронхи
+      const branch = (from: P, angle: number, length: number, depthLeft: number) => {
+        const to: P = [from[0] + Math.sin(angle) * length * d, from[1] + Math.cos(angle) * length];
+        line(view, ...from, ...to, 'rgba(255,235,240,0.75)', depthLeft);
+        if (depthLeft > 1) for (const turn of [-0.55, 0.55]) branch(to, angle + turn, length * 0.72, depthLeft - 1);
+      };
+      branch([cx + d * s * 0.035, top + s * 0.25], 0.9, s * 0.1 * swell, 4);
+    }
+    stroke(view, [[cx, top], [cx, top + s * 0.22], [cx - s * 0.04, top + s * 0.27]], '#e8dce4', 9);
+    stroke(view, [[cx, top + s * 0.22], [cx + s * 0.04, top + s * 0.27]], '#e8dce4', 9);
+    // диафрагма
+    const arch = s * 0.11 * (1 - fillUp * 0.75);
+    const dome = smooth([[cx - s * 0.42, base + 14], [cx - s * 0.2, base - arch], [cx, base - arch * 0.55], [cx + s * 0.2, base - arch], [cx + s * 0.42, base + 14]]);
+    stroke(view, dome, '#d0584c', 8);
+    text(view, 'диафрагма', cx, base + 28, '#e8a59a');
+    for (let i = 0; i < 5; i++) {
+      const k = (clock * 0.9 + i / 5) % 1;
+      const y = inhale ? top - 16 + k * s * 0.24 : top - 16 + (1 - k) * s * 0.24;
+      dot(view, [cx + Math.sin(i * 9) * 3, y], 2.6, inhale ? BLUE : PURPLE);
+    }
+    // альвеола крупно
+    panel(view, zoom.x, zoom.y, zoom.w, zoom.h, '#8fd0ff', 0.06);
+    const mid: P = [zoom.x + zoom.w / 2, zoom.y + zoom.h * 0.45];
+    const r = Math.min(zoom.w, zoom.h) * 0.24 * (0.9 + fillUp * 0.12);
+    const vessel: P[] = Array.from({ length: 40 }, (_, i) => {
+      const a = Math.PI * 1.1 - (i / 39) * Math.PI * 1.2;
+      return [mid[0] + Math.cos(a) * (r + 16), mid[1] + Math.sin(a) * (r + 16)];
+    });
+    for (let i = 0; i + 1 < vessel.length; i++) stroke(view, [vessel[i], vessel[i + 1]], `rgb(${Math.round(120 + i * 3.4)},${Math.round(60 - i * 0.3)},${Math.round(130 - i * 2)})`, 18);
+    ball(view, mid, r, '#7a5a78');
+    ring(view, mid, r, '#ffd0d8', 2.5);
+    for (let i = 0; i < 9; i++) {
+      const k = (clock * 0.45 + i / 9) % 1;
+      const a = noise(i) * Math.PI * 0.9 + 0.1;
+      const inside: P = [mid[0] + Math.cos(a) * r * 0.4, mid[1] + Math.sin(a) * r * 0.4];
+      const outside: P = [mid[0] + Math.cos(a) * (r + 16), mid[1] + Math.sin(a) * (r + 16)];
+      const [from, to] = i % 2 ? [outside, inside] : [inside, outside];
+      glow(view, [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k], 8, i % 2 ? '#c9a7ff' : '#7cc4ff', 0.95);
+    }
+    for (let i = 0; i < 10; i++) {
+      const q = vessel[Math.floor(((clock * 0.16 + i / 10) % 1) * 39)];
+      dot(view, q, 4.5, '#ff6a5a');
+    }
+    text(view, 'альвеола', mid[0], zoom.y + 20, '#dfe6f4');
+    text(view, 'кровь', mid[0], mid[1] + r + 40, '#ff9a8a');
+    hint(view, 'Тяни вниз: вдох становится глубже');
+    finish(view, `${inhale ? 'Вдох' : 'Выдох'}${task ? '' : `. До альвеол доходит ${ru(alveolar(p.rate, p.depth))} л в минуту`}`);
+  },
+
+  judge(p, task) {
+    return judged(p.rate === task.target, `Верно: ${task.target} вдохов в минуту.`, p.rate > task.target ? 'Воздуха получается больше нужного.' : 'Воздуха получается меньше нужного.');
+  },
+};
+
+// ——— Мышцы ———
+
+export const THIN = 1; // длина тонкой нити, мкм
+export const THICK = 1.6; // длина толстой нити, мкм
+/** Полосы саркомера длиной L мкм. */
+export const bands = (L: number) => ({ dark: THICK, light: L - THICK, middle: Math.max(0, L - 2 * THIN) });
+
+export const muscle: Scene = {
+  drag: true,
+  alive: true,
+  tap(view, p, _x, y, first): Values {
+    if (first !== false) return { ...p, gy: y, gl: p.L };
+    return { ...p, L: snap(p.gl + (y - p.gy) / 160, 2, 2.6, 0.05) };
+  },
+  section: 'Человек',
+  nav: 'Мышцы',
+  title: 'Как сокращается мышца',
+  subtitle: 'Нити внутри мышцы не укорачиваются, а въезжают друг в друга: головки миозина цепляются за актин и подтягивают его.',
+  params: [{ key: 'L', label: 'Длина саркомера', unit: 'мкм', color: GREEN, min: 2, max: 2.6, step: 0.05, value: 2.5 }],
+  legend: [[BLUE, 'актин'], [RED, 'миозин'], [YELLOW, 'границы саркомера']],
+
+  makeTask() {
+    const L = pick([2.1, 2.2, 2.3, 2.4, 2.5]);
+    return {
+      text: `Светлая полоса сейчас ${ru(bands(L).light)} мкм, толстые нити 1,6 мкм. Установи нужную длину саркомера.`,
+      fixed: {},
+      target: L,
+      hint: `L=I+A`,
+    };
+  },
+
+  formulas(p, task) {
+    const law = `L=A+I,\\ A=1{,}6\\,\\text{мкм}`;
+    if (task) return [law];
+    const b = bands(p.L);
+    return [law, `I=${green(n(p.L, 2))}-1{,}6=${blue(n(b.light, 2))}\\,\\text{мкм}`];
+  },
+
+  duration: () => 6,
+
+  draw(view, p, t, task, clock = 0) {
+    const [arm, cell] = split(view, 0.42);
+    stage(view, '#241018', '#0d070b', '#ff8a7a');
+    const L = t > 0 ? p.L - (p.L - 2) * (1 - Math.cos((t / 6) * TAU)) / 2 : p.L;
+    const bent = (2.6 - L) / 0.6;
+    // рука: плечо, предплечье и двуглавая мышца
+    const s = Math.min(arm.w * 0.9, arm.h * 1.1);
+    const shoulder: P = [arm.x + arm.w * 0.3, arm.y + arm.h * 0.14];
+    const elbow: P = [shoulder[0] + s * 0.06, shoulder[1] + s * 0.52];
+    const angle = -1.15 + bent * 2.2; // от опущенной руки к согнутой
+    const hand: P = [elbow[0] + Math.cos(angle) * s * 0.44, elbow[1] - Math.sin(angle) * s * 0.44];
+    // плечо и бок туловища
+    fill(view, smooth([[arm.x, shoulder[1] - s * 0.1], [shoulder[0] - s * 0.02, shoulder[1] - s * 0.07], [shoulder[0] + s * 0.02, shoulder[1] + s * 0.12], [shoulder[0] - s * 0.09, shoulder[1] + s * 0.3], [shoulder[0] - s * 0.1, arm.y + arm.h], [arm.x, arm.y + arm.h], [arm.x, shoulder[1] - s * 0.1]]), 'rgba(217,165,140,0.22)');
+    stroke(view, [shoulder, elbow], '#d9a58c', s * 0.11);
+    stroke(view, [elbow, hand], '#d9a58c', s * 0.085);
+    ball(view, hand, s * 0.06, '#e6b49a');
+    const along = (k: number): P => [elbow[0] + (hand[0] - elbow[0]) * k, elbow[1] + (hand[1] - elbow[1]) * k];
+    const belly: P = [(shoulder[0] + elbow[0]) / 2 + s * 0.07, (shoulder[1] + elbow[1]) / 2 - bent * s * 0.03];
+    const insert = along(0.22);
+    const thick = s * (0.05 + bent * 0.075);
+    const biceps = smooth([shoulder, [belly[0] + thick, belly[1]], insert, [belly[0] - thick * 0.55, belly[1]], shoulder]);
+    fill(view, biceps, gradient(view, belly[0] - thick, 0, belly[0] + thick, 0, [[0, '#8e2f2a'], [0.6, '#e2675a'], [1, '#a63a32']]));
+    for (let i = -1; i <= 1; i++) stroke(view, smooth([shoulder, [belly[0] + i * thick * 0.45, belly[1]], insert]), 'rgba(255,200,190,0.35)', 1.2);
+    for (const q of [shoulder, elbow]) ball(view, q, s * 0.045, '#e8e0d0');
+    // саркомер крупно
+    panel(view, cell.x, cell.y, cell.w, cell.h, '#ff8a7a', 0.05);
+    const unit = (cell.w - 40) / 2.7;
+    const cx = cell.x + cell.w / 2;
+    const mid = cell.y + cell.h * 0.46;
+    const gap = Math.min(46, cell.h * 0.14);
+    const [left, right] = [cx - (L / 2) * unit, cx + (L / 2) * unit];
+    for (const x of [left, right]) {
+      stroke(view, Array.from({ length: 11 }, (_, i): P => [x + (i % 2 ? 6 : -6), mid - gap * 2.3 + i * gap * 0.46]), YELLOW, 3);
+    }
+    for (let row = -2; row <= 2; row++) {
+      const y = mid + row * gap;
+      // тонкие нити от обеих границ
+      for (const [from, dir] of [[left, 1], [right, -1]] as const) {
+        for (let k = 0; k < THIN * unit; k += 8) dot(view, [from + dir * k, y - gap * 0.3 + Math.sin(k * 0.5) * 1.5], 3.2, '#7cc4ff');
+      }
+      if (row === 2) continue;
+      // толстые нити с головками
+      const y2 = y + gap * 0.2;
+      line(view, cx - (THICK / 2) * unit, y2, cx + (THICK / 2) * unit, y2, '#e0493c', 7);
+      for (let k = 0.18; k < THICK / 2; k += 0.13) {
+        for (const dir of [-1, 1]) {
+          const x = cx + dir * k * unit;
+          const swing = t > 0 ? Math.sin(clock * 9 + k * 14) * 4 : 0;
+          line(view, x, y2, x + dir * 4 - dir * swing, y2 - gap * 0.38, '#ff8a7a', 2);
+          dot(view, [x + dir * 4 - dir * swing, y2 - gap * 0.38], 2.6, '#ffb3a8');
+        }
+      }
+    }
+    line(view, cx, mid - gap * 2, cx, mid + gap * 1.5, 'rgba(255,255,255,0.25)', 1, [3, 4]);
+    const b = bands(L);
+    const measure = (from: number, to: number, y: number, label: string, color: string) => {
+      line(view, from, y, to, y, color, 2);
+      for (const x of [from, to]) line(view, x, y - 5, x, y + 5, color, 2);
+      text(view, label, (from + to) / 2, y + 17, color);
+    };
+    measure(cx - (THICK / 2) * unit, cx + (THICK / 2) * unit, mid + gap * 2.35, 'тёмная 1,6', RED);
+    measure(left, right, mid - gap * 3.3, `саркомер ${ru(L, 2)} мкм`, YELLOW);
+    if (!task && cell.w > 250) text(view, `светлая ${ru(b.light, 2)}`, cell.x + 12, cell.y + cell.h - 10, BLUE, 'left');
+    hint(view, 'Тяни вверх и вниз или нажми «Запустить»');
+    finish(view, bent > 0.5 ? 'Мышца сокращена: нити въехали друг в друга' : 'Мышца расслаблена');
+  },
+
+  judge(p, task) {
+    return judged(Math.abs(p.L - task.target) < 0.01, `Верно: ${ru(task.target)} мкм.`, p.L > task.target ? 'Саркомер длиннее нужного.' : 'Саркомер короче нужного.');
+  },
+};
+
+// ——— Пищеварение ———
+
+export const FOODS: [name: string, what: string, start: number][] = [['хлеб', 'крахмал', 1], ['мясо', 'белок', 2], ['масло', 'жир', 3]];
+export const ORGANS = ['рот', 'желудок', 'тонкая кишка', 'толстая кишка'];
+/** Сколько примерно часов пища находится в каждом отделе к его концу. */
+export const HOURS = [0.02, 3, 8, 32];
+/** Отдел, где пища находится на данном часу: 0..3 и доля пути внутри него. */
+export function whereAt(hour: number): [organ: number, part: number] {
+  const organ = HOURS.findIndex((end) => hour <= end);
+  const i = organ < 0 ? 3 : organ;
+  const from = i ? HOURS[i - 1] : 0;
+  return [i, clamp((hour - from) / (HOURS[i] - from), 0, 1)];
+}
+const NOTES: string[][] = [
+  ['слюна начинает расщеплять крахмал', 'желудок крахмал почти не трогает', 'крахмал разобран до глюкозы и всосался', 'остатки: забирается вода'],
+  ['зубы только измельчают мясо', 'кислота и пепсин разрезают белок', 'белок разобран до аминокислот и всосался', 'остатки: забирается вода'],
+  ['жир во рту почти не меняется', 'в желудке жир меняется мало', 'желчь дробит жир, ферменты расщепляют его', 'остатки: забирается вода'],
+];
+
+function track(w: number, h: number) {
+  const s = Math.min(w * 0.9, h * 0.82);
+  const cx = w / 2;
+  const top = 34;
+  const at = (x: number, y: number): P => [cx + x * s, top + y * s];
+  const paths: P[][] = [
+    [at(-0.06, 0.02), at(0, 0.08), at(0, 0.3)],
+    [at(0, 0.3), at(0.14, 0.36), at(0.16, 0.45), at(0.04, 0.5), at(-0.04, 0.48)],
+    [at(-0.04, 0.48), at(-0.1, 0.56), at(0.12, 0.6), at(-0.12, 0.65), at(0.12, 0.7), at(-0.12, 0.75), at(0.1, 0.8), at(-0.15, 0.84)],
+    [at(-0.15, 0.84), at(-0.23, 0.8), at(-0.23, 0.54), at(-0.05, 0.53), at(0.23, 0.54), at(0.23, 0.82), at(0.04, 0.88), at(0.02, 0.98)],
+  ];
+  return { s, at, paths: paths.map((q) => smooth(q, 14)) };
+}
+
+export const digestion: Scene = {
+  tap(view, p, x, y): Values | null {
+    const { paths } = track(view.w, view.h);
+    let best = -1;
+    let dist = 26;
+    paths.forEach((path, i) => {
+      for (const [px, py] of path) {
+        const d = Math.hypot(px - x, py - y);
+        if (d < dist) { dist = d; best = i; }
+      }
+    });
+    if (best < 0) return null;
+    return { ...p, organ: best + 1 };
+  },
+  alive: true,
+  section: 'Человек',
+  nav: 'Пищеварение',
+  title: 'Путь куска хлеба',
+  subtitle: 'Еда идёт по длинной трубке, и в каждом отделе с ней делают своё. Крахмал начинают разбирать во рту, белок — в желудке, жир — в кишке.',
+  params: [
+    { key: 'food', label: 'Еда: 1 хлеб, 2 мясо, 3 масло', unit: '', color: YELLOW, min: 1, max: 3, step: 1, value: 1 },
+    { key: 'organ', label: 'Отдел: 1 рот, 2 желудок, 3 тонкая, 4 толстая', unit: '', color: PURPLE, min: 1, max: 4, step: 1, value: 1 },
+  ],
+  legend: [[RED, 'желудок'], [YELLOW, 'тонкая кишка'], [PURPLE, 'толстая кишка']],
+
+  makeTask() {
+    const food = pick([1, 2, 3]);
+    return {
+      text: `На тарелке ${FOODS[food - 1][0]}. Покажи отдел, где начинают расщеплять то, из чего эта еда в основном состоит: ${FOODS[food - 1][1]}.`,
+      fixed: { food },
+      target: FOODS[food - 1][2],
+      hint: `\\text{слюна, желудочный сок, желчь — у каждого своя работа}`,
+    };
+  },
+
+  formulas(p, task) {
+    if (task) return [`\\text{ферменты разрезают большие молекулы на малые}`];
+    const link = [`\\text{крахмал}\\to\\text{глюкоза}`, `\\text{белок}\\to\\text{аминокислоты}`, `\\text{жир}\\to\\text{жирные кислоты}`];
+    return [link[p.food - 1]];
+  },
+
+  duration: () => 10,
+
+  draw(view, p, t, task, clock = 0) {
+    const { w, h } = view;
+    stage(view, '#22121a', '#0c080d', '#ffb08a');
+    const { s, at, paths } = track(w, h);
+    // контур туловища и головы
+    const body = smooth([at(-0.2, 0.2), at(-0.36, 0.3), at(-0.32, 0.6), at(-0.34, 0.99), at(0.34, 0.99), at(0.32, 0.6), at(0.36, 0.3), at(0.2, 0.2), at(0.07, 0.17), at(0.09, 0.02), at(-0.09, 0.0), at(-0.12, 0.1), at(-0.06, 0.18), at(-0.2, 0.2)], 8);
+    fill(view, body, 'rgba(255,190,160,0.08)');
+    stroke(view, body, 'rgba(255,200,170,0.35)', 2);
+    // печень
+    fill(view, smooth([at(-0.28, 0.34), at(-0.05, 0.34), at(0.02, 0.4), at(-0.14, 0.47), at(-0.28, 0.43), at(-0.28, 0.34)]), 'rgba(150,70,55,0.8)');
+    const paint = ['#f0a0a0', '#e06458', '#f2b84a', '#b98ae0'];
+    const width = [0.03, 0.09, 0.035, 0.065];
+    const hour = t > 0 ? (() => {
+      // равное время на каждый отдел: во рту пища не дольше минуты
+      const k = (t / 10) * 4;
+      const i = Math.min(3, Math.floor(k));
+      return (i ? HOURS[i - 1] : 0) + (HOURS[i] - (i ? HOURS[i - 1] : 0)) * (k - i);
+    })() : 0;
+    const [organ, part] = t > 0 ? whereAt(hour) : [p.organ - 1, 0.5];
+    paths.forEach((path, i) => {
+      if (i === organ) stroke(view, path, tint('#ffffff', 0.25), s * width[i] + 9);
+      stroke(view, path, paint[i], s * width[i]);
+      stroke(view, path, 'rgba(60,20,30,0.45)', s * width[i] * 0.4);
+    });
+    const here = paths[organ][Math.round(part * (paths[organ].length - 1))];
+    const color = ['#ffe6b0', '#ffb0a0', '#fff08a'][p.food - 1];
+    glow(view, here, 24 + Math.sin(clock * 5) * 3, color, 0.8);
+    ball(view, here, Math.max(5, 9 - organ * 1.5), color);
+    const tips: P[] = [at(-0.04, 0.05), at(0.13, 0.4), at(0.06, 0.66), at(0.23, 0.72)];
+    const labels = ORGANS.map((name, i) => ({ name, tip: tips[i], at: at(i % 2 ? 0.44 : -0.44, [0.06, 0.32, 0.66, 0.8][i]), active: i === organ, align: (i % 2 ? 'left' : 'right') as 'left' | 'right' }));
+    if (w >= 560) labels.forEach((l) => callout(view, l));
+    else numbered(view, labels, h - 64);
+    hint(view, 'Нажми на отдел или запусти еду по всему пути');
+    if (w >= 560) finish(view, task ? `Отдел: ${ORGANS[organ]}` : `${ORGANS[organ]} · ${NOTES[p.food - 1][organ]}`);
+    else { view.ctx.restore(); text(view, task ? ORGANS[organ] : NOTES[p.food - 1][organ], w / 2, h - 10, '#f5f5f5'); }
+  },
+
+  judge(p, task) {
+    return judged(p.organ === task.target, `Верно: ${ORGANS[task.target - 1]}.`, 'Здесь это вещество ещё не начинают расщеплять, или уже поздно.');
+  },
+};
+
+// ——— Почки ———
+
+export const FILTRATE = 180; // фильтрат за сутки, л
+/** Мочи в сутки, л, если обратно всасывается back процентов. */
+export const urine = (back: number) => FILTRATE * (1 - back / 100);
+
+export const kidney: Scene = {
+  drag: true,
+  alive: true,
+  tap(view, p, x): Values {
+    return { ...p, back: snap(98 + ((x - 20) / (view.w - 40)) * 1.6, 98, 99.6, 0.1) };
+  },
+  section: 'Человек',
+  nav: 'Почки',
+  title: 'Фильтр, который возвращает почти всё',
+  subtitle: 'Почки процеживают около 180 литров жидкости в сутки и почти всю забирают назад. Наружу уходит лишь литр-два.',
+  params: [{ key: 'back', label: 'Обратно всасывается', unit: '%', color: BLUE, min: 98, max: 99.6, step: 0.1, value: 99.2 }],
+  legend: [[RED, 'кровь'], [BLUE, 'вода возвращается'], [YELLOW, 'моча']],
+
+  makeTask() {
+    const back = pick([98.2, 98.5, 98.8, 99, 99.2, 99.5]);
+    return {
+      text: `Фильтруется 180 л в сутки. Какая доля должна вернуться в кровь, чтобы мочи было ${ru(urine(back), 2)} л?`,
+      fixed: {},
+      target: back,
+      hint: `V=180\\cdot(1-x)`,
+    };
+  },
+
+  formulas(p, task) {
+    const law = `V_{\\text{мочи}}=180\\cdot(1-x)`;
+    if (task) return [law];
+    return [law, `180\\cdot(1-${n(p.back / 100, 3)})=${yellow(n(urine(p.back), 2))}\\,\\text{л в сутки}`];
+  },
+
+  duration: () => 6,
+
+  draw(view, p, _t, task, clock = 0) {
+    const [main, side] = split(view, view.w < 600 ? 0.58 : 0.72);
+    const c = view.ctx;
+    stage(view, '#1d1020', '#0a070d', '#ff9ac2');
+    panel(view, main.x, main.y, main.w, main.h, '#ff9ac2', 0.05);
+    const to = (x: number, y: number): P => [main.x + x * main.w, main.y + y * main.h];
+    // приносящий сосуд и клубочек
+    const ball0 = to(0.2, 0.26);
+    const r = Math.min(main.w, main.h) * 0.11;
+    stroke(view, [to(0.02, 0.1), to(0.1, 0.18), ball0], '#d8453a', 11);
+    stroke(view, [ball0, to(0.3, 0.13), to(0.46, 0.1), to(0.98, 0.14)], '#b0556a', 8);
+    glow(view, ball0, r * 1.8, '#ff6a5a', 0.3);
+    ring(view, ball0, r * 1.25, '#f2c9d8', 3);
+    for (let i = 0; i < 7; i++) {
+      const loop: P[] = Array.from({ length: 24 }, (_, k) => {
+        const a = (k / 23) * TAU;
+        return [ball0[0] + Math.cos(a + i) * r * (0.35 + 0.5 * noise(i)) + (noise(i + 9) - 0.5) * r * 0.5, ball0[1] + Math.sin(a * 1.3 + i * 2) * r * 0.7];
+      });
+      stroke(view, loop, 'rgba(224,73,60,0.85)', 3);
+    }
+    // каналец: извитой участок, петля и собирательная трубка
+    const tube = smooth([to(0.27, 0.32), to(0.38, 0.28), to(0.36, 0.45), to(0.48, 0.38), to(0.5, 0.56), to(0.53, 0.92), to(0.62, 0.92), to(0.63, 0.52), to(0.74, 0.4), to(0.72, 0.56), to(0.84, 0.46), to(0.86, 0.6), to(0.86, 0.96)], 14);
+    stroke(view, tube, '#e8b88a', 16);
+    stroke(view, tube, 'rgba(255,217,122,0.5)', 8);
+    const share = (p.back - 98) / 1.6;
+    for (let i = 0; i < 26; i++) {
+      const k = (clock * 0.07 + i / 26) % 1;
+      const q = tube[Math.floor(k * (tube.length - 1))];
+      // к концу пути капель остаётся меньше
+      if (noise(i) > 1 - k * (0.7 + share * 0.25)) continue;
+      dot(view, q, 4, YELLOW);
+    }
+    for (let i = 0; i < 24; i++) {
+      const k = (clock * 0.35 + noise(i + 3)) % 1;
+      const q = tube[Math.floor((0.08 + 0.72 * ((i + 0.5) / 24)) * (tube.length - 1))];
+      glow(view, [q[0] + (i % 2 ? 1 : -1) * k * 26, q[1] - k * 14], 7, '#7cc4ff', 0.9 * (1 - k));
+    }
+    text(view, 'клубочек', ball0[0], ball0[1] + r * 1.25 + 17, '#f2c9d8');
+    text(view, 'кровь', to(0.82, 0.14)[0], to(0.82, 0.14)[1] + 22, '#ff9a8a');
+    text(view, 'петля', to(0.42, 0.88)[0], to(0.42, 0.88)[1], '#e8c8a8');
+    // мерный стакан: сутки
+    panel(view, side.x, side.y, side.w, side.h, '#ffd97a', 0.05);
+    const bx = side.x + side.w / 2;
+    const tall = side.h - 50;
+    const width = Math.min(70, side.w * 0.5);
+    const level = clamp(urine(p.back) / 3.8, 0, 1);
+    c.fillStyle = gradient(view, 0, side.y + 26 + tall * (1 - level), 0, side.y + 26 + tall, [[0, 'rgba(255,225,130,0.85)'], [1, 'rgba(210,160,40,0.85)']]);
+    c.fillRect(bx - width / 2, side.y + 26 + tall * (1 - level), width, tall * level);
+    stroke(view, [[bx - width / 2, side.y + 22], [bx - width / 2, side.y + 26 + tall], [bx + width / 2, side.y + 26 + tall], [bx + width / 2, side.y + 22]], '#dfe8ff', 2.5);
+    for (let l = 1; l <= 3; l++) {
+      const y = side.y + 26 + tall * (1 - l / 3.8);
+      line(view, bx - width / 2, y, bx - width / 2 + 10, y, '#dfe8ff', 1.5);
+      text(view, `${l} л`, bx - width / 2 - 5, y + 4, '#aab4cc', 'right');
+    }
+    if (!task) text(view, `${ru(urine(p.back), 2)} л`, bx, side.y + 17, YELLOW);
+    hint(view, 'Тяни вбок: сколько воды забирает каналец');
+    finish(view, task ? `Возвращается ${ru(p.back)}%` : `Мочи за сутки: ${ru(urine(p.back), 2)} л`);
+  },
+
+  judge(p, task) {
+    return judged(Math.abs(p.back - task.target) < 0.05, `Верно: ${ru(task.target)}%.`, p.back > task.target ? 'Мочи получается меньше нужного.' : 'Мочи получается больше нужного.');
+  },
+};
