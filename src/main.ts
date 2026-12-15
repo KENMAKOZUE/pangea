@@ -10,6 +10,7 @@ import { load, save } from './progress.ts';
 import { TOPICS } from './why.ts';
 import type { View } from './draw.ts';
 import { notes, pages, scenes, type Page } from './scenes/index.ts';
+import { sources } from './sources.ts';
 import { law3 } from './scenes/law3.ts';
 import type { Mode, Param, Scene, Task, Values } from './types.ts';
 
@@ -168,7 +169,7 @@ function card(top: HTMLElement, name: string, about: string, mark: string, color
   const el = document.createElement('button');
   el.className = 'sketch';
   el.style.setProperty('--c', color);
-  if (name) el.append(Object.assign(document.createElement('b'), { textContent: name }));
+  if (name) el.append(Object.assign(document.createElement('b'), { textContent: name.replace(/^Wikipedia: /, '') }));
   el.append(Object.assign(document.createElement('small'), { textContent: about }));
   if (mark) el.append(Object.assign(document.createElement('em'), { textContent: mark }));
   el.prepend(top);
@@ -298,6 +299,15 @@ function open(next: Scene, nextMode: Mode) {
   $('record-row').hidden = !note.record;
   $('simplified').textContent = tr(note.simplified);
   $('simplified-row').hidden = !note.simplified;
+  const [verified, links] = sources.get(scene.nav) ?? [false, []];
+  $('method-status').textContent = tr(verified ? '✔ Подтверждено источниками: формула, числа, имена и даты сошлись.' : '◐ Подтверждено частично: закон сошёлся, но часть чисел, имён или дат ещё не найдена в источниках.');
+  $('method-links').replaceChildren(...links.map(([kind, name, href]) => {
+    const li = document.createElement('li');
+    const a = Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: name.replace(/^Wikipedia: /, '') });
+    li.append(`${tr(kind === 'book' ? 'Учебник' : kind === 'wiki' ? 'Википедия' : 'Источник')}: `, a);
+    return li;
+  }));
+  $('method').hidden = links.length === 0;
   $('task').hidden = !task;
   $('next').hidden = !task || exam !== null;
   $('next').textContent = tr('Новая задача');

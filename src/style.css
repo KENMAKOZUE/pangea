@@ -102,6 +102,12 @@ input:disabled { opacity: .35; }
 #why { border: 1px solid #2a2a2a; border-radius: 14px; padding: 12px 16px; margin: 12px 0; }
 #why summary { cursor: pointer; color: #ffd97a; }
 #why p { margin: 10px 0 0; color: #cfcfcf; line-height: 1.6; }
+#method { border: 1px solid #1f1f1f; border-radius: 14px; padding: 10px 16px; margin: 12px 0; font-size: 13px; }
+#method summary { cursor: pointer; color: #9fd0ff; }
+#method p { margin: 10px 0 0; color: #bbb; line-height: 1.55; }
+#method .method-how { color: #888; }
+#method ul { margin: 8px 0 0; padding-left: 18px; color: #bbb; line-height: 1.7; }
+#method a { color: #9fd0ff; }
 #levels { flex-wrap: wrap; margin-bottom: 12px; }
 #levels[hidden], #why[hidden] { display: none; }
 button.exam { border-color: #5a4a22; color: #ffd97a; }
