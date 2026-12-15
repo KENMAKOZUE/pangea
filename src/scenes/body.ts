@@ -237,7 +237,7 @@ export const breathing: Scene = {
     }
     // сердце между лёгкими бьётся своим ритмом
     const beat = 1 + 0.08 * Math.max(0, Math.sin(clock * 7.5));
-    const hr = s * 0.05 * beat;
+    const hr = s * 0.072 * beat;
     const hc: P = [cx - s * 0.03, top + s * 0.43];
     const c = view.ctx;
     glow(view, hc, s * 0.1, '#ff4a5a', 0.16);

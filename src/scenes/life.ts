@@ -464,7 +464,7 @@ function bird(view: View, [x, y]: P, side: number, wing: number, peck: number, h
   };
   c.save();
   c.translate(x, y);
-  c.scale(side * 1.35, 1.35);
+  c.scale(side * 1.8, 1.8);
   c.rotate(peck * 0.6);
   oval(6, 34, 20, 6, 0, 'rgba(0,0,0,0.25)');
   fill(view, [[-16, -3], [-38, -9], [-34, 2], [-38, 8], [-14, 6]], '#2b4f6e');
@@ -559,7 +559,7 @@ export const selection: Scene = {
       const to = place(target);
       // клюв дотягивается до жука, а птица не уходит за край
       const side = hunting.side;
-      const perch: P = [to[0] - side * 46, to[1] - 6];
+      const perch: P = [to[0] - side * 61, to[1] - 8];
       const from: P = hunting.from ? [hunting.from[0] * w, hunting.from[1] * h] : perch;
       const fly = Math.min(1, stage / 0.5);
       const ease = fly * fly * (3 - 2 * fly);
