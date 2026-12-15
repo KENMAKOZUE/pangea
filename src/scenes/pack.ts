@@ -592,8 +592,8 @@ export const pyramid: Scene = {
       view.ctx.clip();
       const sz = iconR * 1.5;
       if (level === 0) grass(view, ix - 2, iy + iconR * 0.6, iconR * 1.2, clock * 2);
-      if (level === 1) rabbit(view, ix, iy + iconR * 0.65, sz, 1, clock * 4);
-      if (level === 2) fox(view, ix - iconR * 0.1, iy + iconR * 0.6, sz * 0.95, 1, clock * 8);
+      if (level === 1) rabbit(view, ix, iy + iconR * 0.65, sz * 0.8, 1, clock * 4);
+      if (level === 2) fox(view, ix - iconR * 0.1, iy + iconR * 0.6, sz * 0.62, 1, clock * 8);
       if (level === 3) eagle(view, ix, iy + iconR * 0.1, sz * 0.95, clock * 4);
       view.ctx.restore();
       // потери тепла: чем выше доля потерь, тем больше волн

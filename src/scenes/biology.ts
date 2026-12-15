@@ -401,7 +401,7 @@ export const ecosystem: Scene = {
         const gx = 20 + ((noise(i + seed) * (w - 40) + Math.sin(clock * speed + i * 2) * 26 + w) % w) * 0.96;
         const depth = noise(i + seed + 50);
         const gy = meadow - 8 - depth * meadow * 0.3;
-        const size = (kind === 'fox' ? 36 : 40) * (0.62 + depth * -0.0 + (1 - depth) * 0.0 + (gy / meadow) * 0.5);
+        const size = (kind === 'fox' ? 44 : 26) * (0.62 + depth * -0.0 + (1 - depth) * 0.0 + (gy / meadow) * 0.5);
         const dir = Math.cos(clock * speed + i * 2) >= 0 ? 1 : -1;
         crowd.push({ gy, draw: () => (kind === 'rabbit' ? rabbitArt(view, gx, gy, size, dir, clock * 5 + i * 1.7) : foxArt(view, gx, gy, size, dir, clock * 9 + i)) });
       }
