@@ -214,14 +214,17 @@ export const exoplanets: Scene = {
     const shift = p.tilt / 100;
     glow(view, star, R * 2.1, '#ffb13d', 0.35);
     ball(view, star, R, '#ffc94a');
-    for (let i = 0; i < 40; i++) {
-      const a = noise(i) * TAU;
-      const r = Math.sqrt(noise(i + 5)) * R * 0.9;
-      dot(view, [star[0] + Math.cos(a) * r, star[1] + Math.sin(a) * r], 2 + noise(i + 9) * 3, '#e08a1c', 0.3);
+    // мягкая зернистость и потемнение к краю диска вместо резких пятен
+    for (let i = 0; i < 22; i++) {
+      const a = noise(i) * TAU + clock * 0.02;
+      const r = Math.sqrt(noise(i + 5)) * R * 0.8;
+      glow(view, [star[0] + Math.cos(a) * r, star[1] + Math.sin(a) * r], R * (0.1 + noise(i + 9) * 0.1), i % 2 ? '#e08a1c' : '#fff0a8', 0.18);
     }
+    ring(view, star, R, 'rgba(160,80,10,0.55)', 3);
     line(view, star[0] - R * 1.6, star[1] + shift * R, star[0] + R * 1.6, star[1] + shift * R, 'rgba(255,255,255,0.22)', 1, [4, 6]);
     const at: P = [star[0] + x * R, star[1] + shift * R];
     const radius = Math.max(2, (p.r / SUN_EARTHS) * R);
+    glow(view, at, radius * 2.1, '#7cc4ff', 0.18);
     dot(view, at, radius, '#0a0d18');
     ring(view, at, radius + 1, '#7cc4ff', 1.5);
     const light = (q: number) => brightness(Math.hypot(q, shift), p.r);
@@ -315,12 +318,29 @@ export const tides: Scene = {
     }
     fill(view, water, gradient(view, mid[0] - R, mid[1] - R, mid[0] + R, mid[1] + R, [[0, 'rgba(110,200,255,0.75)'], [1, 'rgba(30,90,180,0.75)']]));
     stroke(view, water, '#a9e0ff', 1.5);
-    ball(view, mid, R, '#3f9a68');
-    for (let i = 0; i < 9; i++) {
+    ball(view, mid, R, '#2a6f9e');
+    // материки плывут по диску: Земля вращается
+    c.save();
+    c.beginPath();
+    c.arc(mid[0], mid[1], R - 0.5, 0, TAU);
+    c.clip();
+    for (let i = 0; i < 7; i++) {
       const a = noise(i) * TAU + clock * 0.5;
-      const r = Math.sqrt(noise(i + 20)) * R * 0.75;
-      dot(view, [mid[0] + Math.cos(a) * r, mid[1] - Math.sin(a) * r], R * (0.1 + noise(i + 30) * 0.14), '#2a6f9e', 0.65);
+      const r = Math.sqrt(noise(i + 20)) * R * 0.8;
+      const size = R * (0.18 + noise(i + 30) * 0.22);
+      c.fillStyle = i % 3 ? '#4fa86f' : '#8fb560';
+      c.beginPath();
+      c.ellipse(mid[0] + Math.cos(a) * r, mid[1] - Math.sin(a) * r, size, size * 0.62, a, 0, TAU);
+      c.fill();
     }
+    // ночная сторона: Солнце слева, значит тень справа
+    const night = c.createLinearGradient(mid[0] - R * 0.2, 0, mid[0] + R, 0);
+    night.addColorStop(0, 'rgba(0,0,10,0)');
+    night.addColorStop(1, 'rgba(0,0,12,0.6)');
+    c.fillStyle = night;
+    c.fillRect(mid[0] - R, mid[1] - R, R * 2, R * 2);
+    c.restore();
+    ring(view, mid, R, 'rgba(140,210,255,0.5)', 1.5);
     const hour = (clock * 3) % 24;
     const watcher = Math.PI + (hour / 24) * TAU;
     const spot: P = [mid[0] + Math.cos(watcher) * R, mid[1] - Math.sin(watcher) * R];
@@ -329,6 +349,8 @@ export const tides: Scene = {
     const moon: P = [mid[0] + Math.cos(moonAngle) * orbit, mid[1] - Math.sin(moonAngle) * orbit];
     glow(view, moon, 30, '#c9a7ff', 0.35);
     ball(view, moon, R * 0.3, '#c8c9d4');
+    for (const [dx, dy, k] of [[-0.35, -0.2, 0.22], [0.3, 0.15, 0.16], [-0.05, 0.4, 0.12]]) dot(view, [moon[0] + dx * R * 0.3, moon[1] + dy * R * 0.3], R * 0.3 * k, '#9a9cab', 0.6);
+    text(view, 'Луна', moon[0], moon[1] + R * 0.3 + 15, '#d9c4ff');
     text(view, 'Солнце', sky.x + 8, mid[1] + 72, '#ffd97a', 'left');
     const at = plot(view, graph, [{ color: BLUE, value: (q) => level(p.day, q), width: 2.5 }], { xmax: 24, ymin: -1.7, ymax: 1.7, x: 'часы', y: 'вода у красной метки' });
     mark(view, at(hour, level(p.day, hour)), RED);

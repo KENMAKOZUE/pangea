@@ -100,8 +100,9 @@ export const immunity: Scene = {
     for (let i = 0; i < 7; i++) {
       const q = spot(i + 300, 0.15);
       glow(view, q, 26, '#ff9ac2', 0.18);
-      ring(view, q, 17, 'rgba(255,154,194,0.45)', 2);
-      dot(view, q, 6, '#8a4a68');
+      dot(view, q, 17, '#ff9ac2', 0.1);
+      ring(view, q, 17, 'rgba(255,154,194,0.55)', 2);
+      ball(view, q, 7, '#c0608e');
     }
     const viruses = Math.ceil(Math.min(60, Math.sqrt(course.virus(day)) * 3));
     const antibodies = Math.round(Math.min(70, Math.sqrt(course.antibody(day)) * 4));
@@ -306,8 +307,11 @@ export const muscle: Scene = {
     const hand: P = [elbow[0] + Math.cos(angle) * s * 0.44, elbow[1] - Math.sin(angle) * s * 0.44];
     // плечо и бок туловища
     fill(view, smooth([[arm.x, shoulder[1] - s * 0.1], [shoulder[0] - s * 0.02, shoulder[1] - s * 0.07], [shoulder[0] + s * 0.02, shoulder[1] + s * 0.12], [shoulder[0] - s * 0.09, shoulder[1] + s * 0.3], [shoulder[0] - s * 0.1, arm.y + arm.h], [arm.x, arm.y + arm.h], [arm.x, shoulder[1] - s * 0.1]]), 'rgba(217,165,140,0.22)');
-    stroke(view, [shoulder, elbow], '#d9a58c', s * 0.11);
-    stroke(view, [elbow, hand], '#d9a58c', s * 0.085);
+    for (const [from, to, width] of [[shoulder, elbow, s * 0.11], [elbow, hand, s * 0.085]] as const) {
+      stroke(view, [from, to], '#8c5e4c', width + 3);
+      stroke(view, [from, to], '#d9a58c', width);
+      stroke(view, [[from[0] - width * 0.18, from[1]], [to[0] - width * 0.18, to[1]]], 'rgba(255,230,215,0.35)', width * 0.25);
+    }
     ball(view, hand, s * 0.06, '#e6b49a');
     const along = (k: number): P => [elbow[0] + (hand[0] - elbow[0]) * k, elbow[1] + (hand[1] - elbow[1]) * k];
     const belly: P = [(shoulder[0] + elbow[0]) / 2 + s * 0.07, (shoulder[1] + elbow[1]) / 2 - bent * s * 0.03];
@@ -450,7 +454,9 @@ export const digestion: Scene = {
     fill(view, body, 'rgba(255,190,160,0.08)');
     stroke(view, body, 'rgba(255,200,170,0.35)', 2);
     // печень
-    fill(view, smooth([at(-0.28, 0.34), at(-0.05, 0.34), at(0.02, 0.4), at(-0.14, 0.47), at(-0.28, 0.43), at(-0.28, 0.34)]), 'rgba(150,70,55,0.8)');
+    fill(view, smooth([at(-0.28, 0.34), at(-0.05, 0.34), at(0.02, 0.4), at(-0.14, 0.47), at(-0.28, 0.43), at(-0.28, 0.34)]), gradient(view, at(-0.28, 0.34)[0], at(-0.28, 0.34)[1], at(0.02, 0.47)[0], at(0.02, 0.47)[1], [[0, 'rgba(176,84,66,0.85)'], [1, 'rgba(110,48,40,0.85)']]));
+    // поджелудочная железа под желудком
+    fill(view, smooth([at(0.0, 0.5), at(0.13, 0.48), at(0.22, 0.5), at(0.12, 0.54), at(0.0, 0.5)]), 'rgba(232,167,106,0.6)');
     const paint = ['#f0a0a0', '#e06458', '#f2b84a', '#b98ae0'];
     const width = [0.03, 0.09, 0.035, 0.065];
     const hour = t > 0 ? (() => {
@@ -464,6 +470,10 @@ export const digestion: Scene = {
       if (i === organ) stroke(view, path, tint('#ffffff', 0.25), s * width[i] + 9);
       stroke(view, path, paint[i], s * width[i]);
       stroke(view, path, 'rgba(60,20,30,0.45)', s * width[i] * 0.4);
+      // волна сокращений бежит по трубке
+      const len = path.length;
+      const head = Math.floor(((clock * 0.25 + i * 0.3) % 1) * len);
+      stroke(view, path.slice(Math.max(0, head - 6), Math.min(len, head + 6)), 'rgba(255,255,255,0.28)', s * width[i] * 0.7);
     });
     const here = paths[organ][Math.round(part * (paths[organ].length - 1))];
     const color = ['#ffe6b0', '#ffb0a0', '#fff08a'][p.food - 1];

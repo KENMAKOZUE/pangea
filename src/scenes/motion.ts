@@ -116,6 +116,11 @@ export const coaster: Scene = {
     const now = ride(p.H, p.h2, p.mu, t);
     const slope = (hill(now.x + 0.1, p.H, p.h2) - hill(now.x - 0.1, p.H, p.h2)) / 0.2;
     const tilt = Math.atan((-slope * unit) / ((w - 36) / TRACK));
+    // шлейф: где тележка была мгновение назад, чем быстрее, тем длиннее
+    for (let k = 1; k <= 7; k++) {
+      const before = ride(p.H, p.h2, p.mu, Math.max(0, t - k * 0.07));
+      glow(view, [px(before.x), py(before.height) - 8], 11 - k, '#ffd97a', Math.min(0.4, now.v / 40) * (1 - k / 8));
+    }
     c.save();
     c.translate(px(now.x), py(now.height));
     c.rotate(tilt);
@@ -263,6 +268,13 @@ export const spin: Scene = {
         stroke(view, [[mid, shoulder], [mid + (hand.at[0] - mid) * 0.55, hand.at[1] + size * 0.045], hand.at], hand.front ? '#f0c4a8' : '#a98576', 7);
         ball(view, hand.at, 6, '#ffd9c0');
       };
+      // орбита рук: чем шире, тем медленнее вращение
+      c.strokeStyle = 'rgba(255,217,122,0.28)';
+      c.setLineDash([4, 6]);
+      c.beginPath();
+      c.ellipse(mid, shoulder, reach, reach * 0.22, 0, 0, TAU);
+      c.stroke();
+      c.setLineDash([]);
       hands.filter((q) => !q.front).forEach(arm);
       // ноги, платье, голова
       stroke(view, [[mid, floor - size * 0.34], [mid - size * 0.015, floor - 4]], '#e8b9a0', 9);

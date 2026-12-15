@@ -187,8 +187,11 @@ export const photoeffect: Scene = {
     ball(view, lamp, 16, color);
     // пластина
     fill(view, [[w * 0.3, floor], [w * 0.94, floor], [w * 0.9, floor + 34], [w * 0.34, floor + 34]], gradient(view, 0, floor, 0, floor + 34, [[0, metalColor], [1, '#2a2f3d']]));
-    for (let i = 0; i < 22; i++) electron(view, [w * 0.36 + noise(i) * w * 0.54, floor + (i % 2 ? 6 : 29) + noise(i + 30) * 2], 2.6, '#4f8fd8');
-    text(view, name, w * 0.62, floor + 21, '#10131f');
+    // решётка из ионов и «газ» свободных электронов, который дрожит между ними
+    line(view, w * 0.3, floor, w * 0.94, floor, tint('#ffffff', 0.55), 2);
+    for (let i = 0; i < 12; i++) for (const row of [0, 1]) dot(view, [w * (0.355 + i * 0.05) + row * 7, floor + 9 + row * 12], 3.2, tint('#ffffff', 0.35));
+    for (let i = 0; i < 18; i++) electron(view, [w * 0.37 + noise(i) * w * 0.52 + Math.sin(clock * 3 + i * 2) * 3, floor + 8 + noise(i + 30) * 18 + Math.cos(clock * 2.6 + i) * 2], 2.4, '#4f8fd8');
+    text(view, name, w * 0.32, floor - 8, '#c9a7ff', 'left');
     // фотоны: волнистые штрихи, летящие к пластине
     const count = p.power * 2;
     for (let i = 0; i < count; i++) {
@@ -283,6 +286,14 @@ export const fission: Scene = {
     const generation = Math.floor(phase);
     const s = phase % 1;
     panel(view, main.x, main.y, main.w, main.h, '#8ce99a', 0.05);
+    // вода вокруг топлива: тёплое свечение там, где идёт реакция
+    const water = c.createLinearGradient(0, main.y, 0, main.y + main.h);
+    water.addColorStop(0, 'rgba(90,170,230,0.10)');
+    water.addColorStop(1, `rgba(255,170,90,${Math.min(0.18, 0.04 + k * 0.05)})`);
+    c.fillStyle = water;
+    c.beginPath();
+    c.roundRect(main.x, main.y, main.w, main.h, 12);
+    c.fill();
     const cols = 9;
     const rows = 7;
     const cell = (i: number): P => [main.x + ((i % cols) + 0.5 + (noise(i) - 0.5) * 0.4) * (main.w / cols), main.y + (Math.floor(i / cols) + 0.5 + (noise(i + 50) - 0.5) * 0.4) * (main.h / rows)];
@@ -315,6 +326,9 @@ export const fission: Scene = {
       c.beginPath();
       c.roundRect(x - 6, main.y, 12, depth, [0, 0, 6, 6]);
       c.fill();
+      for (let y = main.y + 12; y < main.y + depth - 4; y += 14) line(view, x - 6, y, x + 6, y, 'rgba(20,10,40,0.45)', 1);
+      c.fillStyle = '#6b5a8f';
+      c.fillRect(x - 9, main.y, 18, 5);
     }
     const top = Math.max(40, fissions(p.rods, 8) * 1.05);
     const at = plot(view, graph, [{ color: YELLOW, value: (g) => fissions(p.rods, g), width: 2.5 }], { xmax: 8, ymax: Math.min(top, 1600), x: 'поколение', y: 'делений' });

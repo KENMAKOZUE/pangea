@@ -178,18 +178,29 @@ export const doppler: Scene = {
     view.ctx.fillRect(0, 0, w, h);
     starfield(view, clock);
     const road = h * 0.6;
+    const x0 = t > 0 ? w * 0.1 + (t / 6) * w * 0.8 : w * 0.55;
     for (let i = 0; i < 16; i++) {
       const bx = (i / 16) * w;
       const tall = 40 + noise(i + 2) * 80;
-      view.ctx.fillStyle = '#141c38';
+      const wall = view.ctx.createLinearGradient(0, road - tall, 0, road);
+      wall.addColorStop(0, '#1d2850');
+      wall.addColorStop(1, '#0d1226');
+      view.ctx.fillStyle = wall;
       view.ctx.fillRect(bx, road - tall, w / 18, tall);
+      view.ctx.fillStyle = 'rgba(124,196,255,0.25)';
+      view.ctx.fillRect(bx, road - tall, w / 18, 2);
       for (let k = 0; k < 5; k++) {
         view.ctx.fillStyle = tint('#ffd97a', noise(i * 7 + k) > 0.5 ? 0.6 : 0.08);
         view.ctx.fillRect(bx + 6 + (k % 2) * 10, road - tall + 8 + k * 13, 4, 6);
       }
     }
-    view.ctx.fillStyle = '#23262f';
+    const asphalt = view.ctx.createLinearGradient(0, road, 0, road + 34);
+    asphalt.addColorStop(0, '#2d313c');
+    asphalt.addColorStop(1, '#1a1c24');
+    view.ctx.fillStyle = asphalt;
     view.ctx.fillRect(0, road, w, 34);
+    // отблеск машины на мокром асфальте
+    glow(view, [x0, road + 26], 60, '#ff8a7a', 0.12);
     line(view, 0, road + 17, w, road + 17, '#ffe27a', 2, [16, 14]);
     // волны: каждая вышла из того места, где машина была раньше
     const speed = 120; // пикселей в секунду — скорость звука на экране

@@ -251,16 +251,36 @@ export const protein: Scene = {
     if (read > 0) {
       const rx = x(Math.min(6, Math.min(read, chain.length)) * 3 + 1);
       glow(view, [rx, m], step * 4.5, '#c9a7ff', 0.3);
-      view.ctx.fillStyle = 'rgba(170,130,235,0.3)';
-      view.ctx.beginPath();
-      view.ctx.ellipse(rx, m - 8, step * 2, size + 20, 0, 0, TAU);
-      view.ctx.ellipse(rx, m + 22, step * 1.5, 14, 0, 0, TAU);
-      view.ctx.fill();
+      // рибосома из двух частей: большая сверху, малая снизу
+      const big = c.createLinearGradient(0, m - size - 30, 0, m - 6);
+      big.addColorStop(0, 'rgba(190,150,255,0.5)');
+      big.addColorStop(1, 'rgba(120,80,200,0.35)');
+      c.fillStyle = big;
+      c.beginPath();
+      c.ellipse(rx, m - size - 12, step * 2.1, size + 10, 0, 0, TAU);
+      c.fill();
+      c.strokeStyle = 'rgba(220,200,255,0.6)';
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.fillStyle = 'rgba(150,110,230,0.4)';
+      c.beginPath();
+      c.ellipse(rx, m + size + 4, step * 1.6, size * 0.7, 0, 0, TAU);
+      c.fill();
+      c.stroke();
     }
     // цепь складывается под рибосомой
     const count = read >= chain.length + 1 ? chain.length : at;
     const r = Math.min(22, w / 20);
     const bead = (i: number): P => [w / 2 + (i - (chain.length - 1) / 2) * r * 2.3, h * 0.68 + Math.sin(i * 1.7 + (read >= chain.length + 1 ? clock * 1.5 : 0)) * 12];
+    // пустые места под будущие аминокислоты
+    for (let i = count; i < chain.length; i++) {
+      c.strokeStyle = 'rgba(255,255,255,0.18)';
+      c.setLineDash([3, 4]);
+      c.beginPath();
+      c.arc(...bead(i), r, 0, TAU);
+      c.stroke();
+      c.setLineDash([]);
+    }
     for (let i = 1; i < count; i++) line(view, ...bead(i - 1), ...bead(i), '#e8e3ff', 3);
     for (let i = 0; i < count; i++) {
       ball(view, bead(i), r, ACID[i % ACID.length]);

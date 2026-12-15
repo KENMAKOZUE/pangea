@@ -161,10 +161,17 @@ export const starlife: Scene = {
       const fill = s === 2 ? color : '#ff6b4a';
       glow(view, at, r * 2.3 + 4 * Math.sin(clock * 3), fill, 0.5);
       ball(view, at, r, fill);
-      for (let i = 0; i < 30; i++) {
-        const a = noise(i + 30) * 6.283 + clock * 0.1;
-        const d = Math.sqrt(noise(i + 60)) * r * 0.85;
-        glow(view, [at[0] + Math.cos(a) * d, at[1] + Math.sin(a) * d], r * 0.16, blend(fill, '#ffffff', i % 2 ? 0.6 : 0), 0.5);
+      // мягкая зернистость поверхности и тёмный край диска
+      for (let i = 0; i < 16; i++) {
+        const a = noise(i + 30) * 6.283 + clock * 0.06;
+        const d = Math.sqrt(noise(i + 60)) * r * 0.7;
+        glow(view, [at[0] + Math.cos(a) * d, at[1] + Math.sin(a) * d], r * 0.2, blend(fill, '#ffffff', i % 2 ? 0.45 : 0), 0.16);
+      }
+      ring(view, at, r, tint(blend(fill, '#000000', 0.5), 0.5), 2);
+      // протуберанцы по краю
+      for (let i = 0; i < 4; i++) {
+        const a = clock * 0.2 + i * 1.6;
+        glow(view, [at[0] + Math.cos(a) * r * 1.02, at[1] + Math.sin(a) * r * 1.02], r * 0.25, fill, 0.22 + 0.1 * Math.sin(clock * 2 + i));
       }
     } else if (hidden) {
       glow(view, at, R * 2, '#ffffff', 0.25);
