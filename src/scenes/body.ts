@@ -229,7 +229,10 @@ export const breathing: Scene = {
       return [mid[0] + Math.cos(a) * (r + 16), mid[1] + Math.sin(a) * (r + 16)];
     });
     for (let i = 0; i + 1 < vessel.length; i++) stroke(view, [vessel[i], vessel[i + 1]], `rgb(${Math.round(120 + i * 3.4)},${Math.round(60 - i * 0.3)},${Math.round(130 - i * 2)})`, 18);
+    // бронхиола подводит воздух к альвеоле сверху
+    stroke(view, [[mid[0], zoom.y + 30], [mid[0], mid[1] - r + 2]], 'rgba(255,235,240,0.55)', 12);
     ball(view, mid, r, '#7a5a78');
+    glow(view, mid, r * 0.9, fillUp > 0.5 ? '#7cc4ff' : '#c9a7ff', 0.12 + fillUp * 0.2);
     ring(view, mid, r, '#ffd0d8', 2.5);
     for (let i = 0; i < 9; i++) {
       const k = (clock * 0.45 + i / 9) % 1;

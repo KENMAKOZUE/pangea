@@ -119,7 +119,7 @@ export const spectra: Scene = {
     }
     if (emission) stroke(view, [[cloud[0] + size * 1.8, y], [prism[0] - 18, y]], tone, 3, [10, 10], -clock * 60);
     const glass: P[] = [[prism[0], y - 30], [prism[0] + 28, y + 22], [prism[0] - 28, y + 22]];
-    fill(view, glass, 'rgba(190,220,255,0.18)');
+    fill(view, glass, gradient(view, prism[0] - 28, y - 30, prism[0] + 28, y + 22, [[0, 'rgba(230,245,255,0.38)'], [1, 'rgba(150,190,255,0.12)']]));
     stroke(view, [...glass, glass[0]], 'rgba(220,240,255,0.8)', 2);
     for (let i = 0; i < 7; i++) stroke(view, [[prism[0] + 14, y + 4], [w - 12, y - 26 + i * 16]], tint(['#ff3b30', '#ff8a2a', '#ffe24a', '#4fe85a', '#22d3ee', '#3b6bff', '#8a4dff'][i], 0.75), 3);
     if (!emission) text(view, 'звезда', star[0], y + size + 18, '#dfe6f4');
@@ -450,6 +450,12 @@ export const expansion: Scene = {
       }
       galaxy(view, q, i === home ? 11 : 8, i);
     });
+    // кольца расстояний вокруг выбранной галактики: видно, что дальше — быстрее
+    for (const k of [1, 2, 3]) {
+      view.ctx.setLineDash([3, 6]);
+      ring(view, places[home], Math.min(sky.w, sky.h) * 0.17 * k, 'rgba(156,200,255,0.18)', 1);
+      view.ctx.setLineDash([]);
+    }
     ring(view, places[home], 17, GREEN, 2);
     const top = 90 * 400 * 1.05;
     const at = plot(view, graph, [{ color: YELLOW, value: (d) => recession(p.H, d), width: 2.5 }], { xmax: 400, ymax: top, x: 'расстояние, Мпк', y: 'скорость, км/с' });

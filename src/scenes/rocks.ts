@@ -33,6 +33,8 @@ function sample(view: View, kind: number, [x, y]: P, r: number) {
   if (kind === 0) {
     glow(view, [x, y], r * 2.2, '#ff6a1f', 0.7);
     ball(view, [x, y], r, '#ff8a2a');
+    // пузыри в расплаве
+    for (let i = 0; i < 4; i++) dot(view, [x + (noise(i + 3) - 0.5) * r * 1.2, y + (noise(i + 8) - 0.5) * r * 1.1], r * (0.1 + noise(i) * 0.1), '#ffd070', 0.6);
     return;
   }
   const outline = Array.from({ length: 11 }, (_, i): P => {
@@ -47,6 +49,13 @@ function sample(view: View, kind: number, [x, y]: P, r: number) {
   if (kind === 2) for (let i = 0; i < 60; i++) dot(view, [x + (noise(i) - 0.5) * r * 2, y + (noise(i + 5) - 0.5) * r * 1.6], 2.2, i % 2 ? '#f0d48e' : '#c59a50');
   if (kind === 3) for (let i = -3; i <= 3; i++) stroke(view, jagged([[x - r * 1.2, y + i * r * 0.28], [x + r * 1.2, y + i * r * 0.28]], 3, i * 7), i % 2 ? '#c9a070' : '#6d4a30', r * 0.11);
   if (kind === 4) for (let i = -3; i <= 3; i++) stroke(view, smooth([[x - r * 1.2, y + i * r * 0.3], [x - r * 0.3, y + i * r * 0.3 - r * 0.25], [x + r * 0.4, y + i * r * 0.3 + r * 0.2], [x + r * 1.2, y + i * r * 0.3]]), i % 2 ? '#e8dcf4' : '#4c3668', r * 0.09);
+  // свет сверху слева и тень снизу справа: камень выглядит объёмным
+  const light = c.createLinearGradient(x - r, y - r, x + r, y + r);
+  light.addColorStop(0, 'rgba(255,255,255,0.22)');
+  light.addColorStop(0.5, 'rgba(255,255,255,0)');
+  light.addColorStop(1, 'rgba(0,0,0,0.4)');
+  c.fillStyle = light;
+  c.fillRect(x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
   c.restore();
   stroke(view, outline, 'rgba(255,255,255,0.45)', 1.5);
 }
