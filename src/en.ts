@@ -2798,6 +2798,7 @@ export const EN: [string, string][] = [
   ["Тяни вверх и вниз или нажми «Запустить»", "Drag up and down or press “Run”"],
   ["Мышца расслаблена", "The muscle is relaxed"],
   ["макрофаг", "macrophage"],
+  ["РНК-полимераза", "RNA polymerase"],
   ["сердце", "heart"],
   ["трахея", "trachea"],
   ["Т-клетка", "T cell"],

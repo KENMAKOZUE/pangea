@@ -223,6 +223,8 @@ export const protein: Scene = {
     const { w, h } = view;
     const c = view.ctx;
     stage(view, '#101436', '#080713', '#c9a7ff');
+    // дрейфующие в цитоплазме пузырьки света создают глубину
+    for (let i = 0; i < 14; i++) glow(view, [((noise(i) + clock * 0.004 * (1 + (i % 3))) % 1) * w, noise(i + 40) * h + Math.sin(clock * 0.5 + i) * 8], 20 + (i % 4) * 9, i % 2 ? '#6a8cff' : '#c9a7ff', 0.07);
     const rna = mutate(GENES[p.gene - 1], p.spot);
     const chain = translate(rna);
     const phase = t > 0 ? t : clock % 11;
@@ -233,7 +235,7 @@ export const protein: Scene = {
     const size = Math.min(13, step * 0.46);
     const letter = (s: string, at: P, alpha = 1) => {
       c.globalAlpha = alpha;
-      dot(view, at, size * 0.95, BASE[s]);
+      ball(view, at, size * 1.05, BASE[s]);
       if (size > 6) text(view, LETTER[s], at[0], at[1] + 4, '#10131f');
       c.globalAlpha = 1;
     };
@@ -241,6 +243,28 @@ export const protein: Scene = {
     const dna = h * 0.14;
     text(view, 'ДНК', 14, dna - 22, '#9fc4ff', 'left');
     const wave = (i: number) => Math.sin(i * 0.7 + clock) * 4;
+    const openAt = (i: number) => (i < copied && copied < rna.length + 0.01 && phase < 3.2 ? 8 : 0);
+    const upper = Array.from({ length: rna.length }, (_, i): P => [x(i), dna + wave(i) - openAt(i)]);
+    const lower = Array.from({ length: rna.length }, (_, i): P => [x(i), dna + 26 + wave(i) + openAt(i)]);
+    for (const strand of [upper, lower]) {
+      stroke(view, smooth(strand, 4), 'rgba(90,140,255,0.28)', 9);
+      stroke(view, smooth(strand, 4), 'rgba(170,205,255,0.85)', 2.5);
+    }
+    // РНК-полимераза раскрывает спираль там, где идёт копирование
+    if (phase < 3.2 && copied > 0) {
+      const px = x(Math.min(rna.length - 1, copied));
+      const body = c.createRadialGradient(px - 8, dna + 4, 4, px, dna + 13, step * 3);
+      body.addColorStop(0, 'rgba(120,230,210,0.55)');
+      body.addColorStop(1, 'rgba(40,120,140,0.28)');
+      c.fillStyle = body;
+      c.beginPath();
+      c.ellipse(px, dna + 13, step * 2.4, 36, 0, 0, TAU);
+      c.fill();
+      c.strokeStyle = 'rgba(170,255,235,0.6)';
+      c.lineWidth = 1.5;
+      c.stroke();
+      text(view, 'РНК-полимераза', px, dna - 30, '#a8f0de');
+    }
     for (let i = 0; i < rna.length; i++) {
       const template = PAIR[rna[i]];
       const other = ({ A: 'T', T: 'A', G: 'C', C: 'G' } as Record<string, string>)[template];
@@ -252,7 +276,9 @@ export const protein: Scene = {
     // РНК растёт, потом по ней идёт рибосома
     const m = h * 0.4;
     text(view, 'РНК', 14, m - 20, '#ffd9a0', 'left');
-    line(view, x(0), m, x(Math.max(0, Math.ceil(copied) - 1)), m, '#ffd9a0', 3);
+    const ribbon: P[] = [[x(0), m], [x(Math.max(0, Math.ceil(copied) - 1)), m]];
+    stroke(view, ribbon, 'rgba(255,190,100,0.3)', 9);
+    stroke(view, ribbon, '#ffd9a0', 3);
     const broken = rna !== GENES[p.gene - 1] ? (p.spot - 1) * 3 : -10;
     for (let i = 0; i < Math.floor(copied); i++) letter(rna[i], [x(i), m]);
     for (let k = 0; k < 7; k++) {
@@ -271,9 +297,9 @@ export const protein: Scene = {
       const rx = x(Math.min(6, Math.min(read, chain.length)) * 3 + 1);
       glow(view, [rx, m], step * 4.5, '#c9a7ff', 0.3);
       // рибосома из двух частей: большая сверху, малая снизу
-      const big = c.createLinearGradient(0, m - size - 30, 0, m - 6);
-      big.addColorStop(0, 'rgba(190,150,255,0.5)');
-      big.addColorStop(1, 'rgba(120,80,200,0.35)');
+      const big = c.createRadialGradient(rx - step, m - size - 22, 4, rx, m - size - 12, step * 2.3);
+      big.addColorStop(0, 'rgba(225,200,255,0.75)');
+      big.addColorStop(1, 'rgba(110,70,200,0.4)');
       c.fillStyle = big;
       c.beginPath();
       c.ellipse(rx, m - size - 12, step * 2.1, size + 10, 0, 0, TAU);

@@ -236,14 +236,21 @@ export const breathing: Scene = {
       branch([cx + d * s * 0.035, top + s * 0.25], 0.9, s * 0.1 * swell, 4);
     }
     // сердце между лёгкими бьётся своим ритмом
-    const beat = 1 + 0.07 * Math.max(0, Math.sin(clock * 7.5));
-    const heart: P = [cx - s * 0.035, top + s * 0.44];
-    glow(view, heart, s * 0.11, '#ff4a5a', 0.18);
-    fill(view, smooth([[heart[0], heart[1] - s * 0.075 * beat], [heart[0] + s * 0.06 * beat, heart[1] - s * 0.04], [heart[0] + s * 0.045, heart[1] + s * 0.03], [heart[0] - s * 0.01, heart[1] + s * 0.085 * beat], [heart[0] - s * 0.06 * beat, heart[1] + s * 0.01], [heart[0] - s * 0.045, heart[1] - s * 0.05], [heart[0], heart[1] - s * 0.075 * beat]]), gradient(view, heart[0] - s * 0.06, heart[1] - s * 0.07, heart[0] + s * 0.06, heart[1] + s * 0.08, [[0, '#ff7a82'], [1, '#a31d33']]));
-    if (chest.w > 200) {
-      text(view, 'сердце', heart[0], heart[1] + s * 0.14, '#ff9aa6');
-      text(view, 'трахея', cx, top - 6, '#dfe6f4');
-    }
+    const beat = 1 + 0.08 * Math.max(0, Math.sin(clock * 7.5));
+    const hr = s * 0.05 * beat;
+    const hc: P = [cx - s * 0.03, top + s * 0.43];
+    const c = view.ctx;
+    glow(view, hc, s * 0.1, '#ff4a5a', 0.16);
+    c.beginPath();
+    c.moveTo(hc[0], hc[1] + hr * 1.5);
+    c.bezierCurveTo(hc[0] - hr * 2.1, hc[1] + hr * 0.2, hc[0] - hr * 1.5, hc[1] - hr * 1.5, hc[0], hc[1] - hr * 0.5);
+    c.bezierCurveTo(hc[0] + hr * 1.5, hc[1] - hr * 1.5, hc[0] + hr * 2.1, hc[1] + hr * 0.2, hc[0], hc[1] + hr * 1.5);
+    c.fillStyle = '#c42f46';
+    c.fill();
+    c.strokeStyle = 'rgba(255,180,190,0.6)';
+    c.lineWidth = 1.2;
+    c.stroke();
+    if (chest.w > 200) text(view, 'трахея', cx + 14, top + 8, '#dfe6f4', 'left');
     stroke(view, [[cx, top], [cx, top + s * 0.22], [cx - s * 0.04, top + s * 0.27]], '#e8dce4', 9);
     stroke(view, [[cx, top + s * 0.22], [cx + s * 0.04, top + s * 0.27]], '#e8dce4', 9);
     // диафрагма
@@ -256,34 +263,35 @@ export const breathing: Scene = {
       const y = inhale ? top - 16 + k * s * 0.24 : top - 16 + (1 - k) * s * 0.24;
       dot(view, [cx + Math.sin(i * 9) * 3, y], 2.6, inhale ? BLUE : PURPLE);
     }
-    // альвеола крупно
+    // гроздь альвеол крупно: каждая оплетена капилляром
     panel(view, zoom.x, zoom.y, zoom.w, zoom.h, '#8fd0ff', 0.06);
-    const mid: P = [zoom.x + zoom.w / 2, zoom.y + zoom.h * 0.45];
-    const r = Math.min(zoom.w, zoom.h) * 0.24 * (0.9 + fillUp * 0.12);
-    const vessel: P[] = Array.from({ length: 40 }, (_, i) => {
-      const a = Math.PI * 1.1 - (i / 39) * Math.PI * 1.2;
-      return [mid[0] + Math.cos(a) * (r + 16), mid[1] + Math.sin(a) * (r + 16)];
+    const mid: P = [zoom.x + zoom.w / 2, zoom.y + zoom.h * 0.4];
+    const r = Math.min(zoom.w, zoom.h) * 0.13 * (0.92 + fillUp * 0.1);
+    const sacs: P[] = [[mid[0] - r * 1.9, mid[1] + r * 0.7], [mid[0] + r * 1.9, mid[1] + r * 0.7], [mid[0], mid[1] + r * 2.2]];
+    const fork: P = [mid[0], mid[1] - r * 0.6];
+    stroke(view, [[mid[0], zoom.y + 32], fork], 'rgba(255,235,240,0.55)', 12);
+    for (const q of sacs) stroke(view, [fork, [(fork[0] + q[0]) / 2, (fork[1] + q[1]) / 2 - r * 0.2], q], 'rgba(255,235,240,0.4)', 7);
+    sacs.forEach((q, j) => {
+      const vessel: P[] = Array.from({ length: 36 }, (_, i) => {
+        const a = 0.4 + j * 1.3 + (i / 35) * Math.PI * 1.7;
+        return [q[0] + Math.cos(a) * (r + 6), q[1] + Math.sin(a) * (r + 6)];
+      });
+      for (let i = 0; i + 1 < vessel.length; i++) stroke(view, [vessel[i], vessel[i + 1]], `rgb(${Math.round(120 + i * 3.8)},${Math.round(60 - i * 0.3)},${Math.round(130 - i * 2)})`, 7);
+      ball(view, q, r, '#7a5a78');
+      glow(view, q, r * 0.9, fillUp > 0.5 ? '#7cc4ff' : '#c9a7ff', 0.12 + fillUp * 0.2);
+      ring(view, q, r, '#ffd0d8', 2);
+      for (let i = 0; i < 4; i++) {
+        const k = (clock * 0.45 + i / 4 + j * 0.2) % 1;
+        const a = noise(i + j * 5) * Math.PI * 1.8;
+        const inside: P = [q[0] + Math.cos(a) * r * 0.35, q[1] + Math.sin(a) * r * 0.35];
+        const outside: P = [q[0] + Math.cos(a) * (r + 6), q[1] + Math.sin(a) * (r + 6)];
+        const [from, to] = i % 2 ? [outside, inside] : [inside, outside];
+        glow(view, [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k], 6, i % 2 ? '#c9a7ff' : '#7cc4ff', 0.95);
+      }
+      for (let i = 0; i < 4; i++) dot(view, vessel[Math.floor(((clock * 0.16 + i / 4) % 1) * 35)], 3.4, '#ff6a5a');
     });
-    for (let i = 0; i + 1 < vessel.length; i++) stroke(view, [vessel[i], vessel[i + 1]], `rgb(${Math.round(120 + i * 3.4)},${Math.round(60 - i * 0.3)},${Math.round(130 - i * 2)})`, 18);
-    // бронхиола подводит воздух к альвеоле сверху
-    stroke(view, [[mid[0], zoom.y + 30], [mid[0], mid[1] - r + 2]], 'rgba(255,235,240,0.55)', 12);
-    ball(view, mid, r, '#7a5a78');
-    glow(view, mid, r * 0.9, fillUp > 0.5 ? '#7cc4ff' : '#c9a7ff', 0.12 + fillUp * 0.2);
-    ring(view, mid, r, '#ffd0d8', 2.5);
-    for (let i = 0; i < 9; i++) {
-      const k = (clock * 0.45 + i / 9) % 1;
-      const a = noise(i) * Math.PI * 0.9 + 0.1;
-      const inside: P = [mid[0] + Math.cos(a) * r * 0.4, mid[1] + Math.sin(a) * r * 0.4];
-      const outside: P = [mid[0] + Math.cos(a) * (r + 16), mid[1] + Math.sin(a) * (r + 16)];
-      const [from, to] = i % 2 ? [outside, inside] : [inside, outside];
-      glow(view, [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k], 8, i % 2 ? '#c9a7ff' : '#7cc4ff', 0.95);
-    }
-    for (let i = 0; i < 10; i++) {
-      const q = vessel[Math.floor(((clock * 0.16 + i / 10) % 1) * 39)];
-      dot(view, q, 4.5, '#ff6a5a');
-    }
     text(view, 'альвеола', mid[0], zoom.y + 20, '#dfe6f4');
-    text(view, 'кровь', mid[0], mid[1] + r + 40, '#ff9a8a');
+    text(view, 'кровь', mid[0], mid[1] + r * 3.5 + 14, '#ff9a8a');
     hint(view, 'Тяни вниз: вдох становится глубже');
     finish(view, `${inhale ? 'Вдох' : 'Выдох'}${task ? '' : `. До альвеол доходит ${ru(alveolar(p.rate, p.depth))} л в минуту`}`);
   },
@@ -333,10 +341,6 @@ function tissue(view: View, x: number, y: number, w: number, h: number, kind: nu
       const fh = span * 0.4;
       fill(view, [[left, fy], [left + width, fy], [left + width, fy + fh], [left, fy + fh]], gradient(view, 0, fy, 0, fy + fh, [[0, '#9c332f'], [0.5, '#e8685c'], [1, '#a53a34']]));
       for (let i = 0, px = left + 2; px < left + width - 1; px += period, i++) line(view, px, fy, px, fy + fh, i % 2 ? 'rgba(60,10,14,0.45)' : 'rgba(255,215,205,0.28)', 1);
-      c.beginPath();
-      c.ellipse(left + width * (0.28 + 0.4 * r), fy + fh - 2, 5, 2.4, 0, 0, TAU);
-      c.fillStyle = '#3b1a52';
-      c.fill();
     }
   } else if (kind === 1) {
     // ветвящиеся клетки со вставочными дисками, по ним бежит волна возбуждения
@@ -451,8 +455,17 @@ export const muscle: Scene = {
     const delta = smooth([[shoulder[0] - s * 0.1, shoulder[1] + s * 0.07], [shoulder[0] - s * 0.04, shoulder[1] - s * 0.045], [shoulder[0] + s * 0.07, shoulder[1] - s * 0.01], [shoulder[0] + s * 0.05, shoulder[1] + s * 0.11], [shoulder[0] - s * 0.1, shoulder[1] + s * 0.07]]);
     fill(view, delta, gradient(view, shoulder[0] - s * 0.1, shoulder[1], shoulder[0] + s * 0.07, shoulder[1], [[0, '#8e3030'], [0.6, '#d85a50'], [1, '#a23a36']]));
     stroke(view, delta, 'rgba(70,12,14,0.5)', 1.2);
-    ball(view, hand, s * 0.052, '#e3b094');
-    for (let i = -1; i <= 1; i++) ball(view, [hand[0] + Math.cos(angle) * s * 0.04 - Math.sin(angle) * i * s * 0.03, hand[1] - Math.sin(angle) * s * 0.04 - Math.cos(angle) * i * s * 0.03], s * 0.022, '#d7a085');
+    const ux = Math.cos(angle);
+    const uy = -Math.sin(angle);
+    const [nx, ny] = [-uy, ux];
+    const knuckle: P = [hand[0] + ux * s * 0.095, hand[1] + uy * s * 0.095];
+    limb(view, hand, knuckle, s * 0.034, s * 0.052, '#e3b094');
+    for (let i = -1; i <= 1; i++) {
+      const off = i * s * 0.026;
+      line(view, hand[0] + ux * s * 0.035 + nx * off, hand[1] + uy * s * 0.035 + ny * off, knuckle[0] - ux * s * 0.004 + nx * off, knuckle[1] - uy * s * 0.004 + ny * off, 'rgba(110,60,40,0.55)', 1.1);
+    }
+    for (let i = -1.5; i <= 1.5; i++) ball(view, [knuckle[0] + ux * s * 0.004 + nx * i * s * 0.03, knuckle[1] + uy * s * 0.004 + ny * i * s * 0.03], s * 0.019, '#e3b094');
+    limb(view, [hand[0] + ux * s * 0.01 - nx * s * 0.04, hand[1] + uy * s * 0.01 - ny * s * 0.04], [hand[0] + ux * s * 0.07 - nx * s * 0.03, hand[1] + uy * s * 0.07 - ny * s * 0.03], s * 0.014, s * 0.012, '#d9a58a');
     if (arm.h > 200) {
       text(view, bent > 0.5 ? 'двуглавая сокращена' : 'двуглавая расслаблена', arm.x + 6, arm.y + arm.h - 20, '#ffb3a8', 'left');
       text(view, bent > 0.5 ? 'трёхглавая расслаблена' : 'трёхглавая напряжена', arm.x + 6, arm.y + arm.h - 5, '#ff9aa8', 'left');
