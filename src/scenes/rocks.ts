@@ -190,7 +190,9 @@ export const glaciers: Scene = {
     for (let i = 0; i <= 30; i++) {
       const s = i / 30;
       const x = w * 0.12 + (end - w * 0.12) * s;
-      const thick = (h - 80) * 0.085 * Math.sqrt(Math.max(0, 1 - s * s * s));
+      // у вершины лёд тонкий и плавно набирает толщину: без «стенки» в начале
+      const ramp = Math.min(1, s / 0.18);
+      const thick = (h - 80) * 0.095 * Math.sqrt(Math.max(0, 1 - s * s * s)) * ramp * (2 - ramp);
       bed.push([x, y(slope(x)) + 1]);
       ice.push([x, y(slope(x)) - thick]);
     }
@@ -276,6 +278,7 @@ export const rivers: Scene = {
   draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
     const [map, cut] = split(view, 0.66);
+    const c = view.ctx;
     stage(view, '#22432c', '#122617', '#8ce99a');
     const age = t > 0 ? p.age * Math.min(1, t / 7) : p.age;
     const k = bend(age);
@@ -297,10 +300,16 @@ export const rivers: Scene = {
       [map.x + map.w * 0.84, mid + 6], [map.x + map.w + 10, mid],
     ], 14);
     const water = (points: P[], alpha = 1, flow = true) => {
+      // русло не заходит под панель разреза
+      c.save();
+      c.beginPath();
+      c.rect(map.x - 20, 0, map.w + 20 - 8, h);
+      c.clip();
       stroke(view, points, `rgba(190,160,100,${alpha})`, wide + 8);
       stroke(view, points, `rgba(52,128,205,${alpha})`, wide);
       stroke(view, points, `rgba(110,185,245,${alpha * 0.8})`, wide * 0.45);
       if (flow) stroke(view, points, 'rgba(235,248,255,0.8)', 2, [6, 18], -clock * 36);
+      c.restore();
     };
     let course: P[];
     if (oxbow(age)) {

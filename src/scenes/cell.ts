@@ -86,7 +86,9 @@ export const photosynthesis: Scene = {
     for (let i = 0; i < Math.round(p.co2 / 8); i++) {
       const k = (clock * 0.2 + noise(i)) % 1;
       const q: P = [leaf.x + leaf.w - 8 - k * (leaf.x + leaf.w - 8 - mid[0] - rx * 0.3), mid[1] - ry - 24 + k * ry + noise(i + 8) * 30];
-      ball(view, q, 4, '#b07cf0');
+      // молекула CO₂: углерод посередине, два кислорода по бокам
+      const tilt = noise(i + 2) * 0.8;
+      for (const side of [-1, 0, 1]) dot(view, [q[0] + side * 5.5 * Math.cos(tilt), q[1] + side * 5.5 * Math.sin(tilt)], side ? 3.4 : 3, side ? '#d9c2ff' : '#8a8f9c');
     }
     for (let i = 0; i < 6; i++) {
       const k = (clock * (0.15 + speed * 0.3) + i / 6) % 1;
@@ -106,6 +108,7 @@ export const photosynthesis: Scene = {
     text(view, 'углекислый газ', leaf.x + leaf.w - 8, mid[1] - ry - 36, '#c9a7ff', 'right');
     text(view, 'вода', to(-1.05, 0.1)[0], to(-1.05, 0.1)[1] + 24, BLUE);
     text(view, 'кислород', mid[0] + rx * 0.05, leaf.y + 14, '#bfe8ff');
+    vector(view, [mid[0] + rx * 0.05, leaf.y + 22], [mid[0] + rx * 0.05, leaf.y + 38], '#bfe8ff');
     text(view, 'сахар', to(1.02, 0.75)[0], to(1.02, 0.75)[1] + 18, '#ffe08a');
     const at = plot(view, graph, [{ color: GREEN, value: (l) => rate(l, p.co2), width: 2.5 }], { xmax: 100, ymax: 110, x: 'свет, %', y: 'скорость' });
     mark(view, at(p.light, rate(p.light, p.co2)), YELLOW);

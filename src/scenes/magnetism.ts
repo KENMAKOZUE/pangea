@@ -4,6 +4,8 @@ import { n, pick, ru } from '../tex.ts';
 import type { Scene, Values } from '../types.ts';
 import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, rad, red, ring, vector, yellow, type P } from './common.ts';
 import { caption } from './euclid.ts';
+import { ball, shade, tint } from './chem-art.ts';
+import { backdrop } from './themes.ts';
 
 /** Поле плоского «стержневого магнита»: два полюса в точках (±1, 0), N справа. */
 export function field([x, y]: P): P {
@@ -173,16 +175,39 @@ export const motor: Scene = {
     const s = Math.min(w * 0.26, h * 0.3);
     const angle = rad(35) + t * omega * 0.08; // замедлено, чтобы было видно
     const c = view.ctx;
+    backdrop(view, '#0d1424', '#05070d', '#d89a5a');
+    // магниты: объёмные бруски с блеском; тёмнее — слабее поле
     for (const [side, color, name] of [[-1, BLUE, 'S'], [1, RED, 'N']] as const) {
-      c.fillStyle = color;
-      c.globalAlpha = 0.25 + p.B * 0.65;
-      c.fillRect(mid[0] + side * s * 1.35 - s * 0.22, mid[1] - s * 0.8, s * 0.44, s * 1.6);
+      const x0 = mid[0] + side * s * 1.35 - s * 0.24;
+      const y0 = mid[1] - s * 0.85;
+      const g = c.createLinearGradient(x0, 0, x0 + s * 0.48, 0);
+      g.addColorStop(0, shade(color, 0.6));
+      g.addColorStop(0.45, color);
+      g.addColorStop(1, shade(color, 0.55));
+      c.globalAlpha = 0.45 + p.B * 0.55;
+      c.fillStyle = g;
+      c.beginPath();
+      c.roundRect(x0, y0, s * 0.48, s * 1.7, 6);
+      c.fill();
       c.globalAlpha = 1;
-      text(view, name, mid[0] + side * s * 1.35, mid[1] + 4, '#000');
+      c.strokeStyle = tint(color, 0.7);
+      c.lineWidth = 1.5;
+      c.stroke();
+      text(view, name, mid[0] + side * s * 1.35, mid[1] + 6, '#fff');
     }
-    view.ctx.globalAlpha = p.B * 0.5;
-    for (let i = -2; i <= 2; i++) line(view, mid[0] - s * 1.1, mid[1] + i * s * 0.32, mid[0] + s * 1.1, mid[1] + i * s * 0.32, BLUE, 1, [3, 6]);
-    view.ctx.globalAlpha = 1;
+    // линии поля идут от N к S; чем сильнее магнит, тем гуще и ярче
+    c.globalAlpha = 0.25 + p.B * 0.45;
+    for (let i = -3; i <= 3; i++) {
+      const yy = mid[1] + i * s * 0.26;
+      line(view, mid[0] + s * 1.1, yy, mid[0] - s * 1.1, yy, '#7cc4ff', 1, [2, 7]);
+      c.fillStyle = '#7cc4ff';
+      c.beginPath();
+      c.moveTo(mid[0] - s * 0.1 - 7, yy);
+      c.lineTo(mid[0] - s * 0.1 + 2, yy - 4);
+      c.lineTo(mid[0] - s * 0.1 + 2, yy + 4);
+      c.fill();
+    }
+    c.globalAlpha = 1;
     // рамка вращается вокруг оси, идущей от зрителя: ширина и высота меняются
     const x = Math.cos(angle) * s * 0.9;
     const y = Math.sin(angle) * s * 0.55;
@@ -191,8 +216,18 @@ export const motor: Scene = {
     const b: P = [mid[0] + x, mid[1] - y];
     const back = ([px, py]: P): P => [px + depth[0], py + depth[1]];
     const width = 2 + p.turns / 25;
-    curve(view, [a, back(a), back(b), b, a], '#d89a5a', width);
-    line(view, ...mid, ...back(mid), '#777', 3);
+    // ось и сама рамка: заливка показывает плоскость витка
+    line(view, mid[0] - depth[0] * 0.2, mid[1] - depth[1] * 0.2, ...back(mid), '#8a8f99', 4);
+    c.fillStyle = 'rgba(216,154,90,0.16)';
+    c.beginPath();
+    c.moveTo(...a);
+    c.lineTo(...back(a));
+    c.lineTo(...back(b));
+    c.lineTo(...b);
+    c.closePath();
+    c.fill();
+    curve(view, [a, back(a), back(b), b, a], '#e8a862', width);
+    ball(view, mid, 5, '#b9bec9');
     // силы на боковые стороны: ток в них идёт в разные стороны
     const push = Math.min(s * 0.8, 14 + current * p.B * p.turns);
     for (const [end, dir] of [[a, Math.sign(Math.cos(angle)) || 1], [b, -(Math.sign(Math.cos(angle)) || 1)]] as const) {
@@ -204,17 +239,34 @@ export const motor: Scene = {
         dot(view, [end[0] + depth[0] * along, end[1] + depth[1] * along], 3, RED);
       }
     }
+    // батарейка и контакты внизу слева: ток входит в рамку через щётки
+    const cell: P = [w * 0.12, h * 0.84];
+    c.fillStyle = '#2a2f3b';
+    c.beginPath();
+    c.roundRect(cell[0] - 26, cell[1] - 12, 52, 24, 5);
+    c.fill();
+    c.fillStyle = YELLOW;
+    c.fillRect(cell[0] + 8, cell[1] - 12, 18, 24);
+    text(view, `${p.U} В`, cell[0] - 8, cell[1] + 4, '#fff');
+    line(view, cell[0] + 26, cell[1], mid[0] - s * 0.55, cell[1], '#667', 2);
+    line(view, mid[0] - s * 0.55, cell[1], mid[0] - s * 0.55, mid[1] + s * 0.62, '#667', 2);
+    line(view, mid[0] - s * 0.55, mid[1] + s * 0.62, mid[0] - 2, mid[1] + s * 0.62, '#667', 2);
+    c.fillStyle = '#c3c7d2';
+    c.fillRect(mid[0] - 6, mid[1] + s * 0.62 - 5, 8, 10);
     // барабан с грузом на валу
     const drum: P = [w * 0.86, h * 0.34];
-    line(view, ...back(mid), ...drum, '#555', 2);
-    ring(view, drum, 16, '#999', 3);
-    line(view, drum[0], drum[1], drum[0] + 16 * Math.cos(t * omega * 0.08), drum[1] + 16 * Math.sin(t * omega * 0.08), '#999', 2);
+    line(view, ...back(mid), ...drum, '#6b7080', 3);
+    ball(view, drum, 16, '#8b90a0');
+    ring(view, drum, 16, '#c3c7d2', 2);
+    line(view, drum[0], drum[1], drum[0] + 16 * Math.cos(t * omega * 0.08), drum[1] + 16 * Math.sin(t * omega * 0.08), '#fff', 2);
     const size = 12 + p.load * 34;
     const top = h - 70 - size - Math.min(h * 0.3, t * omega * 0.45);
     if (p.load > 0) {
-      line(view, drum[0] + 16, drum[1], drum[0] + 16, top, '#888', 1.5);
+      line(view, drum[0] + 16, drum[1], drum[0] + 16, top, '#aab', 1.5);
       c.fillStyle = YELLOW;
-      c.fillRect(drum[0] + 16 - size / 2, top, size, size);
+      c.beginPath();
+      c.roundRect(drum[0] + 16 - size / 2, top, size, size, 3);
+      c.fill();
     }
     caption(view, omega ? `${ru(rpm, 0)} оборотов в минуту, ток ${ru(current, 2)} А` : `Не проворачивается: момента не хватает, ток ${ru(current, 1)} А греет обмотку`);
   },

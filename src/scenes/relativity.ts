@@ -120,7 +120,8 @@ export const dilation: Scene = {
     curve(view, trail, RED, 2);
     rocket(view, [x, lowY + H + 34], Math.min(96, w * 0.24) / g ** 0.5, 30, clock);
     clockBox(x, lowY, '#ffd97a', slow);
-    text(view, `на ракете тиков: ${Math.floor(slow)}`, w / 2, lowY - 22, YELLOW);
+    // подпись едет вместе с часами и не вылезает за края картинки
+    text(view, `на ракете тиков: ${Math.floor(slow)}`, Math.max(80, Math.min(w - 80, x)), lowY - 24, YELLOW);
     caption(view, task && t < 12 ? 'Подбери скорость и запусти' : `${ru(p.v * 100, 0)}% скорости света: время на ракете медленнее в ${ru(g, 2)} раза`);
   },
 
@@ -166,8 +167,10 @@ export const contraction: Scene = {
     rocket(view, [w / 2, h * 0.24], full, 56, 0);
     view.ctx.globalAlpha = 1;
     text(view, 'на стоянке: 100 м', w / 2, h * 0.24 - 56, '#7cc4ff');
-    const drift = t > 0 ? -w / 2 - length + ((t / 8) * (w + length * 2)) : Math.sin(clock) * 6;
-    const x = w / 2 + drift * (t > 0 && t < 8 ? 1 : 0);
+    // ракета влетает слева и останавливается напротив линейки, чтобы длину можно было сравнить
+    const arrive = t > 0 ? Math.min(1, t / 4) : 1;
+    const eased = 1 - (1 - arrive) ** 3;
+    const x = w / 2 - (1 - eased) * (w / 2 + length) + (arrive >= 1 ? Math.sin(clock) * 3 : 0);
     rocket(view, [x, h * 0.55], length, 56, clock);
     // линейка
     const ruler = h * 0.72;
@@ -175,7 +178,9 @@ export const contraction: Scene = {
     for (let m = 0; m <= 100; m += 10) line(view, left + (full * m) / 100, ruler - (m % 50 ? 5 : 9), left + (full * m) / 100, ruler, '#777', 1.5);
     text(view, '0', left, ruler + 16, '#999');
     text(view, '100 м', left + full, ruler + 16, '#999');
-    const from = w / 2 - length / 2;
+    const from = x - length / 2;
+    // пунктиры от носа и хвоста ракеты к линейке
+    for (const edge of [from, from + length]) line(view, edge, h * 0.55 + 34, edge, ruler - 24, 'rgba(255,217,122,0.35)', 1, [3, 5]);
     line(view, from, ruler - 18, from + length, ruler - 18, YELLOW, 3);
     for (const edge of [from, from + length]) line(view, edge, ruler - 24, edge, ruler - 12, YELLOW, 2);
     caption(view, task && t < 8 ? 'Сравни с линейкой и подбери скорость' : `${ru(p.v * 100, 0)}% скорости света: длина ${ru(100 / gamma(p.v), 1)} м`);

@@ -409,13 +409,20 @@ export const ecosystem: Scene = {
     const upto = t === 0 ? data.length - 1 : now;
     for (const [k, color] of [[0, GREEN], [1, RED]] as const) {
       const points: P[] = [];
-      for (let i = 0; i <= upto; i += 6) points.push([px(i), py(data[i][k])]);
+      for (let i = 0; i <= upto; i += 2) points.push([px(i), py(data[i][k])]);
+      if (upto % 2) points.push([px(upto), py(data[upto][k])]);
       curve(view, points, tint(color, 0.25), 6);
       curve(view, points, color, 2);
       if (t > 0) glow(view, [px(now), py(data[now][k])], 10, color, 1);
     }
     text(view, `кроликов ${ru(x, 0)}`, 16, top + 8, GREEN, 'left');
-    text(view, `лис ${ru(y, 0)}`, w - 16, top + 8, YELLOW, 'right');
+    text(view, `лис ${ru(y, 0)}`, w - 16, top + 8, RED, 'right');
+    line(view, 14, bottom, w - 14, bottom, 'rgba(255,255,255,0.25)', 1);
+    for (let year = 0; year <= SPAN; year += 20) {
+      const tickX = px(Math.round((year / SPAN) * (data.length - 1)));
+      line(view, tickX, bottom, tickX, bottom + 4, 'rgba(255,255,255,0.35)', 1);
+      text(view, String(year), tickX, bottom + 15, '#8a93a6');
+    }
     caption(view, t === 0 ? 'Нажми «Запустить»: пройдёт 60 лет' : `Год ${ru((now / (data.length - 1)) * SPAN, 0)}: кроликов ${ru(x, 0)}, лис ${ru(y, 0)}`);
   },
 
