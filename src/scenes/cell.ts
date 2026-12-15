@@ -214,6 +214,59 @@ const LETTER: Record<string, string> = { A: 'А', U: 'У', T: 'Т', G: 'Г', C: 
 const BASE: Record<string, string> = { A: '#ff8a7a', U: '#ffd97a', T: '#ffd97a', G: '#8ce99a', C: '#7cc4ff' };
 const ACID = ['#ffb86b', '#7cc4ff', '#8ce99a', '#c9a7ff', '#ff9ac2', '#ffd97a', '#6ee7e0'];
 
+
+/** Плоская «капля» с градиентом, контуром и бликом: фермент или субъединица рибосомы. */
+function shape(view: View, pts: P[], top: string, bottom: string, y0: number, y1: number, rim = 'rgba(255,255,255,0.55)') {
+  const body = smooth([...pts, pts[0]], 8);
+  fill(view, body, gradient(view, 0, y0, 0, y1, [[0, top], [1, bottom]]));
+  stroke(view, body, rim, 1.6);
+}
+
+/** РНК-полимераза: две сомкнутые доли вокруг ДНК. */
+function enzyme(view: View, x: number, y: number, rx: number, ry: number) {
+  const lobe = (dx: number, k: number, top: string, bottom: string) => {
+    const cx = x + dx;
+    const pts: P[] = [[cx - rx * 0.6 * k, y - ry * 0.2], [cx - rx * 0.45 * k, y - ry * 0.85], [cx, y - ry], [cx + rx * 0.5 * k, y - ry * 0.8], [cx + rx * 0.62 * k, y], [cx + rx * 0.5 * k, y + ry * 0.85], [cx, y + ry], [cx - rx * 0.5 * k, y + ry * 0.8], [cx - rx * 0.62 * k, y + ry * 0.25]];
+    shape(view, pts, top, bottom, y - ry, y + ry);
+  };
+  lobe(rx * 0.3, 0.75, '#ff9a6a', '#c8502c');
+  lobe(-rx * 0.28, 1, '#ffb07a', '#d8603a');
+  const c = view.ctx;
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  c.beginPath();
+  c.ellipse(x - rx * 0.4, y - ry * 0.5, rx * 0.2, ry * 0.12, -0.4, 0, TAU);
+  c.fill();
+}
+
+/** Рибосома: большая субъединица сверху, малая снизу, между ними идёт мРНК. */
+function ribosomeShape(view: View, x: number, lineY: number, width: number, big: number, small: number) {
+  const half = width / 2;
+  const top = lineY - 12;
+  shape(view, [[x - half, top], [x - half * 0.96, top - big * 0.55], [x - half * 0.6, top - big * 0.92], [x, top - big], [x + half * 0.55, top - big * 0.93], [x + half * 0.95, top - big * 0.5], [x + half, top], [x + half * 0.5, top + 5], [x - half * 0.5, top + 5]], '#a678e6', '#5f3ba3', top - big, top, 'rgba(235,220,255,0.7)');
+  const low = lineY + 14;
+  shape(view, [[x - half * 0.82, low], [x - half * 0.62, low + small * 0.8], [x, low + small], [x + half * 0.62, low + small * 0.8], [x + half * 0.82, low], [x, low - 4]], '#d6b6f6', '#8f65cc', low, low + small, 'rgba(245,235,255,0.7)');
+  // блики на большой субъединице
+  const c = view.ctx;
+  c.fillStyle = 'rgba(255,255,255,0.22)';
+  c.beginPath();
+  c.ellipse(x - half * 0.35, top - big * 0.68, half * 0.22, big * 0.1, -0.35, 0, TAU);
+  c.fill();
+}
+
+/** тРНК: зелёный «клеверный лист»: антикодон внизу, аминокислота на верхнем конце. */
+function trna(view: View, x: number, yAnti: number, len: number, color: string, acid: string, step: number) {
+  const top = yAnti - len;
+  stroke(view, [[x - step, yAnti], [x + step, yAnti]], '#3fbf6a', 4);
+  stroke(view, [[x, yAnti], [x, top]], '#3fbf6a', 5);
+  for (const sd of [-1, 1]) {
+    const loop = smooth([[x, yAnti - len * 0.35], [x + sd * 13, yAnti - len * 0.4], [x + sd * 17, yAnti - len * 0.55], [x + sd * 9, yAnti - len * 0.66], [x, yAnti - len * 0.62]], 6);
+    stroke(view, loop, '#3fbf6a', 3);
+  }
+  stroke(view, [[x, top], [x + 6, top - 5]], '#3fbf6a', 3);
+  ball(view, [x + 9, top - 9], 8, acid);
+  void color;
+}
+
 /** Глинистая «глыба» из перекрывающихся шаров с бликом: так рисуют ферменты и рибосому на 3D-анимациях. */
 function lump(view: View, x: number, y: number, rx: number, ry: number, seed: number, alpha = 0.9) {
   const c = view.ctx;
@@ -312,7 +365,8 @@ export const protein: Scene = {
       c.globalAlpha = 1;
     };
     // ДНК: матричная нить и её пара
-    const dna = h * 0.14;
+    const dna = h * 0.12;
+    const m = h * 0.46;
     text(view, 'ДНК', 14, dna - 22, '#9fc4ff', 'left');
     const wave = (i: number) => Math.sin(i * 0.7 + clock) * 4;
     const openAt = (i: number) => (i < copied && copied < rna.length + 0.01 && phase < 3.2 ? 8 : 0);
@@ -320,7 +374,7 @@ export const protein: Scene = {
     const lower = Array.from({ length: rna.length }, (_, i): P => [x(i), dna + 26 + wave(i) + openAt(i) + 14]);
     const polyX = x(Math.min(rna.length - 1, copied));
     const poly = phase < 3.2 && copied > 0;
-    if (poly) lump(view, polyX, dna + 13, step * 2.8, 40, 3, 0.9);
+    if (poly) enzyme(view, polyX, dna + 13, step * 3.1, 50);
     for (const strand of [upper, lower]) {
       stroke(view, smooth(strand, 4), '#8d93d8', 8);
       stroke(view, smooth(strand, 4), '#dfe2ff', 3);
@@ -336,11 +390,11 @@ export const protein: Scene = {
     if (poly) {
       const px = polyX;
       const side = px > w * 0.55 ? -1 : 1;
-      line(view, px + side * step * 1.4, dna - 8, px + side * step * 3.2, dna - 30, 'rgba(255,255,255,0.7)', 1);
-      text(view, 'РНК-полимераза', px + side * step * 3.3, dna - 30, '#ffffff', side > 0 ? 'left' : 'right');
+      line(view, px + side * step * 1.9, dna + 30, px + side * step * 3.2, dna + 52, 'rgba(255,255,255,0.7)', 1);
+      text(view, 'РНК-полимераза', px + side * step * 3.3, dna + 56, '#ffffff', side > 0 ? 'left' : 'right');
     }
+    if (poly) stroke(view, smooth([[polyX, dna + 40], [polyX - step * 0.7, (dna + m) / 2], [polyX - step * 0.1, m - 16]], 8), '#d9d4f5', 5);
     // РНК растёт, потом по ней идёт рибосома
-    const m = h * 0.4;
     text(view, 'РНК', 14, m - 20, '#ffd9a0', 'left');
     const ribbon: P[] = [[x(0), m], [x(Math.max(0, Math.ceil(copied) - 1)), m]];
     stroke(view, ribbon, '#d9d4f5', 5);
@@ -361,12 +415,12 @@ export const protein: Scene = {
     if (read > 0) {
       const rx = x(Math.min(6, Math.min(read, chain.length)) * 3 + 1);
       glow(view, [rx, m], step * 4.5, '#c9a7ff', 0.3);
-      // рибосома из двух частей: большая сверху, малая снизу
-      lump(view, rx, m - size - 16, step * 2.3, size + 14, 11, 0.78);
-      lump(view, rx, m + size + 6, step * 1.7, size * 0.9, 29, 0.78);
+      // рибосома из двух субъединиц; мРНК идёт между ними
+      ribosomeShape(view, rx, m, step * 4.9, 80, 20);
       const sd = rx > w * 0.6 ? -1 : 1;
-      line(view, rx + sd * step * 2.2, m - size - 22, rx + sd * step * 3.4, m - size - 38, 'rgba(255,255,255,0.7)', 1);
-      text(view, 'рибосома', rx + sd * step * 3.5, m - size - 36, '#ffffff', sd > 0 ? 'left' : 'right');
+      const lx = rx + sd * step * 2.7;
+      line(view, lx - sd * step * 0.3, m - 66, lx + sd * step * 0.9, m - 78, 'rgba(255,255,255,0.7)', 1);
+      text(view, 'рибосома', lx + sd * step, m - 76, '#ffffff', sd > 0 ? 'left' : 'right');
     }
     // цепь складывается под рибосомой
     const count = read >= chain.length + 1 ? chain.length : at;
@@ -396,21 +450,23 @@ export const protein: Scene = {
       ball(view, bead(i), r, ACID[i % ACID.length]);
       text(view, chain[i], bead(i)[0], bead(i)[1] + 4, '#10131f');
     }
-    // тРНК: антикодон спаривается с кодоном, на другом конце висит аминокислота
+    // тРНК: антикодон спаривается с кодоном, на верхнем конце висит аминокислота
     if (read > 0 && read < chain.length + 1) {
       const rx = x(Math.min(6, Math.min(read, chain.length)) * 3 + 1);
-      const bob = Math.sin(clock * 3) * 2;
       const k = Math.min(6, Math.floor(read));
+      const f = clamp(read - Math.floor(read), 0, 1);
+      const ease = f * f * (3 - 2 * f);
       const codon = rna.slice(k * 3, k * 3 + 3);
       const anti: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' };
-      const y0 = m + size + 24 + bob;
-      stroke(view, [[rx - step, y0 + 12], [rx + step, y0 + 12]], '#ff9ac2', 4);
-      stroke(view, [[rx, y0 + 12], [rx, y0 + 52]], '#ff9ac2', 5);
-      for (const sd of [-1, 1]) {
-        stroke(view, smooth([[rx, y0 + 26], [rx + sd * 12, y0 + 22], [rx + sd * 15, y0 + 32], [rx + sd * 6, y0 + 36], [rx, y0 + 34]], 5), '#ff9ac2', 3);
-      }
-      [...codon].forEach((ch, j) => letter(anti[ch] ?? ch, [rx + (j - 1) * step, y0 + 2], 0.95, 18));
-      ball(view, [rx, y0 + 62], 9, ACID[Math.min(chain.length - 1, at) % ACID.length]);
+      const yAnti = m - 30;
+      // новая тРНК опускается на кодон, предыдущая уже держит цепь
+      if (k > 0) trna(view, rx - step * 3, yAnti, 44, '#3fbf6a', ACID[(k - 1) % ACID.length], step);
+      view.ctx.save();
+      view.ctx.globalAlpha = 0.35 + 0.65 * ease;
+      const drop = (1 - ease) * 26;
+      trna(view, rx, yAnti - drop, 44, '#3fbf6a', ACID[Math.min(chain.length - 1, at) % ACID.length], step);
+      [...codon].forEach((ch, j) => letter(anti[ch] ?? ch, [rx + (j - 1) * step, yAnti + 1 - drop], 0.95, 18));
+      view.ctx.restore();
     }
     text(view, 'белок', w / 2, h * 0.68 + r + 32, '#dfe6f4');
     hint(view, 'Нажми на тройку, чтобы сломать её');
