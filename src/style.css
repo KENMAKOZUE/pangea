@@ -148,11 +148,25 @@ button, summary, .item, .back-button { min-height: 24px; }
 [tabindex="-1"]:focus { outline: none; }
 #moves { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 @media (max-width: 839px) {
-  /* на телефоне условие стоит перед рисунком, а ответ и кнопка запуска — сразу под ним */
-  main { display: flex; flex-direction: column; }
-  aside { display: contents; }
-  #task { order: -1; padding: 16px 16px 0; }
-  .stage { order: 0; }
-  #formulas, #params, #moves, .actions { order: 1; margin-left: 16px; margin-right: 16px; }
-  .actions { padding-bottom: 24px; }
+  /* на телефоне порядок такой: заголовок, условие, рисунок, ползунки и кнопки, и только потом пояснения */
+  main { display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; }
+  .stage, aside { display: contents; }
+  main > .stage > *, main > aside > * { margin-left: 16px; margin-right: 16px; }
+  .intro { order: 0; margin-top: 16px; }
+  #task { order: 1; }
+  canvas { order: 2; flex: none; width: auto; align-self: stretch; min-height: 0; max-height: none; height: clamp(280px, 50dvh, 440px); margin-left: 8px; margin-right: 8px; }
+  #result { order: 3; }
+  #legend { order: 4; }
+  #params { order: 5; }
+  #moves { order: 6; }
+  .actions { order: 7; }
+  #formulas { order: 8; }
+  #why { order: 10; }
+  #explain { order: 11; }
+  #notes { order: 12; }
+  #method { order: 13; }
+  #original { order: 14; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 839px) {
+  canvas { height: 75dvh; }
 }

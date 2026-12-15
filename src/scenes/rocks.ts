@@ -331,12 +331,25 @@ export const rivers: Scene = {
       course = loop(k);
       water(course);
       const top: P = [cx, mid - reach * 1.12 * k];
-      // песчаная коса внутри, обрыв снаружи
-      for (let i = 0; i < 40; i++) {
-        const a = -Math.PI * 0.85 + (i / 39) * Math.PI * 0.7;
-        const c0: P = [cx, mid - reach * 0.62 * k];
-        const rr = Math.max(4, reach * 0.5 * k - wide * 0.75);
-        dot(view, [c0[0] + Math.cos(a) * rr * 1.15 + (noise(i) - 0.5) * 7, c0[1] + Math.sin(a) * rr * 0.95 + (noise(i + 4) - 0.5) * 7], 4, '#e8cd85');
+      // песчаная коса: полоса по внутреннему берегу, вдоль самой воды
+      const centre: P = [cx, mid - reach * 0.6 * k];
+      const bendPart = course.filter(([, py]) => py < mid - reach * 0.6 * k + reach * 0.15 * k);
+      const shift = (q: P, dist: number): P => {
+        const dx = centre[0] - q[0];
+        const dy = centre[1] - q[1];
+        const d = Math.hypot(dx, dy) || 1;
+        return [q[0] + (dx / d) * dist, q[1] + (dy / d) * dist];
+      };
+      if (bendPart.length > 3 && k > 0.2) {
+        const inner = bendPart.map((q) => shift(q, wide * 0.6));
+        const edge = bendPart.map((q) => shift(q, wide * (0.6 + 0.75 * k)));
+        fill(view, [...inner, ...[...edge].reverse()], 'rgba(232,205,133,0.95)');
+        stroke(view, edge, 'rgba(255,240,190,0.6)', 1.5);
+        inner.forEach((q, i) => {
+          if (i % 2) return;
+          const s = shift(q, wide * 0.35 * (0.4 + noise(i)));
+          dot(view, [s[0] + (noise(i + 4) - 0.5) * 3, s[1] + (noise(i + 9) - 0.5) * 3], 1.3, '#b8985a', 0.7);
+        });
       }
       const outer = course.filter(([, py]) => py < mid - reach * 0.6 * k).map(([px, py]): P => {
         const dx = px - cx;
@@ -350,7 +363,7 @@ export const rivers: Scene = {
       }
       if (!task && k > 0.35) {
         text(view, 'размыв', top[0] + 36, top[1] - wide - 14, '#ffc0b4');
-        text(view, 'песок', cx, mid - reach * 0.62 * k + 12, '#ffe9a8');
+        text(view, 'песок', cx, mid - reach * 0.6 * k + wide * 1.9, '#ffe9a8');
       }
     }
     // разрез русла на повороте
@@ -363,7 +376,17 @@ export const rivers: Scene = {
     const bed = smooth([[left, bank], [left + span * 0.12, bank + deep * (0.5 + 0.5 * k)], [left + span * 0.3, bank + deep * (0.6 + 0.4 * k)], [left + span * 0.65, bank + deep * (0.55 - 0.3 * k)], [right, bank]]);
     fill(view, [[left, bank], ...bed, [right, bank], [right, cut.y + cut.h - 8], [left, cut.y + cut.h - 8]], '#5a4632');
     fill(view, bed, gradient(view, 0, bank, 0, bank + deep, [[0, '#6cbcf5'], [1, '#1f5f9e']]));
-    fill(view, smooth([[left + span * 0.55, bank + deep * (0.55 - 0.2 * k)], [left + span * 0.75, bank + deep * 0.2], [right, bank], [left + span * 0.8, bank + deep * 0.42]]), '#e8cd85');
+    // песок оседает на пологом внутреннем берегу под водой
+    const sandBed = bed.filter(([bx]) => bx >= left + span * 0.5);
+    const sandTop = sandBed.map(([bx, by]): P => [bx, Math.max(bank, by - deep * 0.42 * k * ((bx - left - span * 0.5) / (span * 0.5)) ** 0.7)]);
+    fill(view, [...sandBed, ...[...sandTop].reverse()], gradient(view, 0, bank, 0, bank + deep, [[0, '#f0d9a0'], [1, '#c9a560']]));
+    stroke(view, sandTop, 'rgba(255,245,200,0.7)', 1.5);
+    for (let i = 0; i < 14; i++) {
+      const q = sandBed[Math.floor(noise(i + 3) * (sandBed.length - 1))];
+      dot(view, [q[0] + (noise(i) - 0.5) * 6, q[1] - 3 - noise(i + 7) * 8], 1.2, '#a8884a', 0.6);
+    }
+    // размыв слева: крутой подмытый обрыв
+    stroke(view, [[left, bank], [left + 2, bank + deep * 0.55 * (0.5 + 0.5 * k)]], '#ff8a7a', 2.5);
     vector(view, [left + span * 0.22, bank - 14], [left + span * 0.22 + span * 0.24, bank - 14], '#cfe8ff');
     text(view, 'внешний', left, cut.y + cut.h - 16, '#ffc0b4', 'left');
     text(view, 'внутренний', right, cut.y + cut.h - 16, '#ffe9a8', 'right');
