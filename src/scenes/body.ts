@@ -85,7 +85,7 @@ export const immunity: Scene = {
 
   duration: () => 8,
 
-  draw(view, p, t, task) {
+  draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
     stage(view, '#1e0d1c', '#0b060d', '#ff9ac2');
     const course = illness(p.memory === 2);
@@ -111,6 +111,29 @@ export const immunity: Scene = {
       // часть антител уже села на вирусы
       const q = i < viruses && i % 2 === 0 ? spot(i + 11, 0.7) : spot(i + 120, 0.9);
       antibodyShape(view, [q[0] + 8, q[1] + 6], 7, noise(i) * TAU, '#7cc4ff');
+    }
+    // макрофаг: крупная клетка с «ложноножками» ловит вирусы, Т-клетка помогает
+    if (day >= 1 || p.memory === 2) {
+      const mac: P = [scene.x + scene.w * 0.2, scene.y + scene.h * 0.5 + Math.sin(clock * 0.8) * 5];
+      const mr = Math.min(scene.h * 0.2, 30);
+      const body = Array.from({ length: 14 }, (_, i): P => {
+        const a = (i / 14) * TAU;
+        const r = mr * (1 + 0.22 * Math.sin(a * 3 + clock * 1.6) * (i % 2 ? 1 : 0.4));
+        return [mac[0] + Math.cos(a) * r, mac[1] + Math.sin(a) * r];
+      });
+      body.push(body[0]);
+      glow(view, mac, mr * 2, '#7be0a0', 0.12);
+      fill(view, smooth(body), gradient(view, mac[0] - mr, mac[1] - mr, mac[0] + mr, mac[1] + mr, [[0, '#9be8b8'], [1, '#2f8a58']]));
+      stroke(view, smooth(body), 'rgba(200,255,220,0.55)', 1.5);
+      ball(view, [mac[0] - mr * 0.15, mac[1] + mr * 0.1], mr * 0.34, '#1f5a3a');
+      for (let i = 0; i < 3; i++) dot(view, [mac[0] + Math.cos(i * 2.1 + 1) * mr * 0.5, mac[1] + Math.sin(i * 2.1 + 1) * mr * 0.5], 3, '#e0493c', 0.8);
+      text(view, 'макрофаг', mac[0], mac[1] + mr + 14, '#9be8b8');
+      const tc: P = [scene.x + scene.w * 0.52, scene.y + scene.h * 0.3 + Math.cos(clock * 0.7) * 4];
+      glow(view, tc, 20, '#ffd97a', 0.2);
+      ball(view, tc, 11, '#e8c45a');
+      ball(view, [tc[0] - 2, tc[1] + 1], 6, '#8a6a1c');
+      for (let i = 0; i < 6; i++) dot(view, [tc[0] + Math.cos(i * 1.05) * 11, tc[1] + Math.sin(i * 1.05) * 11], 1.6, '#fff0b0');
+      text(view, 'Т-клетка', tc[0], tc[1] + 25, '#e8c45a');
     }
     // сосуд с красными клетками крови пересекает поле зрения
     const vesselY = scene.y + scene.h - 14;
@@ -212,6 +235,15 @@ export const breathing: Scene = {
       };
       branch([cx + d * s * 0.035, top + s * 0.25], 0.9, s * 0.1 * swell, 4);
     }
+    // сердце между лёгкими бьётся своим ритмом
+    const beat = 1 + 0.07 * Math.max(0, Math.sin(clock * 7.5));
+    const heart: P = [cx - s * 0.035, top + s * 0.44];
+    glow(view, heart, s * 0.11, '#ff4a5a', 0.18);
+    fill(view, smooth([[heart[0], heart[1] - s * 0.075 * beat], [heart[0] + s * 0.06 * beat, heart[1] - s * 0.04], [heart[0] + s * 0.045, heart[1] + s * 0.03], [heart[0] - s * 0.01, heart[1] + s * 0.085 * beat], [heart[0] - s * 0.06 * beat, heart[1] + s * 0.01], [heart[0] - s * 0.045, heart[1] - s * 0.05], [heart[0], heart[1] - s * 0.075 * beat]]), gradient(view, heart[0] - s * 0.06, heart[1] - s * 0.07, heart[0] + s * 0.06, heart[1] + s * 0.08, [[0, '#ff7a82'], [1, '#a31d33']]));
+    if (chest.w > 200) {
+      text(view, 'сердце', heart[0], heart[1] + s * 0.14, '#ff9aa6');
+      text(view, 'трахея', cx, top - 6, '#dfe6f4');
+    }
     stroke(view, [[cx, top], [cx, top + s * 0.22], [cx - s * 0.04, top + s * 0.27]], '#e8dce4', 9);
     stroke(view, [[cx, top + s * 0.22], [cx + s * 0.04, top + s * 0.27]], '#e8dce4', 9);
     // диафрагма
@@ -268,6 +300,77 @@ export const THICK = 1.6; // длина толстой нити, мкм
 /** Полосы саркомера длиной L мкм. */
 export const bands = (L: number) => ({ dark: THICK, light: L - THICK, middle: Math.max(0, L - 2 * THIN) });
 
+/** Конечность: сужающаяся «капсула» между точками a и b с полупрозрачной заливкой. */
+function limb(view: View, a: P, b: P, w0: number, w1: number, paint: string) {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const ux = (b[0] - a[0]) / d;
+  const uy = (b[1] - a[1]) / d;
+  const [nx, ny] = [-uy, ux];
+  const at = (k: number, side: number, bulge = 1): P => {
+    const w = (w0 + (w1 - w0) * k) * bulge;
+    return [a[0] + (b[0] - a[0]) * k + nx * w * side, a[1] + (b[1] - a[1]) * k + ny * w * side];
+  };
+  const shape = smooth([at(0, 1), at(0.5, 1, 1.1), at(1, 1), [b[0] + ux * w1 * 1.1, b[1] + uy * w1 * 1.1], at(1, -1), at(0.5, -1, 1.1), at(0, -1), [a[0] - ux * w0 * 1.1, a[1] - uy * w0 * 1.1], at(0, 1)]);
+  fill(view, shape, paint);
+  stroke(view, shape, 'rgba(217,165,140,0.35)', 1.2);
+}
+
+/** Три вида мышечной ткани: скелетная, сердечная и гладкая. */
+function tissue(view: View, x: number, y: number, w: number, h: number, kind: number, clock: number, L: number) {
+  const c = view.ctx;
+  const colors = ['#ff8a7a', '#ff5a6e', '#c58bff'];
+  panel(view, x, y, w, h, colors[kind], 0.08);
+  text(view, ['скелетная ткань', 'сердечная ткань', 'гладкая ткань'][kind], x + 8, y + 13, '#ffd8d0', 'left');
+  const top = y + 20;
+  const span = Math.max(14, y + h - 5 - top);
+  const left = x + 8;
+  const width = w - 16;
+  if (kind === 0) {
+    // длинные волокна с поперечной исчерченностью и ядрами у края
+    const period = 3.5 + (L - 2) * 5;
+    for (let r = 0; r < 2; r++) {
+      const fy = top + span * 0.52 * r;
+      const fh = span * 0.4;
+      fill(view, [[left, fy], [left + width, fy], [left + width, fy + fh], [left, fy + fh]], gradient(view, 0, fy, 0, fy + fh, [[0, '#9c332f'], [0.5, '#e8685c'], [1, '#a53a34']]));
+      for (let i = 0, px = left + 2; px < left + width - 1; px += period, i++) line(view, px, fy, px, fy + fh, i % 2 ? 'rgba(60,10,14,0.45)' : 'rgba(255,215,205,0.28)', 1);
+      c.beginPath();
+      c.ellipse(left + width * (0.28 + 0.4 * r), fy + fh - 2, 5, 2.4, 0, 0, TAU);
+      c.fillStyle = '#3b1a52';
+      c.fill();
+    }
+  } else if (kind === 1) {
+    // ветвящиеся клетки со вставочными дисками, по ним бежит волна возбуждения
+    const nets: P[][] = [[[0, 0.22], [0.35, 0.18], [0.7, 0.28], [1, 0.2]], [[0, 0.78], [0.3, 0.8], [0.6, 0.65], [1, 0.78]], [[0.35, 0.18], [0.46, 0.5], [0.3, 0.8]], [[0.7, 0.28], [0.62, 0.48], [0.6, 0.65]]];
+    const pulse = (Math.sin(clock * 5) + 1) / 2;
+    const place = ([u, v]: P): P => [left + u * width, top + v * span];
+    for (const path of nets) {
+      const pts = path.map(place);
+      stroke(view, pts, '#8e2a40', span * (0.2 + pulse * 0.03));
+      stroke(view, pts, '#d9526a', span * (0.15 + pulse * 0.03));
+      stroke(view, pts, 'rgba(255,170,185,0.45)', span * 0.05);
+    }
+    for (const [u, v] of [[0.2, 0.2], [0.5, 0.22], [0.85, 0.23], [0.15, 0.79], [0.45, 0.76], [0.82, 0.76]] as P[]) {
+      const [px, py] = place([u, v]);
+      line(view, px, py - span * 0.12, px, py + span * 0.12, 'rgba(40,5,15,0.85)', 2);
+    }
+    const k = (clock * 0.45) % 1;
+    glow(view, place([k, 0.2 + Math.sin(k * 6) * 0.04]), 8, '#ffe0e6', 0.8);
+  } else {
+    // веретенообразные клетки с одним ядром: по стенке бежит волна сжатия
+    for (let r = 0; r < 3; r++) {
+      const cy = top + span * (0.18 + 0.32 * r);
+      for (let px = left + 17 + (r % 2) * 14; px < left + width - 17; px += 30) {
+        const squeeze = 1 + 0.5 * Math.sin(clock * 2.2 - px * 0.05);
+        const wd = Math.min(7, span * 0.11) * squeeze;
+        const cell = smooth([[px - 17, cy], [px, cy - wd], [px + 17, cy], [px, cy + wd], [px - 17, cy]], 6);
+        fill(view, cell, gradient(view, 0, cy - wd, 0, cy + wd, [[0, '#8a5fc0'], [0.5, '#c9a0f2'], [1, '#7b52ad']]));
+        dot(view, [px, cy], 2.4, '#3b1a52');
+      }
+    }
+  }
+}
+
+
 export const muscle: Scene = {
   drag: true,
   alive: true,
@@ -302,74 +405,104 @@ export const muscle: Scene = {
   duration: () => 6,
 
   draw(view, p, t, task, clock = 0) {
-    const [arm, cell] = split(view, 0.42);
+    const top = 28;
+    const tall = view.h - top - 40;
+    const stripH = view.h < 360 ? 0 : Math.min(76, tall * 0.2);
+    const mainH = tall - (stripH ? stripH + 6 : 0);
+    const narrow = view.w < 600;
+    const sw = view.w - 36;
+    const arm = narrow ? { x: 8, y: top, w: view.w - 16, h: mainH * 0.46 } : { x: 12, y: top, w: sw * 0.42, h: mainH };
+    const cell = narrow ? { x: 8, y: top + mainH * 0.46 + 4, w: view.w - 16, h: mainH * 0.54 - 4 } : { x: 24 + sw * 0.42, y: top, w: sw * 0.58, h: mainH };
     stage(view, '#241018', '#0d070b', '#ff8a7a');
     const L = t > 0 ? p.L - (p.L - 2) * (1 - Math.cos((t / 6) * TAU)) / 2 : p.L;
     const bent = (2.6 - L) / 0.6;
-    // рука: плечо, предплечье и двуглавая мышца
-    const s = Math.min(arm.w * 0.9, arm.h * 1.1);
-    const shoulder: P = [arm.x + arm.w * 0.3, arm.y + arm.h * 0.14];
-    const elbow: P = [shoulder[0] + s * 0.06, shoulder[1] + s * 0.52];
+    const s = Math.min(arm.w * 1.15, arm.h * 0.92);
+    const shoulder: P = [arm.x + arm.w * 0.36, arm.y + arm.h * 0.1];
+    const elbow: P = [shoulder[0] + s * 0.05, shoulder[1] + s * 0.5];
     const angle = -1.15 + bent * 2.2; // от опущенной руки к согнутой
-    const hand: P = [elbow[0] + Math.cos(angle) * s * 0.44, elbow[1] - Math.sin(angle) * s * 0.44];
-    // кость под мышцей: плечевая и лучевая
-    stroke(view, [[shoulder[0] - s * 0.01, shoulder[1]], [elbow[0] - s * 0.01, elbow[1]]], 'rgba(235,225,205,0.5)', s * 0.035);
-    // плечо и бок туловища
-    fill(view, smooth([[arm.x, shoulder[1] - s * 0.1], [shoulder[0] - s * 0.02, shoulder[1] - s * 0.07], [shoulder[0] + s * 0.02, shoulder[1] + s * 0.12], [shoulder[0] - s * 0.09, shoulder[1] + s * 0.3], [shoulder[0] - s * 0.1, arm.y + arm.h], [arm.x, arm.y + arm.h], [arm.x, shoulder[1] - s * 0.1]]), 'rgba(217,165,140,0.22)');
-    for (const [from, to, width] of [[shoulder, elbow, s * 0.11], [elbow, hand, s * 0.085]] as const) {
-      stroke(view, [from, to], '#8c5e4c', width + 3);
-      stroke(view, [from, to], '#d9a58c', width);
-      stroke(view, [[from[0] - width * 0.18, from[1]], [to[0] - width * 0.18, to[1]]], 'rgba(255,230,215,0.35)', width * 0.25);
-    }
-    ball(view, hand, s * 0.06, '#e6b49a');
+    const reach = s * 0.42;
+    const hand: P = [elbow[0] + Math.cos(angle) * reach, elbow[1] - Math.sin(angle) * reach];
+    // бок туловища
+    fill(view, smooth([[arm.x, shoulder[1] - s * 0.08], [shoulder[0] - s * 0.1, shoulder[1] - s * 0.05], [shoulder[0] - s * 0.1, shoulder[1] + s * 0.3], [shoulder[0] - s * 0.16, arm.y + arm.h], [arm.x, arm.y + arm.h], [arm.x, shoulder[1] - s * 0.08]]), 'rgba(217,165,140,0.14)');
+    // контур руки: кожа полупрозрачна, под ней видны кость и мышцы
+    limb(view, shoulder, elbow, s * 0.085, s * 0.06, 'rgba(217,165,140,0.34)');
+    limb(view, elbow, hand, s * 0.062, s * 0.036, 'rgba(217,165,140,0.34)');
+    // кости: плечевая и лучевая с утолщениями на концах
+    stroke(view, [shoulder, elbow], 'rgba(240,230,210,0.78)', s * 0.028);
+    stroke(view, [elbow, hand], 'rgba(240,230,210,0.78)', s * 0.02);
+    for (const q of [shoulder, elbow]) ball(view, q, s * 0.036, '#efe6d2');
+    // трёхглавая сзади: растёт, когда рука выпрямлена
+    const mid: P = [(shoulder[0] + elbow[0]) / 2, (shoulder[1] + elbow[1]) / 2];
+    const back = s * (0.02 + (1 - bent) * 0.036);
+    const tri = smooth([[shoulder[0] - s * 0.025, shoulder[1] + s * 0.06], [mid[0] - s * 0.06 - back, mid[1] - s * 0.02], [elbow[0] - s * 0.05, elbow[1] - s * 0.03], [mid[0] - s * 0.045, mid[1] + s * 0.05], [shoulder[0] - s * 0.025, shoulder[1] + s * 0.06]]);
+    fill(view, tri, gradient(view, mid[0] - s * 0.14, 0, mid[0], 0, [[0, '#7a2a30'], [0.55, '#c24a4a'], [1, '#8e3535']]));
+    stroke(view, tri, 'rgba(60,10,14,0.55)', 1.2);
+    // двуглавая спереди: толстеет при сгибании
     const along = (k: number): P => [elbow[0] + (hand[0] - elbow[0]) * k, elbow[1] + (hand[1] - elbow[1]) * k];
-    const belly: P = [(shoulder[0] + elbow[0]) / 2 + s * 0.07, (shoulder[1] + elbow[1]) / 2 - bent * s * 0.03];
-    const insert = along(0.22);
-    const thick = s * (0.05 + bent * 0.075);
-    const biceps = smooth([shoulder, [belly[0] + thick, belly[1]], insert, [belly[0] - thick * 0.55, belly[1]], shoulder]);
-    fill(view, biceps, gradient(view, belly[0] - thick, 0, belly[0] + thick, 0, [[0, '#8e2f2a'], [0.6, '#e2675a'], [1, '#a63a32']]));
-    // волокна мышцы и сухожилие к предплечью
-    for (let i = -3; i <= 3; i++) stroke(view, smooth([shoulder, [belly[0] + i * thick * 0.28, belly[1]], insert]), i % 2 ? 'rgba(255,205,195,0.4)' : 'rgba(120,30,28,0.5)', 1.1);
-    stroke(view, [insert, along(0.16)], '#e8dcc8', 3);
-    for (const q of [shoulder, elbow]) ball(view, q, s * 0.045, '#e8e0d0');
+    const insert = along(0.2);
+    const thick = s * (0.034 + bent * 0.058);
+    const belly: P = [mid[0] + s * 0.035, mid[1] - bent * s * 0.025];
+    const biceps = smooth([[shoulder[0] + s * 0.02, shoulder[1] + s * 0.05], [belly[0] + thick, belly[1]], [insert[0] + s * 0.012, insert[1] + s * 0.012], [belly[0] - thick * 0.4, belly[1] + s * 0.03], [shoulder[0] + s * 0.02, shoulder[1] + s * 0.05]]);
+    fill(view, biceps, gradient(view, belly[0] - thick, 0, belly[0] + thick, 0, [[0, '#a8332f'], [0.55, '#ee7060'], [1, '#b13d36']]));
+    for (let i = -3; i <= 3; i++) stroke(view, smooth([[shoulder[0] + s * 0.02, shoulder[1] + s * 0.06], [belly[0] + i * thick * 0.24, belly[1]], [insert[0] + i * 0.4, insert[1]]]), i % 2 ? 'rgba(255,215,205,0.42)' : 'rgba(110,25,25,0.5)', 1);
+    stroke(view, biceps, 'rgba(70,12,14,0.6)', 1.3);
+    stroke(view, [insert, along(0.12)], '#efe3cc', 3);
+    // дельта и кисть
+    const delta = smooth([[shoulder[0] - s * 0.1, shoulder[1] + s * 0.07], [shoulder[0] - s * 0.04, shoulder[1] - s * 0.045], [shoulder[0] + s * 0.07, shoulder[1] - s * 0.01], [shoulder[0] + s * 0.05, shoulder[1] + s * 0.11], [shoulder[0] - s * 0.1, shoulder[1] + s * 0.07]]);
+    fill(view, delta, gradient(view, shoulder[0] - s * 0.1, shoulder[1], shoulder[0] + s * 0.07, shoulder[1], [[0, '#8e3030'], [0.6, '#d85a50'], [1, '#a23a36']]));
+    stroke(view, delta, 'rgba(70,12,14,0.5)', 1.2);
+    ball(view, hand, s * 0.052, '#e3b094');
+    for (let i = -1; i <= 1; i++) ball(view, [hand[0] + Math.cos(angle) * s * 0.04 - Math.sin(angle) * i * s * 0.03, hand[1] - Math.sin(angle) * s * 0.04 - Math.cos(angle) * i * s * 0.03], s * 0.022, '#d7a085');
+    if (arm.h > 200) {
+      text(view, bent > 0.5 ? 'двуглавая сокращена' : 'двуглавая расслаблена', arm.x + 6, arm.y + arm.h - 20, '#ffb3a8', 'left');
+      text(view, bent > 0.5 ? 'трёхглавая расслаблена' : 'трёхглавая напряжена', arm.x + 6, arm.y + arm.h - 5, '#ff9aa8', 'left');
+    }
+    // три вида мышечной ткани
+    if (stripH) {
+      const gap = 6;
+      const tw = (view.w - 24 - gap * 2) / 3;
+      for (let k = 0; k < 3; k++) tissue(view, 12 + k * (tw + gap), top + tall - stripH, tw, stripH, k, clock, L);
+    }
     // саркомер крупно
     panel(view, cell.x, cell.y, cell.w, cell.h, '#ff8a7a', 0.05);
     const unit = (cell.w - 40) / 2.7;
     const cx = cell.x + cell.w / 2;
-    const mid = cell.y + cell.h * 0.46;
-    const gap = Math.min(46, cell.h * 0.14);
+    const my = cell.y + cell.h * 0.46;
+    const step = Math.min(46, cell.h * 0.14);
     const [left, right] = [cx - (L / 2) * unit, cx + (L / 2) * unit];
     for (const x of [left, right]) {
-      stroke(view, Array.from({ length: 11 }, (_, i): P => [x + (i % 2 ? 6 : -6), mid - gap * 2.3 + i * gap * 0.46]), YELLOW, 3);
+      glow(view, [x, my], step * 2.4, YELLOW, 0.1);
+      stroke(view, Array.from({ length: 11 }, (_, i): P => [x + (i % 2 ? 6 : -6), my - step * 2.3 + i * step * 0.46]), YELLOW, 3);
     }
     for (let row = -2; row <= 2; row++) {
-      const y = mid + row * gap;
+      const y = my + row * step;
       // тонкие нити от обеих границ
       for (const [from, dir] of [[left, 1], [right, -1]] as const) {
-        for (let k = 0; k < THIN * unit; k += 8) dot(view, [from + dir * k, y - gap * 0.3 + Math.sin(k * 0.5) * 1.5], 3.2, '#7cc4ff');
+        for (let k = 0; k < THIN * unit; k += 8) dot(view, [from + dir * k, y - step * 0.3 + Math.sin(k * 0.5) * 1.5], 3.2, '#7cc4ff');
       }
       if (row === 2) continue;
       // толстые нити с головками
-      const y2 = y + gap * 0.2;
-      line(view, cx - (THICK / 2) * unit, y2, cx + (THICK / 2) * unit, y2, '#e0493c', 7);
+      const y2 = y + step * 0.2;
+      stroke(view, [[cx - (THICK / 2) * unit, y2], [cx + (THICK / 2) * unit, y2]], '#e0493c', 8);
+      stroke(view, [[cx - (THICK / 2) * unit, y2 - 1.5], [cx + (THICK / 2) * unit, y2 - 1.5]], 'rgba(255,190,175,0.5)', 2);
       for (let k = 0.18; k < THICK / 2; k += 0.13) {
         for (const dir of [-1, 1]) {
           const x = cx + dir * k * unit;
           const swing = t > 0 ? Math.sin(clock * 9 + k * 14) * 4 : 0;
-          line(view, x, y2, x + dir * 4 - dir * swing, y2 - gap * 0.38, '#ff8a7a', 2);
-          dot(view, [x + dir * 4 - dir * swing, y2 - gap * 0.38], 2.6, '#ffb3a8');
+          line(view, x, y2, x + dir * 4 - dir * swing, y2 - step * 0.38, '#ff8a7a', 2);
+          dot(view, [x + dir * 4 - dir * swing, y2 - step * 0.38], 2.8, '#ffb3a8');
         }
       }
     }
-    line(view, cx, mid - gap * 2, cx, mid + gap * 1.5, 'rgba(255,255,255,0.25)', 1, [3, 4]);
+    line(view, cx, my - step * 2, cx, my + step * 1.5, 'rgba(255,255,255,0.25)', 1, [3, 4]);
     const b = bands(L);
     const measure = (from: number, to: number, y: number, label: string, color: string) => {
       line(view, from, y, to, y, color, 2);
       for (const x of [from, to]) line(view, x, y - 5, x, y + 5, color, 2);
       text(view, label, (from + to) / 2, y + 17, color);
     };
-    measure(cx - (THICK / 2) * unit, cx + (THICK / 2) * unit, mid + gap * 2.35, 'тёмная 1,6', RED);
-    measure(left, right, mid - gap * 3.3, `саркомер ${ru(L, 2)} мкм`, YELLOW);
+    measure(cx - (THICK / 2) * unit, cx + (THICK / 2) * unit, my + step * 2.35, 'тёмная 1,6', RED);
+    measure(left, right, my - step * 3.3, `саркомер ${ru(L, 2)} мкм`, YELLOW);
     if (!task && cell.w > 250) text(view, `светлая ${ru(b.light, 2)}`, cell.x + 12, cell.y + cell.h - 10, BLUE, 'left');
     hint(view, 'Тяни вверх и вниз или нажми «Запустить»');
     finish(view, bent > 0.5 ? 'Мышца сокращена: нити въехали друг в друга' : 'Мышца расслаблена');
