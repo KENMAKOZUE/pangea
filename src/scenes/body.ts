@@ -420,52 +420,82 @@ export const muscle: Scene = {
     stage(view, '#241018', '#0d070b', '#ff8a7a');
     const L = t > 0 ? p.L - (p.L - 2) * (1 - Math.cos((t / 6) * TAU)) / 2 : p.L;
     const bent = (2.6 - L) / 0.6;
-    const s = Math.min(arm.w * 1.15, arm.h * 0.92);
-    const shoulder: P = [arm.x + arm.w * 0.36, arm.y + arm.h * 0.1];
+    const s = Math.min(arm.w * 1.45, arm.h * 0.95);
+    const shoulder: P = [arm.x + arm.w * 0.3, arm.y + arm.h * 0.13];
     const elbow: P = [shoulder[0] + s * 0.05, shoulder[1] + s * 0.5];
     const angle = -1.15 + bent * 2.2; // от опущенной руки к согнутой
     const reach = s * 0.42;
     const hand: P = [elbow[0] + Math.cos(angle) * reach, elbow[1] - Math.sin(angle) * reach];
     // бок туловища
     fill(view, smooth([[arm.x, shoulder[1] - s * 0.08], [shoulder[0] - s * 0.1, shoulder[1] - s * 0.05], [shoulder[0] - s * 0.1, shoulder[1] + s * 0.3], [shoulder[0] - s * 0.16, arm.y + arm.h], [arm.x, arm.y + arm.h], [arm.x, shoulder[1] - s * 0.08]]), 'rgba(217,165,140,0.14)');
-    // контур руки: кожа полупрозрачна, под ней видны кость и мышцы
-    limb(view, shoulder, elbow, s * 0.085, s * 0.06, 'rgba(217,165,140,0.34)');
-    limb(view, elbow, hand, s * 0.062, s * 0.036, 'rgba(217,165,140,0.34)');
-    // кости: плечевая и лучевая с утолщениями на концах
-    stroke(view, [shoulder, elbow], 'rgba(240,230,210,0.78)', s * 0.028);
-    stroke(view, [elbow, hand], 'rgba(240,230,210,0.78)', s * 0.02);
-    for (const q of [shoulder, elbow]) ball(view, q, s * 0.036, '#efe6d2');
-    // трёхглавая сзади: растёт, когда рука выпрямлена
-    const mid: P = [(shoulder[0] + elbow[0]) / 2, (shoulder[1] + elbow[1]) / 2];
-    const back = s * (0.02 + (1 - bent) * 0.036);
-    const tri = smooth([[shoulder[0] - s * 0.025, shoulder[1] + s * 0.06], [mid[0] - s * 0.06 - back, mid[1] - s * 0.02], [elbow[0] - s * 0.05, elbow[1] - s * 0.03], [mid[0] - s * 0.045, mid[1] + s * 0.05], [shoulder[0] - s * 0.025, shoulder[1] + s * 0.06]]);
-    fill(view, tri, gradient(view, mid[0] - s * 0.14, 0, mid[0], 0, [[0, '#7a2a30'], [0.55, '#c24a4a'], [1, '#8e3535']]));
-    stroke(view, tri, 'rgba(60,10,14,0.55)', 1.2);
-    // двуглавая спереди: толстеет при сгибании
-    const along = (k: number): P => [elbow[0] + (hand[0] - elbow[0]) * k, elbow[1] + (hand[1] - elbow[1]) * k];
-    const insert = along(0.2);
-    const thick = s * (0.034 + bent * 0.058);
-    const belly: P = [mid[0] + s * 0.035, mid[1] - bent * s * 0.025];
-    const biceps = smooth([[shoulder[0] + s * 0.02, shoulder[1] + s * 0.05], [belly[0] + thick, belly[1]], [insert[0] + s * 0.012, insert[1] + s * 0.012], [belly[0] - thick * 0.4, belly[1] + s * 0.03], [shoulder[0] + s * 0.02, shoulder[1] + s * 0.05]]);
-    fill(view, biceps, gradient(view, belly[0] - thick, 0, belly[0] + thick, 0, [[0, '#a8332f'], [0.55, '#ee7060'], [1, '#b13d36']]));
-    for (let i = -3; i <= 3; i++) stroke(view, smooth([[shoulder[0] + s * 0.02, shoulder[1] + s * 0.06], [belly[0] + i * thick * 0.24, belly[1]], [insert[0] + i * 0.4, insert[1]]]), i % 2 ? 'rgba(255,215,205,0.42)' : 'rgba(110,25,25,0.5)', 1);
-    stroke(view, biceps, 'rgba(70,12,14,0.6)', 1.3);
-    stroke(view, [insert, along(0.12)], '#efe3cc', 3);
-    // дельта и кисть
-    const delta = smooth([[shoulder[0] - s * 0.1, shoulder[1] + s * 0.07], [shoulder[0] - s * 0.04, shoulder[1] - s * 0.045], [shoulder[0] + s * 0.07, shoulder[1] - s * 0.01], [shoulder[0] + s * 0.05, shoulder[1] + s * 0.11], [shoulder[0] - s * 0.1, shoulder[1] + s * 0.07]]);
+    // осевая линия руки: плечо → локоть → запястье, сглажена; по ней строятся кожа, кости и мышцы
+    const axis = smooth([shoulder, [(shoulder[0] + elbow[0]) / 2, (shoulder[1] + elbow[1]) / 2], elbow, [(elbow[0] + hand[0]) / 2, (elbow[1] + hand[1]) / 2], hand], 12);
+    const cum = [0];
+    for (let i = 1; i < axis.length; i++) cum.push(cum[i - 1] + Math.hypot(axis[i][0] - axis[i - 1][0], axis[i][1] - axis[i - 1][1]));
+    const qs = cum.map((d) => d / cum[cum.length - 1]);
+    const norms = axis.map((_, i): P => {
+      const a = axis[Math.max(0, i - 1)];
+      const b = axis[Math.min(axis.length - 1, i + 1)];
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
+    });
+    // полуширина руки: дельта, плечо, локоть, утолщение предплечья, тонкое запястье
+    const half = (q: number) => s * (q < 0.5 ? 0.074 - 0.014 * (q / 0.5) + 0.02 * Math.max(0, 1 - q / 0.16) : 0.06 - 0.028 * ((q - 0.5) / 0.5) ** 1.4 + 0.008 * Math.exp(-(((q - 0.58) / 0.06) ** 2)));
+    const envelope = (q: number, from: number, to: number) => (q <= from || q >= to ? 0 : Math.sin(((q - from) / (to - from)) * Math.PI) ** 0.8);
+    const bump = s * (0.016 + bent * 0.04); // толщина двуглавой растёт при сгибании
+    const tris = s * (0.012 + (1 - bent) * 0.03);
+    // фронт — сторона, куда сгибается рука: она с обратным знаком нормали
+    const edge = (side: number, from: number, to: number, off: (q: number) => number): P[] => {
+      const out: P[] = [];
+      axis.forEach((pt, i) => {
+        if (qs[i] >= from && qs[i] <= to) out.push([pt[0] + norms[i][0] * off(qs[i]) * side, pt[1] + norms[i][1] * off(qs[i]) * side]);
+      });
+      return out;
+    };
+    const frontSkin = (q: number) => half(q) + 0.5 * bump * envelope(q, 0.06, 0.5);
+    const backSkin = (q: number) => half(q) + 0.5 * tris * envelope(q, 0.06, 0.5);
+    const skin = smooth([...edge(1, 0, 1, backSkin), ...edge(-1, 0, 1, frontSkin).reverse()], 2);
+    fill(view, skin, gradient(view, shoulder[0] - s * 0.1, 0, shoulder[0] + s * 0.25, 0, [[0, 'rgba(176,122,98,0.78)'], [0.5, 'rgba(226,176,150,0.7)'], [1, 'rgba(176,122,98,0.72)']]));
+    stroke(view, skin, 'rgba(244,200,176,0.8)', 1.6);
+    // кости: плечевая и лучевая с головками на концах
+    stroke(view, edge(1, 0.03, 0.5, () => 0), 'rgba(240,230,210,0.85)', s * 0.026);
+    stroke(view, edge(1, 0.5, 0.96, () => 0), 'rgba(240,230,210,0.85)', s * 0.018);
+    for (const q of [shoulder, elbow]) ball(view, q, s * 0.034, '#efe6d2');
+    // мышца-веретено: сухожилие — тело — сухожилие, волокна идут вдоль
+    const muscle = (side: number, from: number, to: number, thick: (q: number) => number, edgeOf: (q: number) => number, light: string, dark: string) => {
+      const outer = (q: number) => edgeOf(q) - 1.5;
+      const inner = (q: number) => outer(q) - thick(q);
+      const shape = smooth([...edge(side, from, to, outer), ...edge(side, from, to, inner).reverse()], 2);
+      fill(view, shape, light);
+      for (const k of [0.25, 0.5, 0.75]) stroke(view, edge(side, from, to, (q) => outer(q) - thick(q) * k), k === 0.5 ? 'rgba(255,215,205,0.45)' : 'rgba(110,25,25,0.4)', 1);
+      stroke(view, shape, dark, 1.3);
+    };
+    // трёхглавая сзади, двуглавая спереди
+    muscle(1, 0.06, 0.5, (q) => envelope(q, 0.06, 0.5) * (half(q) * 0.7 + tris), backSkin, '#b84545', 'rgba(70,12,14,0.6)');
+    muscle(-1, 0.06, 0.5, (q) => envelope(q, 0.06, 0.5) * (half(q) * 0.75 + bump), frontSkin, '#e0574c', 'rgba(70,12,14,0.65)');
+    // мышцы предплечья спереди
+    muscle(-1, 0.5, 0.84, (q) => envelope(q, 0.5, 0.84) * half(q) * 0.7, (q) => half(q), '#cf5a4e', 'rgba(70,12,14,0.5)');
+    // сухожилия двуглавой: сверху к плечу и снизу к лучевой кости
+    stroke(view, edge(-1, 0.02, 0.07, (q) => half(q) * 0.6), '#efe3cc', 2.5);
+    stroke(view, edge(-1, 0.48, 0.6, (q) => half(q) * 0.4), '#efe3cc', 3);
+    // дельтовидная мышца на плече
+    const delta = smooth([[shoulder[0] - s * 0.1, shoulder[1] + s * 0.07], [shoulder[0] - s * 0.04, shoulder[1] - s * 0.05], [shoulder[0] + s * 0.07, shoulder[1] - s * 0.015], [shoulder[0] + s * 0.06, shoulder[1] + s * 0.1], [shoulder[0] - s * 0.1, shoulder[1] + s * 0.07]]);
     fill(view, delta, gradient(view, shoulder[0] - s * 0.1, shoulder[1], shoulder[0] + s * 0.07, shoulder[1], [[0, '#8e3030'], [0.6, '#d85a50'], [1, '#a23a36']]));
     stroke(view, delta, 'rgba(70,12,14,0.5)', 1.2);
-    const ux = Math.cos(angle);
-    const uy = -Math.sin(angle);
-    const [nx, ny] = [-uy, ux];
-    const knuckle: P = [hand[0] + ux * s * 0.095, hand[1] + uy * s * 0.095];
-    limb(view, hand, knuckle, s * 0.034, s * 0.052, '#e3b094');
-    for (let i = -1; i <= 1; i++) {
-      const off = i * s * 0.026;
-      line(view, hand[0] + ux * s * 0.035 + nx * off, hand[1] + uy * s * 0.035 + ny * off, knuckle[0] - ux * s * 0.004 + nx * off, knuckle[1] - uy * s * 0.004 + ny * off, 'rgba(110,60,40,0.55)', 1.1);
+    // кисть: ладонь, четыре пальца со сгибами и большой палец
+    const last = axis.length - 1;
+    const hu: P = [(hand[0] - axis[last - 3][0]) / Math.hypot(hand[0] - axis[last - 3][0], hand[1] - axis[last - 3][1]), (hand[1] - axis[last - 3][1]) / Math.hypot(hand[0] - axis[last - 3][0], hand[1] - axis[last - 3][1])];
+    const hn: P = [-hu[1], hu[0]];
+    const palmEnd: P = [hand[0] + hu[0] * s * 0.075, hand[1] + hu[1] * s * 0.075];
+    const skinTone = '#e3b094';
+    limb(view, hand, palmEnd, s * 0.03, s * 0.047, skinTone);
+    for (let i = -1.5; i <= 1.5; i++) {
+      const base: P = [palmEnd[0] + hn[0] * i * s * 0.024, palmEnd[1] + hn[1] * i * s * 0.024];
+      const tip: P = [base[0] + hu[0] * s * 0.04 - hn[0] * s * 0.006, base[1] + hu[1] * s * 0.04 - hn[1] * s * 0.006];
+      limb(view, base, tip, s * 0.011, s * 0.0095, '#e6b69b');
+      stroke(view, [[base[0] + hu[0] * s * 0.02, base[1] + hu[1] * s * 0.02], [base[0] + hu[0] * s * 0.02 + hn[0] * s * 0.004, base[1] + hu[1] * s * 0.02 + hn[1] * s * 0.004]], 'rgba(110,60,40,0.5)', 1);
     }
-    for (let i = -1.5; i <= 1.5; i++) ball(view, [knuckle[0] + ux * s * 0.004 + nx * i * s * 0.03, knuckle[1] + uy * s * 0.004 + ny * i * s * 0.03], s * 0.019, '#e3b094');
-    limb(view, [hand[0] + ux * s * 0.01 - nx * s * 0.04, hand[1] + uy * s * 0.01 - ny * s * 0.04], [hand[0] + ux * s * 0.07 - nx * s * 0.03, hand[1] + uy * s * 0.07 - ny * s * 0.03], s * 0.014, s * 0.012, '#d9a58a');
+    limb(view, [hand[0] + hu[0] * s * 0.012 - hn[0] * s * 0.036, hand[1] + hu[1] * s * 0.012 - hn[1] * s * 0.036], [hand[0] + hu[0] * s * 0.07 - hn[0] * s * 0.03, hand[1] + hu[1] * s * 0.07 - hn[1] * s * 0.03], s * 0.013, s * 0.011, '#dca88c');
     if (arm.h > 200) {
       text(view, bent > 0.5 ? 'двуглавая сокращена' : 'двуглавая расслаблена', arm.x + 6, arm.y + arm.h - 20, '#ffb3a8', 'left');
       text(view, bent > 0.5 ? 'трёхглавая расслаблена' : 'трёхглавая напряжена', arm.x + 6, arm.y + arm.h - 5, '#ff9aa8', 'left');

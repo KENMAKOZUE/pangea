@@ -1,5 +1,6 @@
 // Источники, по которым проверена каждая тема: [полностью ли подтверждена, [вид, название, ссылка][]].
 // Составлено по таблице проверки (учебники OpenStax и LibreTexts, Википедия, статьи).
+import { packMeta } from './scenes/pack-meta.ts';
 export type Source = ['book' | 'wiki' | 'paper', string, string];
 export const sources = new Map<string, [boolean, Source[]]>([
   ["Конические сечения", [true, [["book", "OpenStax: Conic sections", "https://openstax.org/books/calculus-volume-2/pages/7-5-conic-sections"], ["wiki", "Wikipedia: Conic section", "https://en.wikipedia.org/wiki/Conic_section"], ["wiki", "Wikipedia: Eccentricity (mathematics)", "https://en.wikipedia.org/wiki/Eccentricity_(mathematics)"], ["paper", "Wikipedia: Apollonius of Perga", "https://en.wikipedia.org/wiki/Apollonius_of_Perga"]]]],
@@ -126,3 +127,5 @@ export const sources = new Map<string, [boolean, Source[]]>([
   ["Ледники", [true, [["book", "LibreTexts: 7.05: The Budget of Glaciers", "https://geo.libretexts.org/Bookshelves/Geography_(Physical)/The_Environment_of_the_Earth%27s_Surface_(Southard)/07:_Glaciers/7.05:_The_Budget_of_Glaciers"], ["wiki", "Wikipedia: Glacier mass balance", "https://en.wikipedia.org/wiki/Glacier_mass_balance"], ["wiki", "Wikipedia: Ablation zone", "https://en.wikipedia.org/wiki/Ablation_zone"], ["paper", "pubs.usgs.gov: SIR20045089", "https://pubs.usgs.gov/sir/2004/5089/pdf/SIR20045089.pdf"]]]],
   ["Реки", [false, [["book", "Physical Geology: fluvial geomorphology and landforms", "https://opentextbc.ca/geoglabmanualv2/chapter/fluvial-geomorphology-and-landforms/"], ["wiki", "Wikipedia: Meander", "https://en.wikipedia.org/wiki/Meander"], ["wiki", "Wikipedia: Oxbow lake", "https://en.wikipedia.org/wiki/Oxbow_lake"], ["wiki", "Wikipedia: Cut bank", "https://en.wikipedia.org/wiki/Cut_bank"]]]],
 ]);
+
+for (const m of packMeta) sources.set(m.nav, m.checked);

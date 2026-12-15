@@ -46,6 +46,8 @@ import { parabola } from './parabola.ts';
 import { gnomons, monochord } from './pythagoras.ts';
 import { acids, electrolysis } from './solutions.ts';
 import { circuit, interference, refraction } from './waves.ts';
+import { packScenes } from './pack.ts';
+import { packMeta } from './pack-meta.ts';
 
 /** Разделы главного экрана: у каждого своя страница. */
 export interface Page {
@@ -354,6 +356,11 @@ const sheets = new Map<Scene, [folder: string, caption: string]>([
   [ornithopter, ['wings', 'Проект летательной машины.']],
   [parachute, ['parachute', 'Парашют-пирамида.']],
 ]);
+
+for (const scene of packScenes) {
+  const meta = packMeta.find((m) => m.nav === scene.nav)!;
+  list.push([scene, meta.origin, meta.simplified]);
+}
 
 export const scenes: Scene[] = list.map(([scene]) => scene);
 export const notes = new Map(list.map(([scene, source, simplified, link]) => [scene, { source, simplified, link, sheet: sheets.get(scene), record: records.get(scene) }]));

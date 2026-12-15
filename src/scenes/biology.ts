@@ -200,7 +200,7 @@ export const dna: Scene = {
 
   formulas(p, task) {
     const law = `\\text{правило пар: А—Т, Г—Ц}`;
-    if (task) return [law];
+    if (task) return [];
     const right = template(p.seq).filter((b, i) => strand(p)[i] === complement(b)).length;
     return [law, `\\text{верных пар: }${green(right)}\\text{ из }8`];
   },
@@ -213,7 +213,7 @@ export const dna: Scene = {
     return i < 0 ? null : { [`s${i}`]: ((p[`s${i}`] ?? 0) % 4) + 1 };
   },
 
-  draw(view, p, t, _task, clock = 0) {
+  draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
     backdrop(view, '#140a20', '#06040c', '#c9a7ff');
     motes(view, clock, '#e0b0ff', 30);
@@ -221,7 +221,10 @@ export const dna: Scene = {
     const low = strand(p);
     const xs = slots(view);
     const ok = top.map((b, i) => low[i] === complement(b));
+    // в задании верность пары не подсказываем: ответ проверяется только кнопкой «Проверить»
+    const quiz = Boolean(task);
     const all = ok.every(Boolean);
+    const filled = low.filter(Boolean).length;
     // при запуске лесенка скручивается в спираль и вращается
     const twist = ease(t / 2.5);
     const mid = h * 0.45;
@@ -247,9 +250,9 @@ export const dna: Scene = {
       const b = at(i, 1);
       const centre: P = [a.xy[0], (a.xy[1] + b.xy[1]) / 2];
       line(view, ...a.xy, ...centre, BASES[top[i] - 1][1], 5);
-      if (ok[i]) {
+      if (quiz ? low[i] : ok[i]) {
         line(view, ...centre, ...b.xy, BASES[low[i] - 1][1], 5);
-        glow(view, centre, 10, '#ffffff', 0.35 + 0.2 * Math.sin(clock * 3 + i));
+        if (!quiz) glow(view, centre, 10, '#ffffff', 0.35 + 0.2 * Math.sin(clock * 3 + i));
       }
       const beads: [typeof a, number][] = [[a, top[i]], [b, low[i]]];
       beads.sort((m, n2) => m[0].depth - n2[0].depth);
@@ -261,7 +264,7 @@ export const dna: Scene = {
           text(view, '?', q.xy[0], q.xy[1] + 4, '#aaa');
           continue;
         }
-        if (q === b && !ok[i]) glow(view, q.xy, size * 2, '#ff3b30', 0.6);
+        if (!quiz && q === b && !ok[i]) glow(view, q.xy, size * 2, '#ff3b30', 0.6);
         ball(view, q.xy, size, BASES[base - 1][1]);
         text(view, BASES[base - 1][0], q.xy[0], q.xy[1] + 4, '#000');
       }
@@ -275,9 +278,10 @@ export const dna: Scene = {
       if (w < 470) numbered(view, parts, 16);
       else for (const label of parts) callout(view, label);
     }
-    panel(view, w / 2 - 90, h - 68, 180, 26, all ? '#8ce99a' : '#c9a7ff', 0.12);
-    text(view, all ? 'обе цепи совпали' : `пар: ${ok.filter(Boolean).length} из 8`, w / 2, h - 51, all ? '#8ce99a' : '#cbb8ee');
-    caption(view, all ? (t > 0 ? 'Двойная спираль собрана' : 'Нажми «Запустить»: лесенка скрутится') : 'Нажимай на кружки нижней цепи');
+    const good = !quiz && all;
+    panel(view, w / 2 - 90, h - 68, 180, 26, good ? '#8ce99a' : '#c9a7ff', 0.12);
+    text(view, quiz ? `заполнено: ${filled} из 8` : good ? 'обе цепи совпали' : `пар: ${ok.filter(Boolean).length} из 8`, w / 2, h - 51, good ? '#8ce99a' : '#cbb8ee');
+    caption(view, quiz ? (filled < 8 ? 'Нажимай на кружки нижней цепи' : 'Цепь заполнена: проверь ответ') : all ? (t > 0 ? 'Двойная спираль собрана' : 'Нажми «Запустить»: лесенка скрутится') : 'Нажимай на кружки нижней цепи');
   },
 
   judge(p, task) {

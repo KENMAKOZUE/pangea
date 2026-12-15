@@ -1,5 +1,6 @@
 // Для каждой темы: [название темы, постоянный адрес, «почему так», why].
 // Адрес не меняется, даже когда тем становится больше.
+import { packMeta } from './scenes/pack-meta.ts';
 export const TOPICS: [nav: string, id: string, ru: string, en: string][] = [
   ['Конические сечения', 'conics', 'Всё решает, как наклонён нож по сравнению с боком конуса. Положе — он пересекает все образующие и кривая замыкается; параллельно боку — одна ветвь уходит в бесконечность; круче — задевает обе половины.', 'It all depends on how the cut tilts compared with the side of the cone. Flatter, it crosses every generator and the curve closes; parallel to the side, one branch runs off to infinity; steeper, it meets both halves.'],
   ['Платоновы тела', 'platonic', 'В вершине должны сходиться хотя бы три грани, а их углы в сумме меньше 360°. Это оставляет только три, четыре или пять треугольников, три квадрата или три пятиугольника.', 'At least three faces must meet at a vertex and their angles must add to less than 360°. That leaves only three, four or five triangles, three squares or three pentagons.'],
@@ -125,3 +126,5 @@ export const TOPICS: [nav: string, id: string, ru: string, en: string][] = [
   ['Ледники', 'glaciers', 'Ледник — это счёт прихода и расхода снега. Лёд всё время течёт вниз, а где кончается, решает то, как быстро он там тает.', 'A glacier is a budget of snow gained and lost. The ice always flows downhill, and where it ends depends on how fast it melts there.'],
   ['Реки', 'rivers', 'В повороте вода прижимается к внешнему берегу и идёт по кругу поперёк русла: сверху наружу, по дну внутрь. Так песок переезжает на внутреннюю сторону.', 'In a bend the water presses to the outer bank and circles across the channel: outward on top, inward along the bed. That carries sand to the inner side.'],
 ];
+
+for (const m of packMeta) TOPICS.push([m.nav, m.id, m.why[0], m.why[1]]);
