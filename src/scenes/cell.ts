@@ -57,78 +57,111 @@ export const photosynthesis: Scene = {
     const sun: P = [leaf.x + 34, leaf.y + 30];
     glow(view, sun, 30 + p.light * 0.9, '#ffd97a', 0.2 + p.light / 180);
     ball(view, sun, 17, '#ffd04a');
-    const mid: P = [leaf.x + leaf.w * 0.52, leaf.y + leaf.h * 0.56];
-    const rx = leaf.w * 0.4;
-    const ry = Math.min(leaf.h * 0.3, rx * 0.62);
-    const to = (x: number, y: number): P => [mid[0] + x * rx, mid[1] + y * ry];
-    // широкие мягкие лучи света через весь лист, ярче при сильном свете
-    for (let i = 0; i < 5; i++) {
-      const end = to(-0.55 + i * 0.22, -0.55 - (i % 2) * 0.12);
-      const dx = end[0] - sun[0];
-      const dy = end[1] - sun[1];
+    // лист строим в своей системе координат: u вдоль средней жилки, v поперёк
+    const ang = -0.42;
+    const Ln = Math.min(leaf.w * 0.68, leaf.h * 0.98);
+    const base: P = [leaf.x + leaf.w * 0.26, leaf.y + leaf.h * 0.68];
+    const L = (u: number, v: number): P => [base[0] + Ln * (u * Math.cos(ang) - v * Math.sin(ang)), base[1] + Ln * (u * Math.sin(ang) + v * Math.cos(ang))];
+    const half = (u: number) => 0.3 * Math.sin(Math.PI * Math.pow(clamp(u, 0, 1), 0.72)) * (1 - 0.15 * u);
+    const side = (sgn: number) => Array.from({ length: 21 }, (_, i) => L(i / 20, sgn * half(i / 20)));
+    const outline = smooth([...side(1), ...side(-1).reverse()], 2);
+    // мягкие лучи на лист
+    const top = L(0.55, half(0.55));
+    for (let i = 0; i < 4; i++) {
+      const target = L(0.2 + i * 0.2, half(0.2 + i * 0.2) * 0.55);
+      const dx = target[0] - sun[0];
+      const dy = target[1] - sun[1];
       const len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len;
-      const ny = dx / len;
-      const spread = 14 + i * 2;
-      fill(view, [sun, [end[0] + nx * spread, end[1] + ny * spread], [end[0] - nx * spread, end[1] - ny * spread]], `rgba(255,217,122,${0.03 + p.light / 1400})`);
-      stroke(view, [sun, end], tint('#ffd97a', 0.1 + p.light / 140), 2.5, [9, 9], -clock * 40);
+      const nx = (-dy / len) * 16;
+      const ny = (dx / len) * 16;
+      fill(view, [sun, [target[0] + nx, target[1] + ny], [target[0] - nx, target[1] - ny]], `rgba(255,217,122,${0.025 + p.light / 1500})`);
+      stroke(view, [sun, target], tint('#ffd97a', 0.1 + p.light / 150), 2, [8, 9], -clock * 36);
     }
-    const blade = smooth([to(-1, 0.05), to(-0.55, -0.75), to(0.2, -0.95), to(1.05, -0.2), to(0.45, 0.7), to(-0.45, 0.8), to(-1, 0.05)], 14);
-    fill(view, blade, gradient(view, mid[0] - rx, mid[1] - ry, mid[0] + rx, mid[1] + ry, [[0, '#7ed36a'], [0.6, '#3b8f48'], [1, '#215c34']]));
-    stroke(view, blade, '#a9eb8f', 1.5);
-    stroke(view, [to(-1.18, 0.1), to(-0.4, 0), to(0.4, -0.12), to(0.95, -0.18)], 'rgba(220,255,200,0.7)', 3);
-    for (const [x, y] of [[-0.55, -1], [-0.2, -1], [0.15, -1], [0.45, -1], [-0.4, 1], [0, 1], [0.35, 1]]) {
-      stroke(view, [to(x * 0.9, -0.03 - x * 0.1), to(x * 0.9 + 0.2, y * 0.5 - 0.1)], 'rgba(220,255,200,0.35)', 1.5);
+    void top;
+    // черешок и лист
+    const stem = smooth([L(-0.2, 0.05), L(-0.1, 0.01), L(0, 0)], 6);
+    stroke(view, stem, '#2c6b3a', 7);
+    stroke(view, stem, '#5fb457', 3);
+    fill(view, outline, gradient(view, ...L(0, -0.3), ...L(0.9, 0.3), [[0, '#2a7a3e'], [0.5, '#4fae55'], [1, '#8bd96e']]));
+    stroke(view, outline, '#b6f0a0', 1.6);
+    const rib = Array.from({ length: 21 }, (_, i) => L(i / 20, 0));
+    // жилки
+    for (const sgn of [1, -1]) {
+      for (let u = 0.14; u < 0.8; u += 0.11) {
+        stroke(view, smooth([L(u, 0), L(u + 0.06, sgn * half(u) * 0.55), L(u + 0.13, sgn * half(u + 0.1) * 0.92)], 6), 'rgba(225,255,205,0.42)', 1.3);
+      }
     }
-    // хлоропласты с стопками мембран
-    for (let i = 0; i < 9; i++) {
-      const q = to(-0.62 + (i % 5) * 0.3 + noise(i) * 0.06, (i < 5 ? -0.35 : 0.33) + noise(i + 4) * 0.08);
-      view.ctx.fillStyle = '#1f6d37';
+    stroke(view, rib, '#e9ffd8', 3);
+    // устьица на нижнем крае
+    const stomata = [0.25, 0.4, 0.55, 0.7].map((u) => L(u, -half(u) * 0.97));
+    for (const q of stomata) {
+      view.ctx.fillStyle = 'rgba(8,40,24,0.9)';
       view.ctx.beginPath();
-      view.ctx.ellipse(q[0], q[1], rx * 0.085, ry * 0.11, 0, 0, TAU);
+      view.ctx.ellipse(q[0], q[1], 6, 3, ang, 0, TAU);
       view.ctx.fill();
-      for (let k = -1; k <= 1; k++) line(view, q[0] + k * rx * 0.035, q[1] - ry * 0.06, q[0] + k * rx * 0.035, q[1] + ry * 0.06, tint('#d5ff8a', 0.3 + speed * 0.7), 3);
-    }
-    // устьица на нижней стороне листа: через них идёт газ
-    for (let i = 0; i < 6; i++) {
-      const q = to(-0.6 + i * 0.25, 0.62 + 0.08 * Math.sin(i));
-      view.ctx.fillStyle = 'rgba(10,50,30,0.8)';
-      view.ctx.beginPath();
-      view.ctx.ellipse(q[0], q[1], 7, 3.5, 0, 0, TAU);
-      view.ctx.fill();
-      view.ctx.strokeStyle = '#b8f0a0';
-      view.ctx.lineWidth = 1.2;
+      view.ctx.strokeStyle = '#d4f7bf';
+      view.ctx.lineWidth = 1.3;
       view.ctx.stroke();
     }
-    // потоки веществ
-    const bubbles = Math.round(speed * 14);
+    // увеличение: хлоропласт со стопками мембран
+    const zoom: P = [leaf.x + leaf.w * 0.82, leaf.y + leaf.h * 0.3];
+    const zr = Math.min(46, leaf.w * 0.13);
+    const spot = L(0.62, half(0.62) * 0.25);
+    stroke(view, [spot, [zoom[0] - zr * 0.7, zoom[1] + zr * 0.7]], 'rgba(255,255,255,0.35)', 1, [3, 3]);
+    ring(view, spot, 5, 'rgba(255,255,255,0.7)', 1.2);
+    view.ctx.fillStyle = 'rgba(8,24,18,0.85)';
+    view.ctx.beginPath();
+    view.ctx.arc(zoom[0], zoom[1], zr, 0, TAU);
+    view.ctx.fill();
+    ring(view, zoom, zr, '#cfeec0', 1.8);
+    view.ctx.fillStyle = '#2f8a46';
+    view.ctx.beginPath();
+    view.ctx.ellipse(zoom[0], zoom[1], zr * 0.82, zr * 0.5, -0.25, 0, TAU);
+    view.ctx.fill();
+    for (const gx of [-0.42, 0, 0.42]) {
+      for (let k = 0; k < 4; k++) {
+        const gy = zoom[1] + (k - 1.5) * zr * 0.15 + gx * zr * 0.1;
+        view.ctx.fillStyle = tint('#e1ff8a', 0.35 + speed * 0.65);
+        view.ctx.beginPath();
+        view.ctx.roundRect(zoom[0] + gx * zr - zr * 0.15, gy - zr * 0.05, zr * 0.3, zr * 0.1, 3);
+        view.ctx.fill();
+      }
+    }
+    text(view, 'хлоропласт', zoom[0], zoom[1] + zr + 14, '#d8f5c8');
+    // вода поднимается от корня по черешку и жилке
+    const wpath = [...stem, ...rib.slice(0, 15)];
+    for (let i = 0; i < 7; i++) {
+      const k = (clock * (0.1 + speed * 0.25) + i / 7) % 1;
+      dot(view, wpath[Math.floor(k * (wpath.length - 1))], 3.6, BLUE, speed > 0 ? 1 : 0.3);
+    }
+    // углекислый газ плывёт к устьицам и исчезает в листе
     for (let i = 0; i < Math.round(p.co2 / 8); i++) {
-      const k = (clock * 0.2 + noise(i)) % 1;
-      const q: P = [leaf.x + leaf.w - 8 - k * (leaf.x + leaf.w - 8 - mid[0] - rx * 0.3), mid[1] - ry - 24 + k * ry + noise(i + 8) * 30];
-      // молекула CO₂: углерод посередине, два кислорода по бокам
+      const target = stomata[i % stomata.length];
+      const k = (clock * 0.18 + noise(i)) % 1;
+      const from: P = [leaf.x + leaf.w - 10, target[1] + 40 + noise(i + 8) * 40];
+      const q: P = [from[0] + (target[0] - from[0]) * k, from[1] + (target[1] - from[1]) * k];
       const tilt = noise(i + 2) * 0.8;
-      for (const side of [-1, 0, 1]) dot(view, [q[0] + side * 5.5 * Math.cos(tilt), q[1] + side * 5.5 * Math.sin(tilt)], side ? 3.4 : 3, side ? '#d9c2ff' : '#8a8f9c');
+      const a2 = 1 - k * k;
+      for (const sd of [-1, 0, 1]) dot(view, [q[0] + sd * 5.5 * Math.cos(tilt), q[1] + sd * 5.5 * Math.sin(tilt)], sd ? 3.3 : 3, sd ? '#d9c2ff' : '#8a8f9c', a2);
     }
-    for (let i = 0; i < 6; i++) {
-      const k = (clock * (0.15 + speed * 0.3) + i / 6) % 1;
-      const q = to(-1.18 + k * 1.6, 0.1 - k * 0.22);
-      dot(view, q, 3.5, BLUE, speed > 0 ? 1 : 0.3);
-    }
+    // кислород поднимается от верхней поверхности
+    const bubbles = Math.round(speed * 14);
     for (let i = 0; i < bubbles; i++) {
-      const k = (clock * 0.25 + i / Math.max(1, bubbles)) % 1;
-      const q: P = [mid[0] + (noise(i + 20) - 0.3) * rx + Math.sin(k * 9 + i) * 5, mid[1] - ry * 0.3 - k * ry * 1.7];
-      ring(view, q, 3 + k * 4, tint('#bfe8ff', 1 - k * 0.6), 1.5);
+      const k = (clock * 0.22 + i / Math.max(1, bubbles)) % 1;
+      const u = 0.25 + noise(i + 20) * 0.55;
+      const q0 = L(u, half(u));
+      ring(view, [q0[0] + Math.sin(k * 8 + i) * 5, q0[1] - k * (q0[1] - leaf.y - 8) * 0.9], 3 + k * 3.5, tint('#bfe8ff', 1 - k * 0.6), 1.5);
     }
+    // сахар уходит вниз по черешку
     for (let i = 0; i < Math.round(speed * 6); i++) {
-      const k = (clock * 0.14 + i / 6) % 1;
-      const q = to(0.9 + k * 0.45, 0.05 + k * 0.9);
-      hex(view, q, 6, '#ffe08a');
+      const k = (clock * 0.12 + i / 6) % 1;
+      const out = [L(0.3, 0), L(0.1, 0), ...stem.slice().reverse(), [stem[0][0] - 18, stem[0][1] + 40] as P];
+      hex(view, out[Math.floor(k * (out.length - 1))], 6, '#ffe08a');
     }
-    text(view, 'углекислый газ', leaf.x + leaf.w - 8, mid[1] - ry - 36, '#c9a7ff', 'right');
-    text(view, 'вода', to(-1.05, 0.1)[0], to(-1.05, 0.1)[1] + 24, BLUE);
-    text(view, 'кислород', mid[0] + rx * 0.05, leaf.y + 14, '#bfe8ff');
-    vector(view, [mid[0] + rx * 0.05, leaf.y + 22], [mid[0] + rx * 0.05, leaf.y + 38], '#bfe8ff');
-    text(view, 'сахар', to(1.02, 0.75)[0], to(1.02, 0.75)[1] + 18, '#ffe08a');
+    text(view, 'углекислый газ', leaf.x + leaf.w - 8, leaf.y + leaf.h - 12, '#c9a7ff', 'right');
+    text(view, 'вода из корня', stem[0][0] - 4, stem[0][1] + 18, BLUE, 'left');
+    text(view, 'кислород', L(0.5, half(0.5))[0] + 60, leaf.y + 14, '#bfe8ff');
+    text(view, 'сахар', stem[0][0] + 44, stem[0][1] + 44, '#ffe08a');
     const at = plot(view, graph, [{ color: GREEN, value: (l) => rate(l, p.co2), width: 2.5 }], { xmax: 100, ymax: 110, x: 'свет, %', y: 'скорость' });
     mark(view, at(p.light, rate(p.light, p.co2)), YELLOW);
     hint(view, 'Тяни мышью: вбок — свет, вверх — газ');
@@ -137,7 +170,7 @@ export const photosynthesis: Scene = {
   },
 
   judge(p, task) {
-    return judged(p.ans === task.target, task.target === 1 ? 'Верно: не хватает света.' : 'Верно: не хватает углекислого газа.', 'Наоборот: если прибавить это, скорость не вырастет.');
+    return judged(p.ans === task.target, task.target === 1 ? 'Верно: не хватает света.' : 'Верно: не хватает углекислого газа.', 'Не то: прибавь по очереди свет и газ в режиме «Лаборатория» и посмотри, что действительно ускоряет лист.');
   },
 };
 
@@ -261,7 +294,7 @@ export const protein: Scene = {
     const chain = translate(rna);
     const phase = t > 0 ? t : clock % 11;
     const copied = clamp(phase / 3, 0, 1) * rna.length;
-    const read = clamp((phase - 3.2) / 5.5, 0, 1) * (chain.length + 1);
+    const read = clamp((phase - 3.2) / 4.5, 0, 1) * (chain.length + 1);
     const step = (w - 24) / rna.length;
     const x = (i: number) => 12 + step * (i + 0.5);
     const size = Math.min(13, step * 0.46);
@@ -285,6 +318,9 @@ export const protein: Scene = {
     const openAt = (i: number) => (i < copied && copied < rna.length + 0.01 && phase < 3.2 ? 8 : 0);
     const upper = Array.from({ length: rna.length }, (_, i): P => [x(i), dna + wave(i) - openAt(i) - 14]);
     const lower = Array.from({ length: rna.length }, (_, i): P => [x(i), dna + 26 + wave(i) + openAt(i) + 14]);
+    const polyX = x(Math.min(rna.length - 1, copied));
+    const poly = phase < 3.2 && copied > 0;
+    if (poly) lump(view, polyX, dna + 13, step * 2.8, 40, 3, 0.9);
     for (const strand of [upper, lower]) {
       stroke(view, smooth(strand, 4), '#8d93d8', 8);
       stroke(view, smooth(strand, 4), '#dfe2ff', 3);
@@ -297,9 +333,8 @@ export const protein: Scene = {
       letter(template, [x(i), dna + 26 + wave(i) + open]);
     }
     // РНК-полимераза раскрывает спираль там, где идёт копирование
-    if (phase < 3.2 && copied > 0) {
-      const px = x(Math.min(rna.length - 1, copied));
-      lump(view, px, dna + 13, step * 2.6, 36, 3, 0.82);
+    if (poly) {
+      const px = polyX;
       const side = px > w * 0.55 ? -1 : 1;
       line(view, px + side * step * 1.4, dna - 8, px + side * step * 3.2, dna - 30, 'rgba(255,255,255,0.7)', 1);
       text(view, 'РНК-полимераза', px + side * step * 3.3, dna - 30, '#ffffff', side > 0 ? 'left' : 'right');
@@ -329,13 +364,24 @@ export const protein: Scene = {
       // рибосома из двух частей: большая сверху, малая снизу
       lump(view, rx, m - size - 16, step * 2.3, size + 14, 11, 0.78);
       lump(view, rx, m + size + 6, step * 1.7, size * 0.9, 29, 0.78);
-      line(view, rx + step * 2.2, m - size - 22, rx + step * 3.4, m - size - 38, 'rgba(255,255,255,0.7)', 1);
-      text(view, 'рибосома', rx + step * 3.5, m - size - 36, '#ffffff', 'left');
+      const sd = rx > w * 0.6 ? -1 : 1;
+      line(view, rx + sd * step * 2.2, m - size - 22, rx + sd * step * 3.4, m - size - 38, 'rgba(255,255,255,0.7)', 1);
+      text(view, 'рибосома', rx + sd * step * 3.5, m - size - 36, '#ffffff', sd > 0 ? 'left' : 'right');
     }
     // цепь складывается под рибосомой
     const count = read >= chain.length + 1 ? chain.length : at;
     const r = Math.min(22, w / 20);
-    const bead = (i: number): P => [w / 2 + (i - (chain.length - 1) / 2) * r * 2.3, h * 0.68 + Math.sin(i * 1.7 + (read >= chain.length + 1 ? clock * 1.5 : 0)) * 12];
+    // готовая цепь сворачивается в клубок
+    const fold = clamp((phase - 7.8) / 1.2, 0, 1);
+    const done = read >= chain.length + 1;
+    const bead = (i: number): P => {
+      const open: P = [w / 2 + (i - (chain.length - 1) / 2) * r * 2.3, h * 0.68 + Math.sin(i * 1.7) * 12];
+      const a = i * 1.25 + clock * 0.4 * fold;
+      const rad = r * (0.8 + i * 0.38);
+      const coil: P = [w / 2 + Math.cos(a) * rad * 1.15, h * 0.7 + Math.sin(a) * rad * 0.8];
+      const f = done ? fold * fold * (3 - 2 * fold) : 0;
+      return [open[0] + (coil[0] - open[0]) * f, open[1] + (coil[1] - open[1]) * f];
+    };
     // пустые места под будущие аминокислоты
     for (let i = count; i < chain.length; i++) {
       c.strokeStyle = 'rgba(255,255,255,0.18)';
@@ -345,19 +391,26 @@ export const protein: Scene = {
       c.stroke();
       c.setLineDash([]);
     }
-    for (let i = 1; i < count; i++) line(view, ...bead(i - 1), ...bead(i), '#e8e3ff', 3);
+    for (let i = 1; i < count; i++) line(view, ...bead(i - 1), ...bead(i), '#e8e3ff', 4);
     for (let i = 0; i < count; i++) {
       ball(view, bead(i), r, ACID[i % ACID.length]);
       text(view, chain[i], bead(i)[0], bead(i)[1] + 4, '#10131f');
     }
-    // тРНК подвозит следующую аминокислоту к рибосоме
+    // тРНК: антикодон спаривается с кодоном, на другом конце висит аминокислота
     if (read > 0 && read < chain.length + 1) {
       const rx = x(Math.min(6, Math.min(read, chain.length)) * 3 + 1);
-      const bob = Math.sin(clock * 4) * 3;
-      const arrive = ACID[Math.min(chain.length - 1, at) % ACID.length];
-      stroke(view, [[rx, m + size + 12], [rx, m + size + 36 + bob]], 'rgba(255,255,255,0.5)', 2);
-      ball(view, [rx, m + size + 44 + bob], 8, arrive);
-      for (const side of [-1, 1]) ring(view, [rx + side * 9, m + size + 28 + bob], 4, 'rgba(255,255,255,0.4)', 1.5);
+      const bob = Math.sin(clock * 3) * 2;
+      const k = Math.min(6, Math.floor(read));
+      const codon = rna.slice(k * 3, k * 3 + 3);
+      const anti: Record<string, string> = { A: 'U', U: 'A', G: 'C', C: 'G' };
+      const y0 = m + size + 24 + bob;
+      stroke(view, [[rx - step, y0 + 12], [rx + step, y0 + 12]], '#ff9ac2', 4);
+      stroke(view, [[rx, y0 + 12], [rx, y0 + 52]], '#ff9ac2', 5);
+      for (const sd of [-1, 1]) {
+        stroke(view, smooth([[rx, y0 + 26], [rx + sd * 12, y0 + 22], [rx + sd * 15, y0 + 32], [rx + sd * 6, y0 + 36], [rx, y0 + 34]], 5), '#ff9ac2', 3);
+      }
+      [...codon].forEach((ch, j) => letter(anti[ch] ?? ch, [rx + (j - 1) * step, y0 + 2], 0.95, 18));
+      ball(view, [rx, y0 + 62], 9, ACID[Math.min(chain.length - 1, at) % ACID.length]);
     }
     text(view, 'белок', w / 2, h * 0.68 + r + 32, '#dfe6f4');
     hint(view, 'Нажми на тройку, чтобы сломать её');

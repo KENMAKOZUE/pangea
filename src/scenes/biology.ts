@@ -6,6 +6,7 @@ import { GREEN, RED, YELLOW, curve, green, red, ring, yellow, type P } from './c
 import { ball, glow, stick, tint } from './chem-art.ts';
 import { callout, numbered } from './callout.ts';
 import { caption } from './euclid.ts';
+import { fox as foxArt, rabbit as rabbitArt } from './animals.ts';
 import { noise } from './sky.ts';
 import { backdrop, motes, near, panel } from './themes.ts';
 
@@ -394,15 +395,20 @@ export const ecosystem: Scene = {
       const gy = meadow - noise(i + 600) * meadow * 0.34;
       line(view, gx, gy, gx + Math.sin(clock * 1.5 + i) * 2.5, gy - 8, '#2e7a3e', 1.5);
     }
-    const herd = (count: number, seed: number, draw: typeof rabbit, speed: number) => {
+    const crowd: { gy: number; draw: () => void }[] = [];
+    const herd = (count: number, seed: number, kind: 'rabbit' | 'fox', speed: number) => {
       for (let i = 0; i < count; i++) {
-        const gx = 20 + ((noise(i + seed) * (w - 40) + Math.sin(clock * speed + i * 2) * 22 + w) % w) * 0.96;
-        const gy = meadow - 14 - noise(i + seed + 50) * meadow * 0.3 - Math.abs(Math.sin(clock * speed * 3 + i)) * 4;
-        draw(view, [gx, gy], 0.85 + (meadow - gy) / meadow * -0.3 + 0.2, Math.cos(clock * speed + i * 2) >= 0 ? 1 : -1);
+        const gx = 20 + ((noise(i + seed) * (w - 40) + Math.sin(clock * speed + i * 2) * 26 + w) % w) * 0.96;
+        const depth = noise(i + seed + 50);
+        const gy = meadow - 8 - depth * meadow * 0.3;
+        const size = (kind === 'fox' ? 36 : 40) * (0.62 + depth * -0.0 + (1 - depth) * 0.0 + (gy / meadow) * 0.5);
+        const dir = Math.cos(clock * speed + i * 2) >= 0 ? 1 : -1;
+        crowd.push({ gy, draw: () => (kind === 'rabbit' ? rabbitArt(view, gx, gy, size, dir, clock * 5 + i * 1.7) : foxArt(view, gx, gy, size, dir, clock * 9 + i)) });
       }
     };
-    herd(Math.min(40, Math.round(x / 4)), 700, rabbit, 0.8);
-    herd(Math.min(24, Math.round(y / 4)), 800, fox, 0.5);
+    herd(Math.min(30, Math.round(x / 5)), 700, 'rabbit', 0.8);
+    herd(Math.min(10, Math.round(y / 6)), 800, 'fox', 0.5);
+    crowd.sort((a, b) => a.gy - b.gy).forEach((item) => item.draw());
     // графики
     const top = meadow + 18;
     const bottom = h - 44;

@@ -446,10 +446,22 @@ export const muscle: Scene = {
     const tris = s * (0.012 + (1 - bent) * 0.03);
     // фронт — сторона, куда сгибается рука: она с обратным знаком нормали
     const edge = (side: number, from: number, to: number, off: (q: number) => number): P[] => {
+      // точки берутся через равные доли длины оси, а концы лежат ровно на from и to: контур не «щёлкает» при сгибании
       const out: P[] = [];
-      axis.forEach((pt, i) => {
-        if (qs[i] >= from && qs[i] <= to) out.push([pt[0] + norms[i][0] * off(qs[i]) * side, pt[1] + norms[i][1] * off(qs[i]) * side]);
-      });
+      const n = Math.max(6, Math.round((to - from) * 60));
+      for (let k = 0; k <= n; k++) {
+        const q = from + ((to - from) * k) / n;
+        let j = 1;
+        while (j < qs.length - 1 && qs[j] < q) j++;
+        const f = clamp((q - qs[j - 1]) / ((qs[j] - qs[j - 1]) || 1), 0, 1);
+        const nx = norms[j - 1][0] + (norms[j][0] - norms[j - 1][0]) * f;
+        const ny = norms[j - 1][1] + (norms[j][1] - norms[j - 1][1]) * f;
+        const d = Math.hypot(nx, ny) || 1;
+        const px = axis[j - 1][0] + (axis[j][0] - axis[j - 1][0]) * f;
+        const py = axis[j - 1][1] + (axis[j][1] - axis[j - 1][1]) * f;
+        const o = off(q) * side;
+        out.push([px + (nx / d) * o, py + (ny / d) * o]);
+      }
       return out;
     };
     const frontSkin = (q: number) => half(q) + 0.5 * bump * envelope(q, 0.06, 0.5);
@@ -653,6 +665,12 @@ export const digestion: Scene = {
       return (i ? HOURS[i - 1] : 0) + (HOURS[i] - (i ? HOURS[i - 1] : 0)) * (k - i);
     })() : 0;
     const [organ, part] = t > 0 ? whereAt(hour) : [p.organ - 1, 0.5];
+    const lens = paths.map((path) => path.length);
+    const starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0));
+    const total = lens.reduce((a, b) => a + b, 0);
+    // положение комка по всему тракту (0..1) — волна идёт чуть позади него
+    const bolus = (starts[organ] + part * (lens[organ] - 1)) / total;
+    const wave = t > 0 ? Math.max(0, bolus - 0.015) : (clock * 0.1) % 1;
     paths.forEach((path, i) => {
       if (i === organ) stroke(view, path, tint('#ffffff', 0.25), s * width[i] + 9);
       stroke(view, path, paint[i], s * width[i]);
@@ -670,10 +688,13 @@ export const digestion: Scene = {
         const q = path[Math.floor(((clock * 0.3 + k / 8) % 1) * (path.length - 1))];
         dot(view, [q[0] + Math.sin(k * 3) * 3, q[1] + Math.cos(k * 2) * 3], 1.8, '#ffd0b0', 0.8);
       }
-      // волна сокращений бежит по трубке
+      // волна сокращений: одна на весь тракт, идёт вместе с комком пищи (а без запуска — сама по кругу)
       const len = path.length;
-      const head = Math.floor(((clock * 0.25 + i * 0.3) % 1) * len);
-      stroke(view, path.slice(Math.max(0, head - 6), Math.min(len, head + 6)), 'rgba(255,255,255,0.28)', s * width[i] * 0.7);
+      const local = wave * total - starts[i];
+      if (local > -8 && local < len + 8) {
+        const mid = Math.round(local);
+        stroke(view, path.slice(Math.max(0, mid - 7), Math.min(len, mid + 8)), 'rgba(255,255,255,0.3)', s * width[i] * 0.7);
+      }
     });
     const here = paths[organ][Math.round(part * (paths[organ].length - 1))];
     const color = ['#ffe6b0', '#ffb0a0', '#fff08a'][p.food - 1];
@@ -753,25 +774,63 @@ export const kidney: Scene = {
     // каналец: извитой участок, петля и собирательная трубка
     // извитой отрезок у клубочка, петля Генле вниз и вверх, второй извитой отрезок и общая трубка
     const tube = smooth([to(0.27, 0.33), to(0.34, 0.31), to(0.38, 0.36), to(0.33, 0.41), to(0.38, 0.45), to(0.45, 0.45), to(0.465, 0.62), to(0.47, 0.86), to(0.52, 0.94), to(0.575, 0.86), to(0.58, 0.62), to(0.6, 0.46), to(0.65, 0.4), to(0.71, 0.43), to(0.77, 0.39), to(0.82, 0.43), to(0.88, 0.46), to(0.88, 0.97)], 12);
-    stroke(view, tube, 'rgba(60,30,30,0.55)', 17);
-    stroke(view, tube, '#e8b88a', 13);
-    stroke(view, tube, 'rgba(255,217,122,0.5)', 6);
-    const share = (p.back - 98) / 1.6;
-    for (let i = 0; i < 26; i++) {
-      const k = (clock * 0.07 + i / 26) % 1;
-      const q = tube[Math.floor(k * (tube.length - 1))];
-      // к концу пути капель остаётся меньше
-      if (noise(i) > 1 - k * (0.7 + share * 0.25)) continue;
-      dot(view, q, 4, YELLOW);
+    const N = tube.length;
+    // участки канальца: извитой, нисходящая и восходящая части петли, второй извитой, собирательная трубка
+    const zones: [number, number, number, string][] = [[0, 0.3, 15, '#e8b88a'], [0.3, 0.5, 9, '#d8a0ae'], [0.5, 0.64, 11, '#c58fba'], [0.64, 0.82, 13, '#e8b88a'], [0.82, 1, 17, '#ffd97a']];
+    const part = (from: number, to: number) => tube.slice(Math.floor(from * (N - 1)), Math.ceil(to * (N - 1)) + 1);
+    // околоканальцевые капилляры идут рядом и забирают воду
+    const norm = (i: number): P => {
+      const a2 = tube[Math.max(0, i - 1)];
+      const b2 = tube[Math.min(N - 1, i + 1)];
+      const d = Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) || 1;
+      return [-(b2[1] - a2[1]) / d, (b2[0] - a2[0]) / d];
+    };
+    const side0 = (i: number) => (i < 0 ? 1 : 1);
+    const cap: P[] = tube.map((q, i) => {
+      const nv = norm(i);
+      const o = side0(i) * (22 + Math.sin(i * 0.35) * 3);
+      return [q[0] + nv[0] * o, q[1] + nv[1] * o];
+    });
+    stroke(view, cap, 'rgba(120,25,30,0.55)', 7);
+    stroke(view, cap, 'rgba(232,80,66,0.8)', 4.5);
+    for (const [from, to, w, color] of zones) {
+      const seg = part(from, to);
+      stroke(view, seg, 'rgba(40,20,28,0.7)', w + 5);
+      stroke(view, seg, color, w);
+      stroke(view, seg, 'rgba(255,255,255,0.28)', Math.max(2, w * 0.3));
     }
-    for (let i = 0; i < 24; i++) {
-      const k = (clock * 0.35 + noise(i + 3)) % 1;
-      const q = tube[Math.floor((0.08 + 0.72 * ((i + 0.5) / 24)) * (tube.length - 1))];
-      glow(view, [q[0] + (i % 2 ? 1 : -1) * k * 26, q[1] - k * 14], 7, '#7cc4ff', 0.9 * (1 - k));
+    // щёточная кайма первого участка
+    for (let i = 4; i < N * 0.3; i += 3) {
+      const nv = norm(i);
+      const q = tube[i];
+      line(view, q[0] + nv[0] * 8.5, q[1] + nv[1] * 8.5, q[0] + nv[0] * 11.5, q[1] + nv[1] * 11.5, 'rgba(255,225,190,0.7)', 1);
+      line(view, q[0] - nv[0] * 8.5, q[1] - nv[1] * 8.5, q[0] - nv[0] * 11.5, q[1] - nv[1] * 11.5, 'rgba(255,225,190,0.7)', 1);
+    }
+    // эритроциты в капилляре
+    for (let i = 0; i < 16; i++) {
+      const k = (clock * 0.05 + i / 16) % 1;
+      dot(view, cap[Math.floor(k * (N - 1))], 3.2, '#ff7a6a');
+    }
+    const share = (p.back - 98) / 1.6;
+    // жидкость внутри канальца: с каждым участком её меньше
+    for (let i = 0; i < 28; i++) {
+      const k = (clock * 0.06 + i / 28) % 1;
+      if (noise(i) > 1 - k * (0.7 + share * 0.25)) continue;
+      dot(view, tube[Math.floor(k * (N - 1))], 3.6, '#fff1a8');
+    }
+    // вода уходит из канальца в капилляр: движется по прямой от стенки к сосуду
+    for (let i = 0; i < 26; i++) {
+      const k = (clock * 0.3 + noise(i + 3)) % 1;
+      const idx = Math.floor((0.05 + 0.6 * ((i + 0.5) / 26)) * (N - 1));
+      const q = tube[idx];
+      const c2 = cap[idx];
+      glow(view, [q[0] + (c2[0] - q[0]) * k, q[1] + (c2[1] - q[1]) * k], 5, '#7cc4ff', 0.95 * Math.sin(k * Math.PI));
     }
     text(view, 'клубочек', ball0[0], ball0[1] + r * 1.25 + 17, '#f2c9d8');
     text(view, 'кровь', to(0.82, 0.14)[0], to(0.82, 0.14)[1] + 22, '#ff9a8a');
-    text(view, 'петля', to(0.33, 0.8)[0], to(0.33, 0.8)[1], '#e8c8a8');
+    text(view, 'петля Генле', to(0.31, 0.82)[0], to(0.31, 0.82)[1], '#e8c8a8');
+    text(view, 'собирательная трубка', to(0.83, 0.72)[0], to(0.83, 0.72)[1], '#ffe9a8', 'right');
+    text(view, 'капилляр', to(0.58, 0.28)[0], to(0.58, 0.28)[1], '#ff9a8a');
     // мерный стакан: сутки
     panel(view, side.x, side.y, side.w, side.h, '#ffd97a', 0.05);
     const bx = side.x + side.w / 2;

@@ -9,6 +9,7 @@ import { fill, gradient, smooth, stroke } from './land-art.ts';
 import { TAU, clamp, finish, hint, judged, mark, plot, split, stage } from './kit.ts';
 import { panel } from './themes.ts';
 import { noise } from './sky.ts';
+import { eagle, fox, grass, rabbit } from './animals.ts';
 
 const G = 9.81;
 const rect = (x: number, y: number, w: number, h: number): P[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -416,43 +417,83 @@ export const osmosis: Scene = {
 
   draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
-    stage(view, '#14213a', '#070b16', '#7cc4ff');
+    stage(view, '#16294a', '#070b16', '#7cc4ff');
     const goal = volume(p.out);
     const now = t > 0 ? 1 + (goal - 1) * Math.min(1, t / 3.5) : goal;
     const cx = w / 2;
-    const cy = h * 0.46;
-    const r0 = Math.min(w * 0.22, h * 0.26);
+    const cy = h * 0.47;
+    const r0 = Math.min(w * 0.23, h * 0.27);
     const r = r0 * Math.sqrt(now);
-    // раствор снаружи: соль ∝ концентрации
-    fill(view, rect(8, 30, w - 16, h - 78), tint('#7cc4ff', 0.06 + p.out * 0.06));
-    for (let k = 0; k < 40; k++) {
-      const px = 14 + noise(k) * (w - 28);
-      const py = 40 + noise(k + 50) * (h - 100);
-      if (Math.hypot(px - cx, py - cy) < r + 14) continue;
-      if (k / 40 < p.out / 1.8) dot(view, [px + Math.sin(clock + k) * 3, py], 3.6, YELLOW);
-      else dot(view, [px, py + Math.cos(clock * 0.8 + k) * 3], 2.6, tint(BLUE, 0.7));
+    const c = view.ctx;
+    const water = (q: P, rot: number) => {
+      ball(view, q, 4.2, '#4f9dff');
+      for (const sd of [-1, 1]) ball(view, [q[0] + Math.cos(rot + sd * 0.9) * 5.2, q[1] + Math.sin(rot + sd * 0.9) * 5.2], 2.3, '#f4f8ff');
+    };
+    const ion = (q: P, plus: boolean) => {
+      ball(view, q, 5.6, plus ? '#ffb347' : '#6fdc8c');
+      text(view, plus ? '+' : '−', q[0], q[1] + 3.5, '#1a1a1a');
+    };
+    // раствор снаружи: ионов соли тем больше, чем выше концентрация
+    for (let k = 0; k < 44; k++) {
+      const px = 16 + noise(k) * (w - 32) + Math.sin(clock * 0.9 + k) * 3;
+      const py = 42 + noise(k + 50) * (h - 110) + Math.cos(clock * 0.7 + k * 2) * 3;
+      if (Math.hypot(px - cx, py - cy) < r + 22) continue;
+      if (k / 44 < p.out / 1.8) ion([px, py], k % 2 === 0);
+      else if (k % 3 === 0) water([px, py], k + clock * 0.4);
     }
-    // клетка: мембрана и цитоплазма
-    const wobble = (a: number) => r * (1 + 0.025 * Math.sin(a * 5 + clock * 2) * (now > 1.5 ? 2 : 1));
-    const body: P[] = Array.from({ length: 33 }, (_, k): P => {
-      const a = (k / 32) * TAU;
-      return [cx + Math.cos(a) * wobble(a) * (now < 0.85 ? 1 + 0.07 * Math.sin(a * 7) : 1), cy + Math.sin(a) * wobble(a)];
+    // клетка: цитоплазма, мембрана из «бусин»-липидов
+    const wobble = (a: number) => r * (1 + 0.02 * Math.sin(a * 5 + clock * 2) * (now > 1.5 ? 2 : 1)) * (now < 0.85 ? 1 + 0.06 * Math.sin(a * 7) : 1);
+    const body: P[] = Array.from({ length: 41 }, (_, k): P => {
+      const a = (k / 40) * TAU;
+      return [cx + Math.cos(a) * wobble(a), cy + Math.sin(a) * wobble(a)];
     });
-    fill(view, smooth(body), gradient(view, cx - r, cy - r, cx + r, cy + r, [[0, '#ffc2cc'], [1, '#c55a72']]));
-    stroke(view, smooth(body), '#ffe0e6', 2.5);
-    ball(view, [cx + r * 0.18, cy - r * 0.1], r * 0.28, '#7b3a58');
-    for (let k = 0; k < 12; k++) dot(view, [cx + (noise(k + 90) - 0.5) * r * 1.3, cy + (noise(k + 120) - 0.5) * r * 1.3], 3.2, YELLOW);
-    // вода идёт через мембрану: внутрь, если снаружи пресней
+    fill(view, smooth(body), gradient(view, cx - r, cy - r, cx + r, cy + r, [[0, '#f8c6d0'], [1, '#d9758c']]));
+    // мембрана: внешний и внутренний ряд головок и хвосты между ними
+    for (let k = 0; k < 64; k++) {
+      const a = (k / 64) * TAU;
+      const rr = wobble(a);
+      const ox = cx + Math.cos(a) * rr;
+      const oy = cy + Math.sin(a) * rr;
+      const ix = cx + Math.cos(a) * (rr - 7);
+      const iy = cy + Math.sin(a) * (rr - 7);
+      line(view, ox, oy, ix, iy, 'rgba(255,230,200,0.55)', 1);
+      dot(view, [ox + Math.cos(a) * 2, oy + Math.sin(a) * 2], 2.8, '#ffe2a8');
+      dot(view, [ix - Math.cos(a) * 2, iy - Math.sin(a) * 2], 2.8, '#ffe2a8');
+    }
+    // ядро и несколько органоидов
+    const nuc: P = [cx + r * 0.16, cy - r * 0.08];
+    ball(view, nuc, r * 0.27, '#8a4a78');
+    ball(view, [nuc[0] + r * 0.04, nuc[1] - r * 0.03], r * 0.09, '#53244a');
+    for (let k = 0; k < 6; k++) {
+      const a = k * 1.05 + 0.4;
+      const q: P = [cx + Math.cos(a) * r * 0.56 * (0.8 + noise(k) * 0.3), cy + Math.sin(a) * r * 0.5];
+      c.fillStyle = 'rgba(150,60,90,0.75)';
+      c.beginPath();
+      c.ellipse(q[0], q[1], r * 0.1, r * 0.055, a, 0, TAU);
+      c.fill();
+    }
+    // ионы внутри клетки: концентрация постоянна, а объём меняется, поэтому их плотность видна по числу
+    const inside = Math.max(6, Math.round(22 / Math.max(0.55, now)));
+    for (let k = 0; k < inside; k++) {
+      const a = noise(k + 7) * TAU;
+      const rad = Math.sqrt(noise(k + 33)) * (r - 16);
+      const q: P = [cx + Math.cos(a) * rad + Math.sin(clock + k) * 2, cy + Math.sin(a) * rad + Math.cos(clock * 0.8 + k) * 2];
+      if (Math.hypot(q[0] - nuc[0], q[1] - nuc[1]) < r * 0.3) continue;
+      ion(q, k % 2 === 0);
+    }
+    // молекулы воды проходят сквозь мембрану по каналам; ионы соли не проходят
     const dir = Math.sign(1 - p.out / INSIDE);
     if (dir !== 0) {
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * TAU + 0.3;
-        const f = (clock * 0.5 + k / 8) % 1;
-        const radius = dir > 0 ? r + 26 - f * 52 : r - 26 + f * 52;
-        dot(view, [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius], 4, BLUE);
+      const flux = Math.min(14, 4 + Math.round(Math.abs(1 - p.out / INSIDE) * 14));
+      for (let k = 0; k < flux; k++) {
+        const a = (k / flux) * TAU + 0.3;
+        const f = (clock * 0.5 + k / flux) % 1;
+        const radius = dir > 0 ? r + 30 - f * 60 : r - 30 + f * 60;
+        water([cx + Math.cos(a) * radius, cy + Math.sin(a) * radius], a + 1.2);
       }
     }
-    text(view, `внутри ${ru(INSIDE, 1)}%`, cx, cy + r + 18, '#ffd0d8');
+    ring(view, [cx, cy], r + 1, 'rgba(255,240,220,0.35)', 1);
+    text(view, `внутри ${ru(INSIDE, 1)}%`, cx, cy + r * 0.74, '#4a1428');
     text(view, `снаружи ${ru(p.out, 2)}%`, cx, 52, '#c9d2e8');
     hint(view, 'Меняй концентрацию раствора и смотри, куда идёт вода');
     const verdict = goal > 1.5 ? 'Клетка набухает и лопнет' : goal > 1.04 ? 'Клетка набухла' : goal < 0.96 ? 'Клетка сморщилась' : 'Объём не меняется';
@@ -472,7 +513,7 @@ const LEVELS = ['растения', 'травоядные', 'хищники', '�
 export const energyAt = (level: number, eff: number) => SUN_ENERGY * (eff / 100) ** level;
 
 export const pyramid: Scene = {
-  alive: false,
+  alive: true,
   section: 'Биология',
   nav: 'Пищевая пирамида',
   title: 'Почему хищников мало',
@@ -498,26 +539,81 @@ export const pyramid: Scene = {
 
   duration: () => 4,
 
-  draw(view, p, t, task) {
+  draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
-    stage(view, '#0f2218', '#050a07', '#8ce99a');
+    stage(view, '#12304a', '#06140d', '#8ce99a');
     const colors = [GREEN, YELLOW, RED, PURPLE];
-    const top = 42;
-    const rowH = (h - top - 60) / 4;
+    const top = 44;
+    const rowH = (h - top - 52) / 4;
     const shown = t > 0 ? Math.min(4, Math.floor(t / 0.9) + 1) : 4;
+    const cx = w * 0.56;
+    const maxW = Math.min(w - 120, w * 0.72);
+    const iconR = Math.min(rowH * 0.46, 34);
+    // небо и солнце
+    glow(view, [w - 40, 26], 46, '#ffe08a', 0.5);
+    ball(view, [w - 40, 26], 12, '#ffd04a');
+    // земля под нижним уровнем
+    fill(view, [[0, top + 4 * rowH - 2], [w, top + 4 * rowH - 2], [w, h], [0, h]], 'rgba(30,70,36,0.55)');
+    const bands: { x0: number; x1: number; y: number }[] = [];
+    for (let k = 0; k < 4; k++) {
+      const level = 3 - k;
+      const E = energyAt(level, p.eff);
+      // ширина по логарифму: иначе верхние уровни не видны
+      const width = maxW * clamp((Math.log10(E) + 1.2) / 5.4, 0.1, 1);
+      bands.push({ x0: cx - width / 2, x1: cx + width / 2, y: top + k * rowH });
+    }
     for (let k = 0; k < 4; k++) {
       const level = 3 - k;
       if (level >= shown) continue;
       const E = energyAt(level, p.eff);
-      // ширина по логарифму: иначе верхние уровни не видны
-      const width = (w - 80) * clamp((Math.log10(E) + 1.2) / 5.4, 0.08, 1);
-      const y = top + k * rowH;
-      fill(view, [[w / 2 - width / 2, y + 4], [w / 2 + width / 2, y + 4], [w / 2 + width / 2 - 6, y + rowH - 4], [w / 2 - width / 2 + 6, y + rowH - 4]], gradient(view, 0, y, 0, y + rowH, [[0, tint(colors[level], 0.95)], [1, tint(colors[level], 0.55)]]));
-      text(view, LEVELS[level], w / 2, y + rowH / 2 - 2, '#06120a');
-      text(view, `${ru(E, E < 100 ? 2 : 0)} кДж`, w / 2, y + rowH / 2 + 14, '#06120a');
+      const { x0, x1, y } = bands[k];
+      const next = bands[k + 1];
+      const botL = next ? next.x0 + (x0 - next.x0) * 0 : x0 - 14;
+      const botR = next ? next.x1 : x1 + 14;
+      void botL;
+      void botR;
+      const slope = 10;
+      const body: P[] = [[x0 + slope, y + 3], [x1 - slope, y + 3], [x1 + slope * 0.3, y + rowH - 3], [x0 - slope * 0.3, y + rowH - 3]];
+      fill(view, smooth([...body, body[0]], 1), gradient(view, 0, y, 0, y + rowH, [[0, tint(colors[level], 1)], [1, tint(colors[level], 0.5)]]));
+      stroke(view, [[x0 + slope, y + 3.5], [x1 - slope, y + 3.5]], 'rgba(255,255,255,0.55)', 1.5);
+      text(view, LEVELS[level], cx, y + rowH / 2 - 1, '#07130a');
+      text(view, `${ru(E, E < 100 ? 2 : 0)} кДж`, cx, y + rowH / 2 + 14, '#07130a');
+      // значок существа слева, тепло уходит вправо волнистыми линиями
+      const ix = iconR + 12;
+      const iy = y + rowH / 2;
+      view.ctx.fillStyle = 'rgba(8,22,16,0.7)';
+      view.ctx.beginPath();
+      view.ctx.arc(ix, iy, iconR, 0, TAU);
+      view.ctx.fill();
+      ring(view, [ix, iy], iconR, tint(colors[level], 0.9), 2);
+      view.ctx.save();
+      view.ctx.beginPath();
+      view.ctx.arc(ix, iy, iconR - 1, 0, TAU);
+      view.ctx.clip();
+      const sz = iconR * 1.5;
+      if (level === 0) grass(view, ix - 2, iy + iconR * 0.6, iconR * 1.2, clock * 2);
+      if (level === 1) rabbit(view, ix, iy + iconR * 0.65, sz, 1, clock * 4);
+      if (level === 2) fox(view, ix - iconR * 0.1, iy + iconR * 0.6, sz * 0.95, 1, clock * 8);
+      if (level === 3) eagle(view, ix, iy + iconR * 0.1, sz * 0.95, clock * 4);
+      view.ctx.restore();
+      // потери тепла: чем выше доля потерь, тем больше волн
+      const lost = level < 3 ? Math.round((1 - p.eff / 100) * 4) : 0;
+      for (let q = 0; q < lost; q++) {
+        const f = (clock * 0.4 + q / 4) % 1;
+        const hx = x1 + 12 + q * 4;
+        const hy = y + rowH * 0.8 - f * rowH * 0.6;
+        dot(view, [hx + Math.sin(f * 9 + q) * 4, hy], 2.6, '#ff9a5a', 1 - f);
+      }
+      if (level < 3) {
+        // стрелка вверх: сколько энергии идёт на следующий уровень
+        const ax = x1 + 26;
+        const thick = clamp(p.eff / 5, 1.5, 5);
+        stroke(view, [[ax, y + rowH * 0.9], [ax, y + 4]], tint('#ffe08a', 0.85), thick);
+        fill(view, [[ax - 6, y + 8], [ax + 6, y + 8], [ax, y - 2]], tint('#ffe08a', 0.85));
+        text(view, `${ru(p.eff, 0)}%`, ax + 10, y + rowH * 0.45, '#ffe9a8', 'left');
+      }
     }
-    // стрелки потерь
-    for (let k = 1; k < 4; k++) text(view, `×${ru(p.eff / 100, 2)}`, w - 28, top + (3 - k + 1) * rowH, 'rgba(255,255,255,0.55)', 'right');
+    void shown;
     hint(view, 'Ширина — энергия в логарифмическом масштабе');
     finish(view, task ? 'Сколько энергии доходит до четвёртого уровня?' : `До четвёртого уровня доходит ${ru(energyAt(3, p.eff), 2)} кДж из ${ru(SUN_ENERGY, 0)}`);
   },
