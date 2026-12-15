@@ -146,7 +146,7 @@ export const photoeffect: Scene = {
   section: 'Кванты и ядро',
   nav: 'Фотоэффект',
   title: 'Свет выбивает электроны порциями',
-  subtitle: 'Яркий красный свет не выбьет ни одного электрона, а слабый фиолетовый выбьет. Всё решает энергия одной порции света.',
+  subtitle: 'Яркий красный свет не выбьет ни одного электрона, а даже слабый ультрафиолет выбьет: энергия одной порции света должна достигать работы выхода выбранного металла. Порог показан в формулах.',
   params: [
     { key: 'nm', label: 'Длина волны света', unit: 'нм', color: PURPLE, min: 200, max: 700, step: 5, value: 400 },
     { key: 'power', label: 'Яркость', unit: '', color: YELLOW, min: 1, max: 10, step: 1, value: 4 },
@@ -168,7 +168,7 @@ export const photoeffect: Scene = {
     const law = `h\\nu=A+\\dfrac{mv^2}{2}`;
     if (task) return [law];
     const E = escape(p.nm, p.metal);
-    return [law, `h\\nu=\\dfrac{1240}{${p.nm}}\\approx ${yellow(n(photon(p.nm), 2))}\\,\\text{эВ}`, E > 0 ? `E_k=${green(n(E, 2))}\\,\\text{эВ}` : `h\\nu<A:\\ ${red('\\text{электроны не вылетают}')}`];
+    return [law, `h\\nu=\\dfrac{1240}{${p.nm}}\\approx ${yellow(n(photon(p.nm), 2))}\\,\\text{эВ}`, E > 0 ? `E_k=${green(n(E, 2))}\\,\\text{эВ}` : `h\\nu<A:\\ ${red('\\text{электроны не вылетают}')}`, `\\lambda_0=\\dfrac{1240}{${n(METALS[p.metal - 1][1], 1)}}\\approx ${blue(Math.floor(threshold(p.metal)))}\\,\\text{нм}`];
   },
 
   duration: () => 6,

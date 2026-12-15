@@ -23,6 +23,10 @@ export interface Task {
   /** Ползунки, которые в этой задаче не нужны. */
   hidden?: string[];
   target: number;
+  /** Задача идёт на экзамене: точные ответы до отправки не показываются. */
+  exam?: boolean;
+  /** Попытка одна: сложный уровень или экзамен. */
+  single?: boolean;
   /** Подсказка в виде KaTeX. */
   hint: string;
 }
@@ -52,6 +56,10 @@ export interface Scene {
   drag?: boolean;
   /** Нажатие по сцене: вернуть новые значения ползунков; `run: 1` запускает анимацию. first — кнопку только что нажали. */
   tap?(view: View, p: Values, x: number, y: number, first?: boolean): Values | null;
+  /** Действия без мыши: кнопки для клавиатуры и экранных дикторов. */
+  moves?(p: Values): { label: string; set: Values }[];
+  /** Текстовое описание того, что сейчас на рисунке, для экранных дикторов. */
+  status?(p: Values): string;
   /** clock — время в секундах для фонового движения. */
   draw(view: View, p: Values, t: number, task: Task | null, clock?: number): void;
   judge(p: Values, task: Task): { ok: boolean; message: string };

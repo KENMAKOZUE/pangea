@@ -10,6 +10,7 @@ import { load, save } from './progress.ts';
 import { TOPICS } from './why.ts';
 import type { View } from './draw.ts';
 import { notes, pages, scenes, type Page } from './scenes/index.ts';
+import { explain } from './explain.ts';
 import { sources } from './sources.ts';
 import { law3 } from './scenes/law3.ts';
 import type { Mode, Param, Scene, Task, Values } from './types.ts';
@@ -46,6 +47,16 @@ const EXAM_LENGTH = 5;
 let exam: { page: Page; list: Scene[]; at: number; score: number; over: boolean } | null = null;
 /** Ответ уже дан, а уровень разрешает только одну попытку. */
 let answered = false;
+/** Человек уже трогал ползунки или рисунок: до этого «ответом» считается стартовое значение, и засчитывать его нельзя. */
+let touched = false;
+/** Где экзаменационная задача: ещё не отвечали, ответ запущен или уже проверен. */
+type Phase = 'new' | 'started' | 'judged';
+let phase: Phase = 'new';
+/** Тема, которую открывали последней: к её карточке возвращается фокус. */
+let lastOpened = '';
+let lastPage = '';
+/** Первый показ экрана фокус не двигает: иначе страница при загрузке «перепрыгнет». */
+let settled = false;
 
 const strict = () => task !== null && (exam !== null || progress.level === 3);
 const tex = (el: HTMLElement, source: string) => katex.render(trTex(source), el, { throwOnError: false, displayMode: true });
@@ -125,6 +136,12 @@ function route() {
   else renderHome();
   wanted = 'lab';
   menuShown = inLab ? null : page?.id ?? '';
+  if (!inLab && settled) {
+    // вернулись из темы: фокус на её карточке, иначе на заголовок экрана
+    const card = document.querySelector<HTMLElement>(page ? `[data-topic="${lastOpened}"]` : `[data-page="${lastPage}"]`);
+    (card ?? ($('page-title').offsetParent ? $('page-title') : null))?.focus({ preventScroll: true });
+  }
+  settled = true;
   window.scrollTo({ top: inLab ? 0 : places[menuShown!] ?? 0, behavior: 'instant' });
 }
 
@@ -133,7 +150,48 @@ const goTo = (s: Scene, how: Mode = 'lab') => {
   location.hash = idOf(s);
 };
 
+const EXAM_KEY = 'pangea-exam';
+interface SavedExam { page: string; ids: string[]; at: number; score: number; phase: Phase; task: Task | null }
+
+/** Незаконченный экзамен хранится в браузере: обновление страницы и смена языка его не теряют. */
+function saveExam() {
+  try {
+    if (!exam || exam.over) localStorage.removeItem(EXAM_KEY);
+    else localStorage.setItem(EXAM_KEY, JSON.stringify({ page: exam.page.id, ids: exam.list.map(idOf), at: exam.at, score: exam.score, phase, task } satisfies SavedExam));
+  } catch {
+    /* хранить негде */
+  }
+}
+
+function readExam(pageId: string): SavedExam | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(EXAM_KEY) ?? 'null') as SavedExam | null;
+    const fine = saved && saved.page === pageId && Array.isArray(saved.ids) && saved.ids.length === EXAM_LENGTH && saved.ids.every((id) => byId.has(id))
+      && Number.isInteger(saved.at) && saved.at >= 0 && saved.at < EXAM_LENGTH && Number.isInteger(saved.score) && saved.score >= 0 && saved.score <= EXAM_LENGTH;
+    return fine ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 function startExam(page: Page) {
+  const saved = readExam(page.id);
+  // после смены языка страница перезагружается, и экзамен продолжается сам
+  const silent = sessionStorage.getItem('pangea-resume') === '1';
+  sessionStorage.removeItem('pangea-resume');
+  if (saved && (silent || confirm(tr(`Есть незаконченный экзамен: задача ${saved.at + 1} из ${EXAM_LENGTH}. Продолжить? «Отмена» начнёт новый.`)))) {
+    exam = { page, list: saved.ids.map((id) => byId.get(id)!), at: saved.at, score: saved.score, over: false };
+    // задачу, на которую уже ответили или начали отвечать, второй раз не дают
+    if (saved.phase !== 'new') {
+      exam.at++;
+      if (exam.at >= EXAM_LENGTH) {
+        open(exam.list[EXAM_LENGTH - 1], 'task');
+        return endExam();
+      }
+      return open(exam.list[exam.at], 'task');
+    }
+    return open(exam.list[exam.at], 'task', saved.task ?? undefined);
+  }
   const own = scenesOf(page).map((s) => ({ s, order: Math.random() })).sort((a, b) => a.order - b.order).map((x) => x.s);
   exam = { page, list: Array.from({ length: EXAM_LENGTH }, (_, i) => own[i % own.length]), at: 0, score: 0, over: false };
   open(exam.list[0], 'task');
@@ -165,9 +223,10 @@ function picture(s: Scene) {
 }
 
 /** Карточка: сверху обложка или картинка, под ней название, пояснение и отметка. */
-function card(top: HTMLElement, name: string, about: string, mark: string, color: string, onClick: () => void) {
+function card(top: HTMLElement, name: string, about: string, mark: string, color: string, onClick: () => void, id?: { kind: 'topic' | 'page'; value: string }) {
   const el = document.createElement('button');
   el.className = 'sketch';
+  if (id) el.dataset[id.kind] = id.value;
   el.style.setProperty('--c', color);
   if (name) el.append(Object.assign(document.createElement('b'), { textContent: name.replace(/^Wikipedia: /, '') }));
   el.append(Object.assign(document.createElement('small'), { textContent: about }));
@@ -187,7 +246,7 @@ function cover(p: Page) {
 }
 
 const topicCard = (s: Scene) => card(picture(s), tr(s.nav), tr(s.subtitle),
-  starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr('Решено')}` : '', pageOf(s).color, () => goTo(s));
+  starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr('Решено')}` : '', pageOf(s).color, () => goTo(s), { kind: 'topic', value: idOf(s) });
 
 function renderHome() {
   $('progress').textContent = tr(solved(scenes));
@@ -200,7 +259,7 @@ function renderHome() {
   $('cards').replaceChildren(...pages.map((p) => {
     const own = scenesOf(p);
     const done = own.filter((s) => starsOf(s)).length;
-    return card(cover(p), '', tr(p.about), done ? tr(`★ Решено ${done} из ${own.length}`) : tr(`Тем: ${own.length}`), p.color, () => { location.hash = p.id; });
+    return card(cover(p), '', tr(p.about), done ? tr(`★ Решено ${done} из ${own.length}`) : tr(`Тем: ${own.length}`), p.color, () => { location.hash = p.id; }, { kind: 'page', value: p.id });
   }));
   renderResults();
 }
@@ -265,13 +324,22 @@ function tab(label: string, active: boolean, onClick: () => void) {
   return b;
 }
 
-function open(next: Scene, nextMode: Mode) {
+function open(next: Scene, nextMode: Mode, restored?: Task) {
   scene = next;
   mode = nextMode;
-  task = mode === 'task' ? scene.makeTask() : null;
+  task = mode === 'task' ? restored ?? scene.makeTask() : null;
+  if (task) {
+    task.exam = exam !== null;
+    task.single = exam !== null || progress.level === 3;
+  }
   values = Object.fromEntries(scene.params.map((p) => [p.key, p.value]));
   Object.assign(values, task?.fixed);
   answered = false;
+  touched = false;
+  phase = 'new';
+  lastOpened = idOf(scene);
+  lastPage = pageOf(scene).id;
+  if (exam) saveExam();
 
   $('title').textContent = tr(scene.title);
   $('subtitle').textContent = tr(scene.subtitle);
@@ -280,6 +348,16 @@ function open(next: Scene, nextMode: Mode) {
   why.hidden = mode !== 'lab';
   why.open = false;
   $('why-text').textContent = topics.get(scene.nav)![lang];
+  const text = explain.get(scene.nav)?.[lang];
+  $('explain').hidden = !text || mode !== 'lab';
+  if (text) {
+    $('explain-intro').textContent = text.intro;
+    $('explain-terms').replaceChildren(...text.terms.flatMap(([term, def]) => {
+      const dt = Object.assign(document.createElement('dt'), { textContent: term });
+      const dd = Object.assign(document.createElement('dd'), { textContent: def });
+      return [dt, dd];
+    }));
+  }
   const note = notes.get(scene)!;
   $('source').textContent = tr(note.source);
   const original = $('original');
@@ -312,6 +390,7 @@ function open(next: Scene, nextMode: Mode) {
   $('next').hidden = !task || exam !== null;
   $('next').textContent = tr('Новая задача');
   $('reset').hidden = false;
+  $('defaults').hidden = false;
   $('run').hidden = false;
   $('levels').hidden = exam !== null;
   $('levels').replaceChildren(...LEVELS.map((name, i) => tab(`${tr(name)} ${'★'.repeat(i + 1)}`, progress.level === i + 1, () => {
@@ -337,6 +416,8 @@ function open(next: Scene, nextMode: Mode) {
   renderTabs();
   renderParams();
   reset();
+  // читающая с экрана программа должна услышать новое условие или заголовок, а не остаться на пропавшей кнопке
+  if (settled) (task ? $('task-text') : $('title')).focus({ preventScroll: true });
 }
 
 function renderParams() {
@@ -351,6 +432,7 @@ function renderParams() {
     input.value = String(values[p.key]);
     input.disabled = locked || answered;
     input.oninput = () => {
+      touched = true;
       values[p.key] = Number(input.value);
       show();
       reset();
@@ -369,10 +451,50 @@ function renderFormulas() {
   }));
 }
 
-/** «Сброс» убирает и то, что построено нажатиями. */
+/** «Перезапустить» убирает анимацию и то, что построено нажатиями; ползунки остаются. */
 function restore() {
   for (const key of Object.keys(values)) if (!scene.params.some((p) => p.key === key)) delete values[key];
   reset();
+}
+
+/** «Исходные значения» возвращает и ползунки: к начальным, а в задаче — к условию. */
+function defaults() {
+  if (answered) return;
+  values = Object.fromEntries(scene.params.map((p) => [p.key, p.value]));
+  Object.assign(values, task?.fixed);
+  touched = false;
+  renderParams();
+  reset();
+}
+
+/** Кнопки ходов для тех, кто не пользуется мышью, и текст о том, что сейчас на рисунке. */
+function renderMoves() {
+  const box = $('moves');
+  const had = box.contains(document.activeElement);
+  const list = scene.moves && !answered ? scene.moves(values) : [];
+  box.hidden = list.length === 0;
+  box.replaceChildren(...list.map(({ label, set }) => {
+    const b = document.createElement('button');
+    b.textContent = tr(label);
+    b.onclick = () => applyChange(set);
+    return b;
+  }));
+  if (had) box.querySelector('button')?.focus();
+  $('status').textContent = scene.status ? tr(scene.status(values)) : '';
+}
+
+/** Меняет значения от нажатия на рисунок или кнопки. Фиксированные условием поля трогать нельзя, а те же значения — можно. */
+function applyChange(next: Values): boolean {
+  if (answered) return false;
+  const changed = Object.keys(next).filter((key) => next[key] !== values[key]);
+  if (task && changed.some((key) => key in task!.fixed)) return false;
+  touched = true;
+  const { run, ...rest } = next;
+  Object.assign(values, rest);
+  renderParams();
+  reset();
+  if (run) toggle();
+  return true;
 }
 
 function reset() {
@@ -381,13 +503,21 @@ function reset() {
   $('run').textContent = tr('Запустить');
   $<HTMLButtonElement>('run').disabled = false;
   $<HTMLButtonElement>('reset').disabled = false;
+  $<HTMLButtonElement>('defaults').disabled = false;
   $('result').textContent = '';
   renderFormulas();
+  renderMoves();
   paint();
 }
 
 function toggle() {
   if (answered) return;
+  // стартовое положение ползунков не должно засчитываться как ответ
+  if (task && !touched && !running && scene.judge(values, task).ok) {
+    $('result').textContent = tr('Сначала выбери ответ: подвинь ползунок или нажми на рисунок.');
+    $('result').style.color = C.force;
+    return;
+  }
   if (!running && t >= scene.duration(values, task)) reset();
   running = !running;
   if (running && t === 0) scene.sound?.(values);
@@ -397,7 +527,12 @@ function toggle() {
   // одна попытка: после запуска ответ уже не поменять
   if (running && strict()) {
     answered = true;
-    for (const el of [...$('params').querySelectorAll('input'), $<HTMLButtonElement>('run'), $<HTMLButtonElement>('reset')]) el.disabled = true;
+    if (exam) {
+      phase = 'started';
+      saveExam();
+    }
+    renderMoves();
+    for (const el of [...$('params').querySelectorAll('input'), $<HTMLButtonElement>('run'), $<HTMLButtonElement>('reset'), $<HTMLButtonElement>('defaults')]) el.disabled = true;
   }
   if (running) {
     last = performance.now();
@@ -433,6 +568,8 @@ function finish(end: number) {
   $('result').style.color = ok ? C.accel : C.force;
   if (exam) {
     if (ok) exam.score++;
+    phase = 'judged';
+    saveExam();
     const lastOne = exam.at === EXAM_LENGTH - 1;
     $('next').hidden = false;
     $('next').textContent = tr(lastOne ? 'Результат' : 'Следующая задача');
@@ -447,7 +584,13 @@ function next() {
     exam.at++;
     return open(exam.list[exam.at], 'task');
   }
+  endExam();
+}
+
+function endExam() {
+  if (!exam) return;
   exam.over = true;
+  saveExam();
   const { page, score } = exam;
   progress.exams[page.name] = Math.max(progress.exams[page.name] ?? 0, score);
   save(progress);
@@ -455,6 +598,8 @@ function next() {
   $('result').textContent = '';
   $('run').hidden = true;
   $('reset').hidden = true;
+  $('defaults').hidden = true;
+  $('moves').hidden = true;
   $('params').replaceChildren();
   $('next').textContent = tr('Пройти ещё раз');
 }
@@ -525,6 +670,8 @@ menu.onclick = (e) => {
 };
 window.addEventListener('keydown', (e) => {
   if (menu.open) return;
+  // одиночный «/» в поле ввода — это символ, а не вызов меню
+  if (e.key === '/' && (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
   if (e.key === '/' || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) {
     e.preventDefault();
     openMenu();
@@ -545,12 +692,7 @@ function press(e: MouseEvent, first: boolean) {
   if (answered) return;
   const box = canvas.getBoundingClientRect();
   const next = scene.tap?.({ ctx, w: box.width, h: box.height }, values, e.clientX - box.left, e.clientY - box.top, first);
-  if (!next || Object.keys(next).some((key) => task && key in task.fixed)) return;
-  const { run, ...rest } = next;
-  Object.assign(values, rest);
-  renderParams();
-  reset();
-  if (run) toggle();
+  if (next) applyChange(next);
 }
 
 let held = false;
@@ -566,8 +708,10 @@ canvas.onclick = (e) => { if (!scene.drag) press(e, true); };
 
 $('run').onclick = toggle;
 $('reset').onclick = restore;
+$('defaults').onclick = defaults;
 $('next').onclick = next;
 $('lang').onclick = () => {
+  sessionStorage.setItem('pangea-resume', '1');
   setLang(lang === 'ru' ? 'en' : 'ru');
   location.reload();
 };

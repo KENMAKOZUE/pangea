@@ -1,0 +1,890 @@
+﻿№,Страница,Тема,Адрес,"Что показано (вступление, RU)",Термины и обозначения (RU),Знаков в RU,"What is shown (intro, EN)",Terms and notations (EN),Где показывается
+1,Геометрия,Конические сечения,conics,"На рисунке двойной конус, который режет плоскость. Меняя наклон ножа, ты получаешь четыре разные кривые. Они называются коническими сечениями: каждую можно получить, просто разрезав конус под нужным углом. Кривая разреза показана отдельной линией, а число e внизу показывает, какая именно кривая получилась.","Конус — Фигура, у которой все прямые из вершины (образующие) идут к кругу в основании. В сцене их два, вершинами друг к другу, поэтому конус двойной.
+Плоскость разреза — «Нож»: плоская поверхность, которая рассекает конус. Угол β — наклон этой плоскости к оси конуса.
+Эксцентриситет e — Число, которое говорит, насколько кривая вытянута. e = 0 — круг, 0 < e < 1 — эллипс, e = 1 — парабола, e > 1 — гипербола.
+Эллипс, парабола, гипербола — Эллипс — замкнутая «растянутая окружность». Парабола — открытая кривая, у которой ветви расходятся всё медленнее. Гипербола состоит из двух ветвей, по одной на каждую половину конуса.",929,"The picture shows a double cone cut by a plane. As you tilt the knife you get four different curves, called conic sections: each is made simply by slicing a cone at the right angle. The cut curve is drawn as a separate line, and the number e shows which curve you got.","Cone — A shape where all straight lines from the apex (the generators) run to a circle at the base. The scene has two cones apex to apex, hence “double”.
+Cutting plane — The “knife”: a flat surface that slices the cone. The angle β is the tilt of this plane to the cone’s axis.
+Eccentricity e — A number that says how stretched the curve is. e = 0 is a circle, 0 < e < 1 an ellipse, e = 1 a parabola, e > 1 a hyperbola.
+Ellipse, parabola, hyperbola — An ellipse is a closed “stretched circle”. A parabola is an open curve whose arms spread ever more slowly. A hyperbola has two branches, one on each half of the cone.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+2,Геометрия,Платоновы тела,platonic,"Пять тел, у которых все грани — одинаковые правильные многоугольники и в каждой вершине сходится одинаковое число граней. Выбери тело ползунком и посчитай его вершины, рёбра и грани: между ними всегда выполняется одна и та же связь.","Грань (Г) — Плоский многоугольник на поверхности тела, например квадрат у куба.
+Ребро (Р) — Отрезок, где сходятся две грани.
+Вершина (В) — Точка, где сходятся рёбра и грани.
+Формула Эйлера — В − Р + Г = 2 для любого выпуклого многогранника. Проверь на кубе: 8 − 12 + 6 = 2.
+Правильный многогранник — Тело, у которого все грани одинаковы и правильны, а вершины одинаковы. Таких ровно пять: тетраэдр, куб, октаэдр, додекаэдр, икосаэдр.",665,"Five solids whose faces are all identical regular polygons, with the same number of faces meeting at every vertex. Pick a solid with the slider and count its vertices, edges and faces: the same relation always holds between them.","Face (F) — A flat polygon on the surface of the solid, for example a square on a cube.
+Edge (E) — A segment where two faces meet.
+Vertex (V) — A point where edges and faces meet.
+Euler’s formula — V − E + F = 2 for every convex polyhedron. Check it on a cube: 8 − 12 + 6 = 2.
+Regular polyhedron — A solid whose faces are all identical and regular and whose vertices are all alike. There are exactly five: tetrahedron, cube, octahedron, dodecahedron, icosahedron.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+3,Геометрия,Спирограф,spirograph,"Маленький круг катится внутри большого кольца с зубьями, а перо, закреплённое на нём, рисует узор. Меняя размер круга и положение пера, ты получаешь разные розетки. Узор замыкается, когда круг и кольцо вернулись в исходное положение.","Кольцо — Неподвижный большой круг с зубьями; в сцене у него 60 зубьев.
+Катящийся круг — Круг меньшего размера, который катится по внутренней стороне кольца без проскальзывания. Его размер задаётся числом зубьев.
+Перо — Точка, жёстко связанная с катящимся кругом. Ползунок ставит её от центра (0) до края (1).
+Гипотрохоида — Кривая, которую рисует точка на круге, катящемся внутри другого. Если перо на краю, получается гипоциклоида.
+Число кругов до замыкания — Столько оборотов по кольцу нужно, чтобы узор вернулся в начало. Оно равно числу зубьев катящегося круга, делённому на наибольший общий делитель (НОД) с 60 зубьями кольца.",864,"A small circle rolls inside a large toothed ring, and a pen fixed to it draws a pattern. Changing the circle’s size and the pen’s position gives different rosettes. The pattern closes when the circle and ring return to their starting positions.","Ring — The fixed large circle with teeth; in the scene it has 60 teeth.
+Rolling circle — A smaller circle that rolls along the inside of the ring without slipping. Its size is set by the number of teeth.
+Pen — A point rigidly attached to the rolling circle. The slider puts it from the centre (0) to the rim (1).
+Hypotrochoid — The curve drawn by a point on a circle rolling inside another. With the pen on the rim it is a hypocycloid.
+Laps until closing — The number of trips around the ring needed for the pattern to return to the start. It equals the rolling circle’s teeth divided by the greatest common divisor (GCD) with the ring’s 60 teeth.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+4,Геометрия,Площадь круга,circle-area,"Круг разрезан на тонкие дольки, и из них складывается почти прямоугольник. Чем больше долек, тем ровнее его края. По этой картинке видно, откуда берётся формула площади круга S = πr².","Радиус r — Расстояние от центра круга до его края.
+Долька — Узкий сектор круга. Две половины дольек, повёрнутые разными концами, складываются в «зубчатый» прямоугольник.
+Половина окружности — Длина дуги, равная πr. Она становится длинной стороной получившегося прямоугольника.
+Площадь S — Длинная сторона πr умножается на короткую r, получается S = πr². Чем больше долек, тем точнее прямоугольник.",580,"The circle is cut into thin slices and they are rearranged into an almost rectangle. The more slices, the straighter its edges. The picture shows where the formula for a circle’s area, S = πr², comes from.","Radius r — The distance from the centre of the circle to its edge.
+Slice — A narrow sector of the circle. Slices laid with alternating ends form a “toothed” rectangle.
+Half the circumference — An arc length equal to πr. It becomes the long side of the resulting rectangle.
+Area S — The long side πr times the short side r gives S = πr². The more slices, the more exact the rectangle.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+5,Геометрия,Вписанный угол,inscribed-angle,"На окружности отмечены две точки A и B и подвижная точка P. Угол APB, который виден из точки P, называется вписанным. Двигай P и дугу AB: вписанный угол всегда равен половине центрального угла, опирающегося на ту же дугу.","Центральный угол — Угол с вершиной в центре окружности; его стороны идут к концам дуги.
+Вписанный угол — Угол с вершиной на самой окружности, стороны которого проходят через концы дуги.
+Дуга AB — Часть окружности между точками A и B. Её величина в градусах равна центральному углу.
+Теорема — Вписанный угол = ½ центрального угла на той же дуге, поэтому все вписанные углы на одну дугу равны.",612,Two points A and B and a movable point P are marked on a circle. The angle APB seen from P is called an inscribed angle. Move P and the arc AB: the inscribed angle is always half the central angle on the same arc.,"Central angle — An angle whose vertex is at the centre of the circle; its sides run to the ends of the arc.
+Inscribed angle — An angle whose vertex is on the circle itself and whose sides pass through the ends of the arc.
+Arc AB — The part of the circle between A and B. Its size in degrees equals the central angle.
+Theorem — The inscribed angle = ½ of the central angle on the same arc, so all inscribed angles on one arc are equal.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+6,Геометрия,Прямая Эйлера,euler-line,"Треугольник можно тянуть за вершину C. В нём отмечены три замечательные точки, и, как бы ты ни двигал вершину, они лежат на одной прямой — прямой Эйлера (кроме случая, когда все три точки совпадают).","Медианы, точка M — Медиана соединяет вершину с серединой противоположной стороны. Три медианы пересекаются в центре тяжести M.
+Высоты, точка H — Высота — перпендикуляр из вершины к противоположной стороне. Их пересечение H называется ортоцентром.
+Центр описанной окружности, точка O — Точка, равноудалённая от всех трёх вершин; лежит на пересечении серединных перпендикуляров.
+Прямая Эйлера — Прямая через O, M и H. Точка M делит отрезок OH в отношении 1 : 2, считая от O.",671,"You can drag vertex C of the triangle. Three remarkable points are marked, and however you move the vertex they stay on one line, Euler’s line (except when all three points coincide).","Medians, point M — A median joins a vertex to the midpoint of the opposite side. The three medians meet at the centroid M.
+Altitudes, point H — An altitude is a perpendicular from a vertex to the opposite side. Their meeting point H is the orthocentre.
+Circumcentre, point O — The point equally distant from all three vertices, on the crossing of the perpendicular bisectors.
+Euler line — The line through O, M and H. M divides the segment OH in the ratio 1 : 2 counted from O.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+7,Физика,I · Инерция,inertia,"Тело скользит по поверхности с трением. Без внешней силы оно не останавливается мгновенно, а постепенно теряет скорость только из-за трения. Если бы трения не было, тело двигалось бы с той же скоростью бесконечно. Это и есть первый закон Ньютона.","Инерция — Свойство тела сохранять скорость, пока на него не подействует сила.
+Начальная скорость v₀ — Скорость тела в начале, в метрах в секунду.
+Трение μ — Коэффициент трения: чем он больше, тем сильнее поверхность тормозит тело. Сила трения равна μ·m·g.
+Масса m — Мера инертности: чем она больше, тем труднее изменить скорость тела. Сама по себе масса не меняет путь торможения при трении: ускорение торможения a = μ·g.",667,A body slides over a surface with friction. With no outside push it does not stop instantly; it gradually loses speed only because of friction. With no friction it would keep moving at the same speed forever. That is Newton’s first law.,"Inertia — The property of a body to keep its velocity until a force acts on it.
+Initial speed v₀ — The body’s speed at the start, in metres per second.
+Friction μ — The coefficient of friction: the larger it is, the more the surface slows the body. The friction force equals μ·m·g.
+Mass m — A measure of inertia: the larger it is, the harder it is to change the body’s velocity. Mass alone does not change the stopping distance with friction: the deceleration is a = μ·g.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+8,Физика,II · F = ma,newton-2,"К телу приложена сила, и оно разгоняется. Увеличь силу, и ускорение вырастет; увеличь массу, и ускорение упадёт. Трение вычитается из силы, поэтому разгоняет тело только то, что осталось. Это второй закон Ньютона.","Сила F — Мера воздействия на тело, в ньютонах (Н). 1 Н разгоняет 1 кг на 1 м/с² за каждую секунду.
+Масса m — Сколько вещества в теле и насколько оно инертно, в килограммах.
+Ускорение a — Как быстро меняется скорость, в м/с². По закону a = (F − трение) / m.
+Трение — Сила, направленная против движения: μ·m·g. Если приложенная сила меньше неё, тело не сдвинется.",574,"A force is applied to a body and it speeds up. Increase the force and the acceleration grows; increase the mass and it drops. Friction is subtracted from the force, so only what is left accelerates the body. This is Newton’s second law.","Force F — A measure of the push on a body, in newtons (N). 1 N accelerates 1 kg by 1 m/s² every second.
+Mass m — How much matter the body has and how inert it is, in kilograms.
+Acceleration a — How quickly the velocity changes, in m/s². By the law a = (F − friction) / m.
+Friction — A force directed against the motion: μ·m·g. If the applied force is smaller, the body does not move.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+9,Физика,III · Пара сил,newton-3,"Два тела отталкиваются друг от друга. Силы, с которыми они действуют друг на друга, всегда равны по величине и противоположны по направлению. Но скорости получаются разные: лёгкое тело разгоняется сильнее тяжёлого. Это третий закон Ньютона.","Пара сил (действие и противодействие) — Если одно тело давит на другое с силой F, то второе давит на первое с такой же силой F в обратную сторону. Силы приложены к разным телам.
+Масса левого и правого тела — Чем тело тяжелее, тем меньше его ускорение при той же силе: a = F / m.
+Скорость броска u — Скорость, с которой тела расходятся друг относительно друга.
+Импульс — Произведение массы на скорость, m·v. Суммарный импульс пары не меняется: после разлёта импульсы тел равны и противоположны.",733,Two bodies push each other apart. The forces they exert on each other are always equal in size and opposite in direction. But the speeds differ: the lighter body speeds up more than the heavier one. This is Newton’s third law.,"Force pair (action and reaction) — If one body pushes another with force F, the second pushes the first with the same force F in the opposite direction. The forces act on different bodies.
+Mass of the left and right body — The heavier a body, the smaller its acceleration under the same force: a = F / m.
+Throw speed u — The speed at which the bodies move apart relative to each other.
+Momentum — Mass times velocity, m·v. The total momentum of the pair does not change: after separating the bodies’ momenta are equal and opposite.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+10,Физика,Бросок под углом,projectile,"Тело брошено под углом к горизонту. По горизонтали оно летит равномерно, а по вертикали — ускоряется вниз силой тяжести, поэтому траектория — парабола. Цель на земле можно поразить, подобрав скорость и угол.","Начальная скорость v — С какой скоростью тело покинуло точку броска.
+Угол броска α — Угол между направлением броска и горизонтом. Дальше всего (без сопротивления воздуха) тело летит при 45°.
+Составляющие скорости — Горизонтальная vₓ = v·cos α не меняется. Вертикальная v_y = v·sin α уменьшается на g каждую секунду, где g ≈ 9,8 м/с².
+Дальность и высота — Дальность L = v²·sin 2α / g. Наибольшая высота H = v²·sin²α / 2g.
+Мишень — Точка на земле, в которую нужно попасть.",677,"A body is thrown at an angle to the horizontal. Horizontally it moves uniformly, vertically gravity pulls it downward, so the path is a parabola. A target on the ground can be hit by choosing the speed and angle.","Initial speed v — The speed at which the body left the launch point.
+Launch angle α — The angle between the throw direction and the horizontal. Without air resistance the body goes farthest at 45°.
+Velocity components — The horizontal vₓ = v·cos α stays constant. The vertical v_y = v·sin α decreases by g every second, where g ≈ 9.8 m/s².
+Range and height — Range L = v²·sin 2α / g. Maximum height H = v²·sin²α / 2g.
+Target — A point on the ground that has to be hit.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+11,Физика,Маятник,pendulum,"Груз на нити качается взад и вперёд. В высшей точке он на мгновение останавливается и вся энергия — это энергия высоты. В нижней точке скорость наибольшая, и энергия переходит в энергию движения. Сумма двух энергий остаётся одной и той же.","Длина нити L — Расстояние от точки подвеса до центра груза. От неё зависит период.
+Период T — Время одного полного качания. Для малых углов T = 2π√(L/g), и масса груза на него не влияет.
+Начальный угол — Угол, на который отклонили груз. При больших углах период становится чуть длиннее.
+Потенциальная энергия — Энергия высоты, m·g·h. Наибольшая в крайних точках.
+Кинетическая энергия — Энергия движения, ½·m·v². Наибольшая в нижней точке.",677,A weight on a string swings back and forth. At the top it stops for an instant and all its energy is height energy. At the bottom the speed is greatest and the energy has turned into motion energy. The sum of the two stays the same.,"String length L — The distance from the pivot to the centre of the weight. The period depends on it.
+Period T — The time of one full swing. For small angles T = 2π√(L/g), and the mass does not affect it.
+Initial angle — The angle by which the weight was pulled aside. At large angles the period becomes slightly longer.
+Potential energy — Height energy, m·g·h. Greatest at the end points.
+Kinetic energy — Motion energy, ½·m·v². Greatest at the bottom.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+12,Физика,Столкновения,collisions,"Два шара сталкиваются на ровной поверхности. До и после удара можно сравнить их скорости. Сумма импульсов сохраняется всегда, а энергия движения — только если удар упругий (шары отскакивают, ничего не нагревая).","Масса m₁ и m₂ — Массы первого и второго шара. Лёгкий шар отскакивает от тяжёлого сильнее.
+Скорость v — Скорость первого шара перед ударом; второй сначала стоит.
+Импульс p = m·v — Сохраняется при любом ударе: m₁v₁ + m₂v₂ до удара равно такой же сумме после него.
+Упругий удар — Сохраняется и импульс, и кинетическая энергия, ½·m·v². Шары разлетаются.",560,"Two balls collide on a level surface. You can compare their speeds before and after the impact. The sum of momenta is always conserved, while motion energy is conserved only if the collision is elastic (the balls bounce without heating anything).","Mass m₁ and m₂ — The masses of the first and second ball. A light ball bounces back from a heavy one more strongly.
+Speed v — The first ball’s speed before the impact; the second is at rest at first.
+Momentum p = m·v — Conserved in any collision: m₁v₁ + m₂v₂ before equals the same sum after.
+Elastic collision — Both momentum and kinetic energy, ½·m·v², are conserved. The balls fly apart.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+13,Физика,Две щели,double-slit,"Волна света проходит через две узкие щели и попадает на экран. За каждой щелью волна расходится, обе волны накладываются, и на экране возникают светлые и тёмные полосы. Это интерференция, доказательство того, что свет — волна.","Длина волны λ — Расстояние между соседними гребнями волны, здесь в нанометрах (нм). У красного света около 650 нм, у фиолетового около 400 нм.
+Расстояние между щелями d — Чем оно меньше, тем шире разбегаются полосы.
+Ширина щели — Определяет, насколько яркие полосы и сколько их видно.
+Расстояние до экрана L — Чем дальше экран, тем шире полосы.
+Интерференция — Сложение волн: если гребни совпадают, получается светлая полоса, если гребень приходится на впадину — тёмная. Шаг полос Δy = λ·L / d.",720,"A light wave passes through two narrow slits and falls on a screen. Behind each slit the wave spreads, the two waves overlap, and bright and dark stripes appear on the screen. This is interference, proof that light is a wave.","Wavelength λ — The distance between neighbouring crests, here in nanometres (nm). Red light is about 650 nm, violet about 400 nm.
+Slit separation d — The smaller it is, the wider the fringes spread.
+Slit width — Determines how bright the fringes are and how many are visible.
+Screen distance L — The farther the screen, the wider the fringes.
+Interference — Adding of waves: where crests coincide there is a bright fringe, where a crest meets a trough, a dark one. The fringe spacing is Δy = λ·L / d.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+14,Физика,Волны,waves,"Две волны складываются в одну. Если их горбы совпадают, получается более высокая волна; если горб одной приходится на впадину другой, они гасят друг друга. Третья линия — результат сложения.","Амплитуда A — Высота горба волны, наибольшее отклонение от середины.
+Сдвиг по фазе φ — На какую часть периода вторая волна смещена относительно первой, в градусах. 0° — волны в такт, 180° — в противофазе.
+Сумма волн — В каждой точке отклонения просто складываются. Это принцип суперпозиции.
+Усиление и гашение — При φ = 0° амплитуда суммы A₁ + A₂, при φ = 180° — |A₁ − A₂|.",563,"Two waves add up into one. Where their crests coincide the result is a taller wave; where a crest of one meets a trough of the other, they cancel. The third line is the result of the addition.","Amplitude A — The height of a wave crest, the greatest displacement from the middle.
+Phase shift φ — By what part of a period the second wave is displaced relative to the first, in degrees. 0° means in step, 180° means in antiphase.
+Sum of waves — At every point the displacements simply add. This is the superposition principle.
+Reinforcement and cancelling — At φ = 0° the amplitude of the sum is A₁ + A₂, at φ = 180° it is |A₁ − A₂|.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+15,Физика,Свет,light,"Луч света падает на границу воздуха и воды. Часть света отражается, часть уходит в воду и меняет направление: это преломление. Меняя угол и показатель преломления, ты видишь, как ведут себя лучи.","Угол падения α — Угол между падающим лучом и перпендикуляром (нормалью) к поверхности.
+Закон отражения — Отражённый луч уходит под тем же углом к нормали, что и падающий.
+Показатель преломления n — Во сколько раз свет медленнее в среде, чем в пустоте. У воды около 1,33, у стекла около 1,5.
+Закон Снеллиуса — sin α = n·sin β, где β — угол преломлённого луча. В более плотной среде луч приближается к нормали.",603,"A light ray hits the boundary between air and water. Part of the light is reflected, part goes into the water and changes direction: this is refraction. By changing the angle and the refractive index you see how the rays behave.","Angle of incidence α — The angle between the incoming ray and the perpendicular (normal) to the surface.
+Law of reflection — The reflected ray leaves at the same angle to the normal as the incoming one.
+Refractive index n — How many times slower light travels in a medium than in a vacuum. Water is about 1.33, glass about 1.5.
+Snell’s law — sin α = n·sin β, where β is the angle of the refracted ray. In a denser medium the ray bends toward the normal.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+16,Физика,Цепь и лампа,circuit,"Батарея гонит заряды по проводам через лампу. Чем больше напряжение, тем быстрее движутся заряды; чем больше сопротивление лампы, тем медленнее. По скорости зарядов видно силу тока, а закон Ома связывает все три величины.","Напряжение U — Сколько энергии батарея сообщает каждому заряду, в вольтах (В).
+Сопротивление R — Насколько лампа мешает току, в омах (Ом).
+Сила тока I — Сколько заряда проходит через сечение провода за секунду, в амперах (А).
+Закон Ома — I = U / R. Если напряжение вырастет вдвое, ток вырастет вдвое; если вдвое вырастет сопротивление, ток упадёт вдвое.
+Мощность — P = U·I, в ваттах (Вт): сколько энергии лампа отдаёт в секунду светом и теплом.",665,"A battery drives charges along wires through a lamp. The larger the voltage, the faster the charges move; the larger the lamp’s resistance, the slower. The speed of the charges shows the current, and Ohm’s law links all three quantities.","Voltage U — How much energy the battery gives each charge, in volts (V).
+Resistance R — How much the lamp hinders the current, in ohms (Ω).
+Current I — How much charge passes through a wire’s cross-section per second, in amperes (A).
+Ohm’s law — I = U / R. Double the voltage and the current doubles; double the resistance and the current halves.
+Power — P = U·I, in watts (W): how much energy per second the lamp gives off as light and heat.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+17,Физика,I · Эллипсы,ellipses,"Планета обращается вокруг Солнца по эллипсу, а Солнце стоит не в центре, а в одном из двух фокусов. Меняя вытянутость орбиты, ты видишь, как планета то приближается к Солнцу, то удаляется. Это первый закон Кеплера.","Вытянутость e — Эксцентриситет орбиты: 0 — круг, ближе к 1 — длинный узкий эллипс.
+Большая полуось a — Половина самого длинного размера эллипса, в астрономических единицах (а. е.). 1 а. е. — расстояние от Земли до Солнца, около 150 млн км.
+Фокус — Особая точка внутри эллипса: сумма расстояний от любой точки орбиты до двух фокусов одна и та же, r₁ + r₂ = 2a.
+Перигелий и афелий — Ближайшая к Солнцу точка орбиты a(1 − e) и самая далёкая a(1 + e).",661,"A planet orbits the Sun along an ellipse, and the Sun stands not at the centre but at one of the two foci. By changing the elongation of the orbit you see the planet come nearer to and move away from the Sun. This is Kepler’s first law.","Elongation e — The eccentricity of the orbit: 0 is a circle, closer to 1 a long narrow ellipse.
+Semi-major axis a — Half of the longest size of the ellipse, in astronomical units (AU). 1 AU is the Earth–Sun distance, about 150 million km.
+Focus — A special point inside the ellipse: the sum of distances from any point of the orbit to the two foci is the same, r₁ + r₂ = 2a.
+Perihelion and aphelion — The point of the orbit nearest the Sun, a(1 − e), and the farthest, a(1 + e).","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+18,Физика,II · Площади,areas,"Радиус, проведённый от Солнца к планете, за равные времена заметает равные площади. Поэтому у Солнца планета летит быстро, а вдали от него медленно. Это второй закон Кеплера.","Радиус-вектор — Отрезок от Солнца до планеты. Когда планета движется, он поворачивается и заметает «пирожок».
+Равные площади — Площади двух закрашенных секторов одинаковы, если на каждый ушло одно и то же время.
+Скорость — Вблизи Солнца радиус короткий, поэтому дуга должна быть длиннее, и скорость больше. Вдали наоборот.
+Вытянутость e — Чем больше e, тем сильнее разница в скорости между ближней и дальней точками.",590,The line drawn from the Sun to the planet sweeps equal areas in equal times. So near the Sun the planet moves fast and far from it slowly. This is Kepler’s second law.,"Radius vector — The segment from the Sun to the planet. As the planet moves it turns and sweeps out a “slice”.
+Equal areas — The areas of two shaded sectors are the same if each took the same time.
+Speed — Near the Sun the radius is short, so the arc must be longer, and the speed is higher. Far away it is the opposite.
+Elongation e — The larger e is, the bigger the difference in speed between the near and far points.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+19,Физика,III · Периоды,periods,"Чем дальше планета от Солнца, тем дольше длится её год. Закон связывает размер орбиты и время одного оборота: квадрат периода пропорционален кубу большой полуоси. За единицу взяты Земля: 1 а. е. и 1 год.","Орбита второй планеты a — Размер орбиты в астрономических единицах. Земля имеет a = 1.
+Период T — Время одного оборота вокруг Солнца, в земных годах.
+Третий закон Кеплера — T² = a³. Если a = 4 а. е., то T = 8 лет.
+Астрономическая единица — Среднее расстояние от Земли до Солнца, около 150 млн км.",499,"The farther a planet is from the Sun, the longer its year. The law links the size of the orbit with the time of one revolution: the square of the period is proportional to the cube of the semi-major axis. The Earth is the unit: 1 AU and 1 year.","Second planet’s orbit a — The orbit size in astronomical units. The Earth has a = 1.
+Period T — The time of one revolution around the Sun, in Earth years.
+Kepler’s third law — T² = a³. If a = 4 AU then T = 8 years.
+Astronomical unit — The mean Earth–Sun distance, about 150 million km.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+20,Физика,Чёрная дыра,black-hole,"Лучи света пролетают рядом с чёрной дырой. Её притяжение так сильно искривляет пространство, что лучи отклоняются, а те, что подошли слишком близко, не уходят совсем. Меняя массу и прицел луча, ты видишь, какие пути возможны.","Масса дыры — Выражена в массах Солнца. Чем больше масса, тем больше радиус горизонта.
+Горизонт событий — Граница, из-под которой не выходит даже свет. Его радиус rₛ = 2GM/c², у Солнечной массы около 3 км.
+Сфера фотонов — Окружность радиусом 1,5 rₛ, на которой луч может ходить по кругу (неустойчиво).
+Прицел луча — Расстояние от дыры до линии, вдоль которой луч летел бы без притяжения. В сцене оно в радиусах горизонта.",645,"Light rays pass close to a black hole. Its gravity bends space so strongly that rays deflect, and those that come too close do not escape at all. By changing the mass and the ray’s aim you see which paths are possible.","Hole mass — Given in solar masses. The larger the mass, the larger the horizon radius.
+Event horizon — The boundary from which even light does not escape. Its radius rₛ = 2GM/c² is about 3 km for one solar mass.
+Photon sphere — A circle of radius 1.5 rₛ on which a ray can orbit (unstably).
+Ray aim — The distance from the hole to the line along which the ray would fly without gravity. In the scene it is in horizon radii.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+21,Физика,Пушка Ньютона,cannon,"Представь пушку на очень высокой горе. Чем быстрее выстрел, тем дальше падает ядро. Если скорость достаточна, ядро облетает планету и не падает: так появился спутник. Это мысленный опыт Ньютона.","Круговая скорость — Скорость, при которой тело движется по круговой орбите у поверхности планеты. Для Земли около 7,9 км/с.
+Доля круговой — Ползунок задаёт скорость как долю от круговой. Меньше 1 — ядро упадёт, ровно 1 — круг, больше 1 — эллипс.
+Притяжение — Сила, которая всё время тянет ядро к планете и искривляет его путь.
+Вторая космическая скорость — Если скорость больше круговой в √2 раза (≈ 11,2 км/с у Земли), тело уйдёт от планеты навсегда.",645,"Imagine a cannon on a very high mountain. The faster the shot, the farther the ball lands. If the speed is high enough, the ball goes round the planet and does not fall: that is how a satellite arises. This is Newton’s thought experiment.","Circular speed — The speed at which a body moves on a circular orbit just above the planet’s surface. For the Earth it is about 7.9 km/s.
+Fraction of circular — The slider sets the speed as a fraction of the circular one. Below 1 the ball falls, exactly 1 gives a circle, above 1 an ellipse.
+Gravity — The force that keeps pulling the ball to the planet and bends its path.
+Escape velocity — If the speed is √2 times the circular one (≈ 11.2 km/s at Earth), the body leaves the planet for good.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+22,Геометрия,I.1 · Треугольник,euclid-1,"Евклид строит равносторонний треугольник на заданном отрезке, пользуясь только циркулем и линейкой. Две окружности одного радиуса пересекаются, и точка пересечения даёт третью вершину. Всё доказательство вытекает из того, что радиусы одной окружности равны.","Отрезок a — Заданная сторона, с которой начинается построение.
+Окружности радиуса a — Одна с центром в левом конце отрезка, другая в правом. Они проходят друг через друга.
+Новые стороны — Отрезки от концов a до точки пересечения. Каждый — радиус окружности, значит, равен a.
+Равносторонний треугольник — Треугольник, у которого все три стороны равны; все углы в нём по 60°.",630,"Euclid builds an equilateral triangle on a given segment using only a compass and a straightedge. Two circles of equal radius intersect, and the crossing point gives the third vertex. The whole proof follows from the fact that radii of one circle are equal.","Segment a — The given side the construction starts from.
+Circles of radius a — One centred on the left end of the segment, the other on the right. Each passes through the other’s centre.
+New sides — The segments from the ends of a to the crossing point. Each is a radius of a circle, hence equal to a.
+Equilateral triangle — A triangle with all three sides equal; all its angles are 60°.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+23,Геометрия,I.32 · Сумма углов,angle-sum,"Сумма углов любого треугольника равна 180°. Евклид доказывает это, проводя через вершину прямую, параллельную противоположной стороне: углы у вершины оказываются равны углам треугольника, и вместе они составляют развёрнутый угол.","Углы α, β, γ — Три угла треугольника. Ты задаёшь два, третий находится сам: γ = 180° − α − β.
+Параллельная прямая — Прямая через вершину, не пересекающая противоположную сторону. Накрест лежащие углы при ней равны.
+Развёрнутый угол — Угол в 180°, то есть прямая линия. Три угла треугольника как раз заполняют его.",542,"The angles of any triangle add up to 180°. Euclid proves this by drawing through a vertex a line parallel to the opposite side: the angles at the vertex turn out equal to the angles of the triangle, and together they make a straight angle.","Angles α, β, γ — The three angles of the triangle. You set two, the third is found automatically: γ = 180° − α − β.
+Parallel line — A line through a vertex that never meets the opposite side. Alternate angles at it are equal.
+Straight angle — An angle of 180°, that is, a straight line. The three angles of the triangle exactly fill it.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+24,Геометрия,I.47 · Пифагор,pythagoras,"На сторонах прямоугольного треугольника построены квадраты. Площадь квадрата на гипотенузе равна сумме площадей квадратов на катетах. Тяни катеты и проверяй, что равенство сохраняется при любых размерах.","Катеты a и b — Две стороны, образующие прямой угол.
+Гипотенуза c — Сторона напротив прямого угла, самая длинная в треугольнике.
+Квадрат на стороне — Квадрат, у которого сторона равна этой стороне. Его площадь: a², b² или c².
+Теорема Пифагора — a² + b² = c². Например, при 3 и 4 гипотенуза 5: 9 + 16 = 25.",507,Squares are built on the sides of a right triangle. The area of the square on the hypotenuse equals the sum of the areas of the squares on the legs. Drag the legs and check that the equality holds at any size.,"Legs a and b — The two sides forming the right angle.
+Hypotenuse c — The side opposite the right angle, the longest in the triangle.
+Square on a side — A square whose side equals that side. Its area is a², b² or c².
+Pythagorean theorem — a² + b² = c². For example, with legs 3 and 4 the hypotenuse is 5: 9 + 16 = 25.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+25,Математика,Плавание тел,buoyancy,"Тело погружено в жидкость. Вниз его тянет вес, вверх выталкивает сила Архимеда. Если вес больше выталкивающей силы, тело тонет; если меньше — всплывает и плавает, погрузившись лишь частично.","Плотность — Масса одного кубометра вещества, кг/м³. У воды около 1000 кг/м³.
+Вес тела — P = ρ_тела·V·g — сила, с которой тело тянет вниз.
+Сила Архимеда — F = ρ_жидкости·V_погруженной·g. Равна весу жидкости, вытесненной телом.
+Условие плавания — Тело плавает, если его плотность меньше плотности жидкости. Доля погружённой части равна отношению плотностей.",545,"A body is immersed in a liquid. Its weight pulls it down and the Archimedes force pushes it up. If the weight exceeds the buoyant force the body sinks; if smaller it rises and floats, submerged only partly.","Density — The mass of one cubic metre of a substance, kg/m³. Water is about 1000 kg/m³.
+Body weight — P = ρ_body·V·g, the force with which the body pulls down.
+Archimedes force — F = ρ_liquid·V_submerged·g. Equals the weight of the liquid displaced by the body.
+Condition for floating — A body floats if its density is less than the liquid’s. The submerged fraction equals the ratio of densities.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+26,Математика,Рычаг,lever,"Рычаг уравновешен, когда груз, умноженный на плечо, слева равен тому же произведению справа. Лёгкий груз на длинном плече уравновешивает тяжёлый на коротком. Двигай грузы и смотри, куда склоняется перекладина.","Груз m — Масса, подвешенная к концу рычага, в килограммах.
+Плечо d — Расстояние от точки опоры до груза, в метрах.
+Момент силы — Произведение силы на плечо, M = m·g·d. Рычаг поворачивается в сторону большего момента.
+Равновесие — m₁·d₁ = m₂·d₂. Тогда перекладина стоит горизонтально.",492,A lever is balanced when the weight times its arm on the left equals the same product on the right. A light weight on a long arm balances a heavy one on a short arm. Move the weights and watch which way the beam tips.,"Weight m — The mass hung from the end of the lever, in kilograms.
+Arm d — The distance from the pivot to the weight, in metres.
+Moment of force — Force times arm, M = m·g·d. The lever turns toward the larger moment.
+Balance — m₁·d₁ = m₂·d₂. Then the beam stays horizontal.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+27,Математика,Число π,pi,"Окружность зажата между двумя многоугольниками: один вписан внутрь, другой описан снаружи. Периметр вписанного меньше длины окружности, описанного — больше. При каждом удвоении числа сторон они сближаются, и π оказывается зажато между ними.","Вписанный многоугольник — Все его вершины лежат на окружности. Его периметр, делённый на диаметр, меньше π.
+Описанный многоугольник — Все стороны касаются окружности. Его периметр, делённый на диаметр, больше π.
+Удвоение сторон — Из 6 сторон получается 12, затем 24, 48, 96. Архимед дошёл до 96 и получил 3 10/71 < π < 3 1/7.
+π — Отношение длины окружности к диаметру, около 3,14159.",623,"The circle is squeezed between two polygons: one inside, one outside. The perimeter of the inner one is less than the circumference, that of the outer one more. With each doubling of the number of sides they come closer and π is trapped between them.","Inscribed polygon — All its vertices lie on the circle. Its perimeter divided by the diameter is less than π.
+Circumscribed polygon — All its sides touch the circle. Its perimeter divided by the diameter is more than π.
+Doubling the sides — 6 sides become 12, then 24, 48, 96. Archimedes reached 96 and got 3 10/71 < π < 3 1/7.
+π — The ratio of a circle’s circumference to its diameter, about 3.14159.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+28,Математика,Шар и цилиндр,sphere,"Шар вписан в цилиндр, и рядом стоит двойной конус. На любой высоте площадь среза шара вместе со срезом конуса равна площади среза цилиндра. Отсюда следует, что объём шара равен ⅔ объёма описанного цилиндра.","Радиус R — Радиус шара; цилиндр имеет тот же радиус и высоту 2R.
+Высота среза — Положение плоскости, которая режет все три тела параллельно основанию.
+Принцип Кавальери — Если площади срезов двух тел на каждой высоте равны, то равны и объёмы.
+Объём шара — V = 4/3·πR³, и это ровно ⅔ объёма цилиндра 2πR³.",510,"A sphere is inscribed in a cylinder, with a double cone alongside. At any height the area of the sphere’s slice together with the cone’s slice equals the area of the cylinder’s slice. From this the sphere’s volume is ⅔ of the circumscribed cylinder’s.","Radius R — The sphere’s radius; the cylinder has the same radius and height 2R.
+Slice height — The position of a plane cutting all three bodies parallel to the base.
+Cavalieri’s principle — If the slice areas of two bodies are equal at every height, their volumes are equal.
+Sphere volume — V = 4/3·πR³, which is exactly ⅔ of the cylinder’s 2πR³.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+29,Математика,Метод: парабола,parabola,"Архимед находит площадь сегмента параболы, мысленно взвешивая его на рычаге. Сегмент разрезан на тонкие полоски, и каждую «подвешивают» на другое плечо, пока их суммарный момент не уравновесит известный треугольник.","Сегмент параболы — Фигура, отсечённая от параболы прямой AC.
+Треугольник AFC — Вспомогательный треугольник с известной площадью; площадь сегмента сравнивается с ним.
+Полоски — Тонкие вертикальные срезы. Чем их больше, тем точнее суммирование.
+Результат — Площадь сегмента равна ⁴⁄₃ площади вписанного треугольника с той же основой и высотой.",556,Archimedes finds the area of a parabolic segment by mentally weighing it on a lever. The segment is cut into thin strips and each is “hung” on the other arm until their combined moment balances a known triangle.,"Parabola segment — The figure cut off from a parabola by the line AC.
+Triangle AFC — An auxiliary triangle of known area; the segment’s area is compared with it.
+Strips — Thin vertical slices. The more there are, the more exact the summation.
+Result — The area of the segment is ⁴⁄₃ of the area of the inscribed triangle with the same base and height.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+30,Математика,Монохорд,monochord,"Одна натянутая струна делится подвижной опорой на части. Чем короче звучащая часть, тем выше звук. Простые отношения длин дают приятные созвучия: этим Пифагор связал музыку с числами.","Длина струны — Здесь вся струна разделена на 12 частей, а второй звучит укороченная часть.
+Высота звука — Частота колебаний: чем короче струна, тем она выше. Частота обратно пропорциональна длине.
+Октава — Длины относятся как 2 : 1, частота второй струны вдвое выше.
+Квинта и кварта — Отношения 3 : 2 и 4 : 3. Именно такие простые дроби и звучат гармонично.",540,"A single stretched string is divided by a movable bridge. The shorter the sounding part, the higher the note. Simple length ratios give pleasant chords: this is how Pythagoras tied music to numbers.","String length — Here the whole string is divided into 12 parts, and the second one sounds the shortened part.
+Pitch — The vibration frequency: the shorter the string, the higher it is. Frequency is inversely proportional to length.
+Octave — Lengths in the ratio 2 : 1, the second string’s frequency is twice as high.
+Fifth and fourth — Ratios 3 : 2 and 4 : 3. It is exactly such simple fractions that sound harmonious.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+31,Математика,Фигурные числа,figurate,"Точки выкладываются уголками: 1, потом 3, потом 5. Каждый новый уголок добавляет следующее нечётное число точек, и вместе они всегда образуют квадрат. Получается, что сумма первых n нечётных чисел равна n².","Нечётные числа — 1, 3, 5, 7, 9… Каждое следующее на 2 больше предыдущего.
+Уголок (гномон) — Г-образная полоска точек, которую пристраивают к квадрату, чтобы получить следующий квадрат.
+Квадратное число — Число точек в квадрате n × n, то есть n². Это 1, 4, 9, 16, 25…
+Закон — 1 + 3 + 5 + … + (2n − 1) = n².",511,"Dots are laid out in corners: 1, then 3, then 5. Each new corner adds the next odd number of dots, and together they always form a square. So the sum of the first n odd numbers equals n².","Odd numbers — 1, 3, 5, 7, 9… Each is 2 more than the previous one.
+Corner (gnomon) — An L-shaped strip of dots that is added to a square to make the next square.
+Square number — The number of dots in an n × n square, that is n². These are 1, 4, 9, 16, 25…
+The law — 1 + 3 + 5 + … + (2n − 1) = n².","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+32,Математика,Дерево,tree,"Дерево рисуется само: на вершине каждой ветки строятся две новые, и так этаж за этажом. Квадраты на ветках показывают, как работает теорема Пифагора: площади двух маленьких квадратов вместе дают площадь большого. Угол задаёт, куда отклоняются ветки.","Этаж — Один уровень ветвления. Чем их больше, тем гуще дерево.
+Угол треугольника — Угол между двумя новыми ветками; при 45° ветки симметричны и треугольник равнобедренный.
+Квадраты — Каждая ветка — сторона квадрата. На гипотенузе большой квадрат, на катетах два меньших, и площади складываются: a² + b² = c².
+Самоподобие — Каждая ветка выглядит как маленькое дерево. Фигуры с таким свойством называют фракталами.",661,"The tree draws itself: at the tip of each branch two new ones grow, level by level. The squares on the branches show how the Pythagorean theorem works: the areas of the two small squares together make the area of the big one. The angle sets where the branches lean.","Level — One level of branching. The more levels, the denser the tree.
+Triangle angle — The angle between the two new branches; at 45° the branches are symmetric and the triangle is isosceles.
+Squares — Each branch is a side of a square. The big square sits on the hypotenuse and two smaller ones on the legs, and the areas add up: a² + b² = c².
+Self-similarity — Each branch looks like a small tree. Shapes with this property are called fractals.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+33,Математика,Тригонометрический круг,unit-circle,"Точка бегает по окружности радиусом 1, а её тень падает на оси. Высота точки — это синус угла, а расстояние до вертикальной оси — косинус. Меняя угол, ты видишь, как они плавно меняются от −1 до 1.","Угол θ — Поворот радиуса от горизонтальной оси, в градусах. Полный оборот — 360°.
+Синус sin θ — Высота точки над горизонтальной осью. На круге радиуса 1 лежит между −1 и 1.
+Косинус cos θ — Горизонтальная координата точки: расстояние от вертикальной оси.
+Основное тождество — sin²θ + cos²θ = 1: это теорема Пифагора для треугольника в круге.",537,"A point runs around a circle of radius 1 and its shadow falls on the axes. The point’s height is the sine of the angle, and its distance from the vertical axis is the cosine. As you change the angle you see them vary smoothly between −1 and 1.","Angle θ — The turn of the radius from the horizontal axis, in degrees. A full turn is 360°.
+Sine sin θ — The height of the point above the horizontal axis. On a circle of radius 1 it lies between −1 and 1.
+Cosine cos θ — The point’s horizontal coordinate: its distance from the vertical axis.
+Basic identity — sin²θ + cos²θ = 1: this is the Pythagorean theorem for the triangle in the circle.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+34,Математика,Производная,derivative,"На кривой отмечена точка, и через неё проведена касательная — прямая, которая лишь касается кривой. Наклон касательной — это производная в этой точке. Ниже рисуется график наклона f′(x): там, где холм поднимается, он положителен, на вершине равен нулю.","Функция f(x) — Правило, которое каждому x ставит в соответствие высоту кривой.
+Касательная — Прямая, которая в данной точке повторяет направление кривой.
+Производная f′(x) — Скорость изменения функции, то есть наклон касательной: насколько вверх уходит кривая при шаге вправо на единицу.
+Экстремум — Вершина или дно: там касательная горизонтальна, а производная равна нулю.",625,"A point is marked on the curve and a tangent drawn through it, a line that just touches the curve. The slope of the tangent is the derivative at that point. Below, the graph of the slope f′(x) is drawn: where the hill rises it is positive, at the top it is zero.","Function f(x) — A rule that assigns to every x the height of the curve.
+Tangent — A line that in the given point follows the direction of the curve.
+Derivative f′(x) — The rate of change of the function, that is, the slope of the tangent: how much the curve rises per unit step to the right.
+Extremum — A peak or a trough: there the tangent is horizontal and the derivative is zero.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+35,Математика,Интеграл,integral,"Площадь под кривой приближается тонкими прямоугольниками. Чем их больше, тем меньше зазоров между ними и кривой и тем точнее сумма. В пределе получается точная площадь — интеграл.","Число прямоугольников N — На сколько полосок разделён участок под кривой.
+Кривая y = x²/4 — Функция, площадь под которой считается.
+Недостающая площадь — Разница между настоящей площадью и суммой прямоугольников. Она уменьшается с ростом N.
+Интеграл — Предел суммы площадей прямоугольников при N → ∞. Записывается ∫f(x)dx.",501,"The area under a curve is approximated by thin rectangles. The more there are, the smaller the gaps between them and the curve and the more exact the sum. In the limit you get the exact area: the integral.","Number of rectangles N — Into how many strips the region under the curve is divided.
+Curve y = x²/4 — The function whose area is being computed.
+Missing area — The difference between the true area and the sum of the rectangles. It shrinks as N grows.
+Integral — The limit of the sum of the rectangles’ areas as N → ∞. It is written ∫f(x)dx.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+36,Математика,Ряды Фурье,fourier,"Любую повторяющуюся волну можно сложить из простых синусоид. Здесь каждый вращающийся круг — одна синусоида, а точка на последнем круге рисует волну. Чем больше кругов, тем ближе результат к прямоугольной волне.","Гармоника — Синусоида с частотой, кратной основной: 1, 3, 5… Каждая показана как круг.
+Число кругов — Сколько гармоник сложено. Больше кругов — точнее форма, но у скачка остаётся «выброс» (явление Гиббса).
+Прямоугольная волна — Сигнал, который скачком переходит между двумя значениями. Её можно разложить только на нечётные гармоники.
+Ряд Фурье — Сумма гармоник с подобранными амплитудами: 4/π·(sin x + sin 3x / 3 + sin 5x / 5 + …).",643,"Any repeating wave can be built from simple sine waves. Here each rotating circle is one sine wave and a point on the last circle draws the wave. The more circles, the closer the result to a square wave.","Harmonic — A sine wave with a frequency that is a multiple of the base one: 1, 3, 5… Each is shown as a circle.
+Number of circles — How many harmonics are added. More circles give a more exact shape, but an “overshoot” remains at the jump (the Gibbs phenomenon).
+Square wave — A signal that jumps between two values. It can be decomposed only into odd harmonics.
+Fourier series — A sum of harmonics with chosen amplitudes: 4/π·(sin x + sin 3x / 3 + sin 5x / 5 + …).","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+37,Математика,Фибоначчи,fibonacci,"Числа Фибоначчи 1, 1, 2, 3, 5, 8… получаются сложением двух предыдущих. Если по ним строить квадраты со сторонами 1, 1, 2, 3, 5, они складываются в прямоугольник, а дуги в квадратах — в спираль, похожую на раковину.","Число Фибоначчи — Каждое число равно сумме двух предыдущих: 1, 1, 2, 3, 5, 8, 13, 21…
+Квадраты — Сторона каждого квадрата равна очередному числу Фибоначчи; они подходят друг к другу без щелей.
+Спираль — Четверть окружности в каждом квадрате. Получается плавная завитушка, почти золотая спираль.
+Золотое сечение — Отношение соседних чисел стремится к φ ≈ 1,618. Это видно: 21/13 ≈ 1,615.",601,"The Fibonacci numbers 1, 1, 2, 3, 5, 8… come from adding the two previous ones. If squares with sides 1, 1, 2, 3, 5 are built from them, they fit into a rectangle, and quarter-arcs in the squares form a spiral like a shell.","Fibonacci number — Each number is the sum of the two before it: 1, 1, 2, 3, 5, 8, 13, 21…
+Squares — The side of each square equals the next Fibonacci number; they fit together without gaps.
+Spiral — A quarter-circle in each square. You get a smooth curl, almost a golden spiral.
+Golden ratio — The ratio of neighbouring numbers tends to φ ≈ 1.618. You can see it: 21/13 ≈ 1.615.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+38,Математика,Доска Гальтона,galton,"Шарики падают через ряды гвоздиков, на каждом случайно отскакивая вправо или влево. Внизу они собираются в столбики, и столбики образуют «колокол»: чаще всего шарик оказывается посередине, редко — с краю.","Ряд гвоздиков — Один уровень, на котором шарик делает выбор: вправо или влево с вероятностью ½.
+Ожидание по теории — Линия, показывающая, сколько шариков в каждом столбике должно быть по формуле (биномиальное распределение).
+Колокол — Форма распределения: много в середине, мало по краям. Её называют нормальным распределением.
+Закон больших чисел — Чем больше шариков, тем ближе реальные столбики к теоретической линии.",624,"Balls fall through rows of pegs, bouncing randomly left or right at each one. At the bottom they gather in bins, and the bins form a “bell”: a ball most often ends up in the middle and rarely at the edge.","Row of pegs — One level where the ball makes a choice: right or left with probability ½.
+Expectation from theory — A line showing how many balls each bin should hold by the formula (binomial distribution).
+Bell — The shape of the distribution: many in the middle, few at the edges. It is called the normal distribution.
+Law of large numbers — The more balls, the closer the real bins are to the theoretical line.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+39,Математика,Снежинка Коха,koch,"Начинается с треугольника. На каждом шаге середину каждой стороны заменяют маленьким «зубцом» из треугольника. Граница становится всё более изрезанной, а длина её растёт без предела, хотя площадь остаётся конечной.","Шаг построения n — Сколько раз повторена замена; на нулевом шаге обычный треугольник.
+Длина границы — На каждом шаге умножается на 4/3, поэтому после n шагов она равна (4/3)ⁿ от исходной и стремится к бесконечности.
+Площадь — Растёт, но не превышает 8/5 площади исходного треугольника.
+Фрактал — Фигура, части которой похожи на целое. У снежинки Коха размерность около 1,26.",588,"It starts with a triangle. At each step the middle of every side is replaced by a small triangular “spike”. The boundary becomes more and more jagged, and its length grows without limit while the area stays finite.","Construction step n — How many times the replacement has been repeated; at step zero it is an ordinary triangle.
+Boundary length — At each step it is multiplied by 4/3, so after n steps it is (4/3)ⁿ of the original and tends to infinity.
+Area — Grows but never exceeds 8/5 of the original triangle’s area.
+Fractal — A shape whose parts resemble the whole. The Koch snowflake has a dimension of about 1.26.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+40,Мастерская Леонардо,Мост без гвоздей,bridge,"Мост из брёвен, которые держатся только трением и взаимным упором, без гвоздей и верёвок. Груз давит вниз, берега давят на концы моста, а брёвна расклиниваются друг в друга. Меняй размеры и смотри, при какой нагрузке мост выдержит.","Звено — Одно бревно моста. Чем больше звеньев, тем более пологая дуга.
+Изгиб в стыке θ — Угол, под которым соседние брёвна наклонены друг к другу.
+Распор H — Горизонтальная сила, с которой мост давит на берега. Чем более плоская дуга, тем он больше.
+Пролёт — Расстояние между опорами моста.
+Сцепление μ — Коэффициент трения между мостом и берегом. Если распор превышает μ·N, опора проскальзывает.",627,"A bridge made of logs held only by friction and mutual bracing, with no nails or ropes. The load presses down, the banks press on the ends of the bridge, and the logs wedge into each other. Change the sizes and see at what load the bridge holds.","Segment — One log of the bridge. The more segments, the flatter the arc.
+Joint bend θ — The angle at which neighbouring logs are tilted to each other.
+Thrust H — The horizontal force with which the bridge presses on the banks. The flatter the arc, the larger it is.
+Span — The distance between the supports of the bridge.
+Grip μ — The coefficient of friction between the bridge and the bank. If the thrust exceeds μ·N the support slips.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+41,Мастерская Леонардо,Катапульта,catapult,"Рычаг с камнем взводят на заданный угол и отпускают: энергия взвода превращается в движение камня. Камень вылетает под выбранным углом и летит по дуге. Здесь видно, как угол и масса влияют на скорость вылета.","Взвод рычага α — Угол, на который отведён рычаг перед выстрелом. Чем он больше, тем больше запасённой энергии.
+Масса камня — Чем камень тяжелее, тем меньше скорость вылета при той же энергии.
+Угол вылета — Угол к горизонту, под которым камень покидает рычаг. Для наибольшей дальности это около 45°.
+Скорость вылета — Определяется энергией: v = √(2E/m). Дальнейший полёт — как в теме «Бросок под углом».",610,A lever with a stone is cocked to a given angle and released: the stored energy turns into the stone’s motion. The stone leaves at the chosen angle and flies along an arc. Here you see how the angle and mass affect the launch speed.,"Cocking angle α — The angle through which the arm is pulled back before the shot. The larger it is, the more energy is stored.
+Stone mass — The heavier the stone, the lower the launch speed for the same energy.
+Launch angle — The angle to the horizontal at which the stone leaves the arm. For maximum range it is about 45°.
+Launch speed — Set by the energy: v = √(2E/m). The rest of the flight is as in the “Projectile” topic.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+42,Мастерская Леонардо,Шестерни,gears,"Ведущая шестерня вращает ведомую, а та поднимает груз на верёвке. Число зубьев решает всё: если ведомая больше, она крутится медленнее, но сильнее. Здесь видно, как передача меняет обороты и усилие.","Число зубьев — Зубья двух шестерён входят друг в друга, поэтому за один оборот ведущей проходит столько же зубьев, сколько у ведомой.
+Передаточное число — Отношение зубьев ведомой к ведущей. Обороты ведомой = обороты ведущей / передаточное число.
+Момент (усилие) — Вращающее усилие, в Н·м. Он растёт во столько же раз, во сколько падают обороты (если не считать трения).
+Груз на верёвке — Масса, которую поднимает ведомая шестерня; чем больше момент, тем тяжелее груз можно поднять.",680,A driving gear turns a driven gear that lifts a load on a rope. The number of teeth decides everything: if the driven gear is larger it turns slower but with more force. Here you see how the gearing changes speed and force.,"Number of teeth — The teeth of the two gears mesh, so one turn of the driver passes as many teeth as the driven gear has.
+Gear ratio — The driven gear’s teeth divided by the driver’s. Driven rpm = driver rpm / gear ratio.
+Torque — The turning effort, in N·m. It grows by as many times as the speed drops (ignoring friction).
+Load on the rope — The mass lifted by the driven gear; the larger the torque, the heavier the load that can be lifted.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+43,Мастерская Леонардо,Самоходная тележка,cart,"Тележка Леонардо едет без толчка руками: её двигает закрученная пружина. Завод запасает энергию, колёса её расходуют, а кулачок управляет поворотом. Смотри, как запас пружины превращается в путь.","Завод — Число оборотов, на которое закручена пружина. Каждый оборот добавляет запас энергии.
+Пружина — Упругий элемент: чем сильнее закручена, тем больше энергии отдаст при раскрутке.
+Кулачок — Фигурная деталь, которая при вращении двигает рычаг и поворачивает колёса, задавая траекторию.
+Путь — Расстояние, которое проедет тележка, пока запас энергии не иссякнет; чем она тяжелее, тем короче путь.",593,"Leonardo’s cart moves with no hand pushing: a wound spring drives it. Winding stores energy, the wheels spend it, and a cam controls the turning. Watch how the spring’s reserve turns into distance.","Winding — The number of turns the spring is wound. Each turn adds a store of energy.
+Spring — An elastic element: the more tightly wound, the more energy it releases on unwinding.
+Cam — A shaped part that, as it turns, moves a lever and steers the wheels, setting the path.
+Distance — How far the cart will travel until the energy runs out; the heavier it is, the shorter the distance.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+44,Мастерская Леонардо,Одометр,odometer,"Колесо повозки при каждом обороте подталкивает зубчатое счётное колесо, а оно через определённое число оборотов сбрасывает камешек. По числу камешков узнают пройденный путь. Проскальзывание в грязи вносит ошибку.","Диаметр колеса D — Длина пути за один оборот равна π·D.
+Счётное колесо — Колесо с зубьями; сколько зубьев, столько оборотов повозки приходится на один камешек.
+Камешки — Каждый означает заранее известное расстояние; их число — показание прибора.
+Проскальзывание — Доля оборота, пройденная впустую. Оно занижает показание, потому что колесо вращается, а повозка не едет.",581,"With each turn the cart wheel pushes a toothed counting wheel, which after a set number of turns drops a pebble. The number of pebbles gives the distance travelled. Slipping in mud introduces an error.","Wheel diameter D — The distance covered in one turn equals π·D.
+Counting wheel — A wheel with teeth; as many teeth as there are cart-wheel turns per pebble.
+Pebbles — Each stands for a known distance; their number is the instrument’s reading.
+Slipping — The share of a turn spent in vain. It lowers the reading because the wheel turns while the cart does not move.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+45,Мастерская Леонардо,Парашют,parachute,"Пирамидальный парашют Леонардо тормозится воздухом. Вес тянет вниз, сопротивление воздуха растёт со скоростью, и в какой-то момент они сравниваются: падение становится равномерным. Эта скорость называется установившейся.","Сторона основания — Размер полотна. Чем больше площадь, тем сильнее сопротивление воздуха.
+Масса с парашютом — Чем она больше, тем больше вес и тем выше установившаяся скорость.
+Сопротивление воздуха — Сила, направленная против движения: F = ½·ρ·C·S·v². Растёт с квадратом скорости.
+Установившаяся скорость — v = √(2mg / ρCS): при этой скорости сила сопротивления равна весу.",595,"Leonardo’s pyramid parachute is braked by the air. Weight pulls down, air resistance grows with speed, and at some point they become equal: the fall becomes uniform. That speed is called the terminal speed.","Base side — The size of the canopy. The larger the area, the greater the air resistance.
+Mass with parachute — The greater it is, the greater the weight and the higher the terminal speed.
+Air resistance — A force directed against the motion: F = ½·ρ·C·S·v². It grows with the square of the speed.
+Terminal speed — v = √(2mg / ρCS): at this speed the resistance force equals the weight.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+46,Мастерская Леонардо,Воздушный винт,screw,"Винт Леонардо ввинчивается в воздух, как шуруп. Чтобы человек поднялся, мощность двигателя должна быть не меньше нужной для зависания. Сравни две мощности: если доступной хватает, аппарат взлетит.","Радиус винта — Чем он больше, тем больше воздуха отбрасывает винт и тем меньше мощности нужно на килограмм груза.
+Масса с экипажем — Вес, который нужно удержать. Нужная мощность растёт быстрее массы: пропорционально m^1,5.
+Нужная мощность — Идеальная мощность для зависания: P = √(T³ / 2ρA), где T — сила тяги, A — площадь диска винта.
+Доступная мощность — Что реально может дать мотор или человек, в киловаттах. Человек в среднем даёт около 0,1–0,3 кВт.",650,"Leonardo’s screw bores into the air like a wood screw. For a person to lift off, the engine power must be at least what hovering needs. Compare the two powers: if the available one is enough, the machine will rise.","Rotor radius — The larger it is, the more air the screw throws down and the less power is needed per kilogram.
+Mass with crew — The weight to be held up. The required power grows faster than the mass: in proportion to m^1.5.
+Required power — The ideal power for hovering: P = √(T³ / 2ρA), where T is the thrust and A the area of the rotor disc.
+Available power — What the motor or person can actually give, in kilowatts. A person gives roughly 0.1–0.3 kW on average.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+47,Мастерская Леонардо,Крылья,wings,"Орнитоптер Леонардо машет крыльями. Подъёмная сила растёт с размахом и частотой, но человек может дать лишь ограниченную мощность. Сравни подъёмную силу с весом и посмотри, хватает ли мышц.","Размах крыльев — Расстояние от кончика до кончика. Чем он больше, тем больше площадь и подъёмная сила.
+Взмахов в секунду — Частота взмахов, в герцах (Гц). С ростом частоты растёт и подъёмная сила, и затраты мощности.
+Подъёмная сила — Сила, направленная вверх; чтобы лететь, она должна быть не меньше веса.
+Мощность — Сколько энергии в секунду должны давать мышцы; у человека её хватает ненадолго, около 0,3 кВт.",600,"Leonardo’s ornithopter flaps its wings. Lift grows with span and frequency, but a person can supply only limited power. Compare the lift with the weight and see whether the muscles are enough.","Wingspan — The distance from tip to tip. The larger it is, the greater the area and the lift.
+Flaps per second — The flapping frequency, in hertz (Hz). As it grows, both the lift and the power spent grow.
+Lift — A force directed upward; to fly it must be at least the weight.
+Power — How much energy per second the muscles must supply; a person can do about 0.3 kW and only briefly.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+48,Физика,Двойной маятник,double-pendulum,"Один маятник подвешен к концу другого. Такая система кажется простой, но ведёт себя хаотично: крошечная разница в начальном угле быстро растёт, и две копии скоро расходятся. Это динамический хаос.","Первый маятник — Основной, чьё движение рисуется ярким цветом.
+Копия — Такой же маятник, только его начальный угол отличается на малую величину (на сколько, задаёт ползунок).
+Секунда расхождения — Момент, когда траектории копии и оригинала расходятся заметно. Чем сильнее хаос, тем раньше.
+Динамический хаос — Состояние, когда точные законы дают непредсказуемое на долгий срок поведение из-за чувствительности к начальным условиям.",627,"One pendulum is hung from the end of another. The system looks simple but behaves chaotically: a tiny difference in the starting angle quickly grows, and the two copies soon diverge. This is dynamical chaos.","First pendulum — The main one, whose motion is drawn in a bright colour.
+Copy — An identical pendulum whose starting angle differs by a small amount (the slider sets how much).
+Second of divergence — The moment when the copy’s and the original’s paths visibly separate. The stronger the chaos, the earlier.
+Dynamical chaos — A state where exact laws give behaviour that is unpredictable in the long run because of sensitivity to the initial conditions.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+49,Физика,Линза,lens,"Собирающая линза строит изображение предмета на экране. Лучи от одной точки предмета после линзы сходятся в одной точке изображения. Двигай предмет и экран, пока изображение не станет резким.","Фокусное расстояние F — Расстояние от линзы до точки, где собираются параллельные лучи.
+Расстояние до предмета d — Расстояние от линзы до предмета.
+Формула линзы — 1/F = 1/d + 1/f, где f — расстояние от линзы до резкого изображения.
+Увеличение — Отношение высоты изображения к высоте предмета: f / d. Изображение перевёрнуто.
+Резкий экран — Экран нужно поставить ровно на расстоянии f, иначе изображение размыто.",603,A converging lens forms an image of an object on a screen. Rays from one point of the object converge after the lens at one point of the image. Move the object and the screen until the image is sharp.,"Focal length F — The distance from the lens to the point where parallel rays come together.
+Object distance d — The distance from the lens to the object.
+Lens formula — 1/F = 1/d + 1/f, where f is the distance from the lens to the sharp image.
+Magnification — The ratio of the image height to the object height: f / d. The image is inverted.
+Sharp screen — The screen must stand exactly at distance f, otherwise the image is blurred.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+50,Физика,Телескоп,telescope,"Телескоп из двух линз: объектив собирает свет далёкой звезды в точку, окуляр разглядывает эту точку как лупа. Расстояние между линзами подбирается так, чтобы фокусы совпали, и параллельный пучок на выходе остаётся параллельным.","Объектив — Большая линза с длинным фокусом, которая собирает свет и строит изображение звезды.
+Окуляр — Короткофокусная линза у глаза, работающая как лупа.
+Расстояние между линзами — Для телескопа Кеплера оно равно сумме фокусов, F_об + F_ок.
+Увеличение — Отношение фокусов: Γ = F_об / F_ок. Чем длиннее объектив и короче окуляр, тем больше.",568,"A telescope of two lenses: the objective gathers the light of a distant star into a point, the eyepiece examines that point like a magnifier. The distance between the lenses is chosen so that the focal points coincide and a parallel beam stays parallel on exit.","Objective — The large lens with a long focal length that gathers light and forms the star’s image.
+Eyepiece — A short-focus lens near the eye that works as a magnifier.
+Distance between lenses — For a Keplerian telescope it equals the sum of the focal lengths, F_obj + F_eye.
+Magnification — The ratio of the focal lengths: Γ = F_obj / F_eye. The longer the objective and the shorter the eyepiece, the greater it is.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+51,Физика,Фазы Луны,moon-phases,"Луна всегда освещена Солнцем наполовину, но мы видим её с Земли под разными углами. По мере обращения вокруг Земли за месяц видимая освещённая часть растёт от тонкого серпа до полного диска и убывает обратно.","День лунного месяца — Число суток с новолуния. Полный цикл — около 29,5 суток.
+Новолуние — Луна между Землёй и Солнцем, к нам повёрнута неосвещённая сторона.
+Полнолуние — Земля между Луной и Солнцем, видна вся освещённая сторона.
+Первая и последняя четверть — Луна под прямым углом к линии Земля — Солнце, видна половина диска.
+Орбита Луны — Путь Луны вокруг Земли; фаза зависит от того, где на нём Луна.",612,"The Moon is always half lit by the Sun, but from the Earth we see it from different angles. As it goes around the Earth during a month, the visible lit part grows from a thin crescent to a full disc and shrinks back.","Day of the lunar month — The number of days since new moon. A full cycle is about 29.5 days.
+New moon — The Moon is between the Earth and the Sun, with its unlit side toward us.
+Full moon — The Earth is between the Moon and the Sun, the whole lit side is visible.
+First and last quarter — The Moon is at a right angle to the Earth–Sun line, half of the disc is visible.
+Moon’s orbit — The Moon’s path around the Earth; the phase depends on where on it the Moon is.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+52,Физика,Затмения,eclipses,"Затмение случается, когда Солнце, Земля и Луна выстраиваются в линию. Но Луна ходит чуть выше или ниже плоскости земной орбиты, поэтому затмения бывают не каждый месяц. Меняй фазу и высоту Луны и смотри, попадает ли тень.","Солнечное затмение — Луна встаёт между Солнцем и Землёй и закрывает Солнце. Бывает только в новолуние.
+Лунное затмение — Луна заходит в тень Земли. Бывает только в полнолуние.
+Высота Луны над плоскостью — Орбита Луны наклонена к земной примерно на 5°. Если Луна далеко от плоскости, тень проходит мимо.
+Тень — Область, куда не попадает свет Солнца. У неё есть полная тень (умбра) и полутень.",612,"An eclipse happens when the Sun, Earth and Moon line up. But the Moon moves slightly above or below the plane of the Earth’s orbit, so eclipses do not occur every month. Change the phase and the Moon’s height and see whether the shadow falls.","Solar eclipse — The Moon passes between the Sun and the Earth and covers the Sun. It happens only at new moon.
+Lunar eclipse — The Moon enters the Earth’s shadow. It happens only at full moon.
+Moon’s height above the plane — The Moon’s orbit is tilted about 5° to the Earth’s. If the Moon is far from the plane the shadow passes by.
+Shadow — The region where sunlight does not reach. It has a full shadow (umbra) and a partial shadow (penumbra).","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+53,Физика,Поле зарядов,electric-field,"Два заряда создают вокруг себя электрическое поле. Линии показывают, куда подействует сила на пробный положительный заряд: они выходят из плюса и входят в минус. Щуп измеряет поле в выбранной точке.","Заряд — Свойство частиц, измеряется в кулонах; здесь в нанокулонах (нКл, одна миллиардная кулона). Бывают положительные и отрицательные.
+Силовая линия — Линия, касательная к которой показывает направление силы. Чем линии гуще, тем поле сильнее.
+Напряжённость E — Сила на единицу заряда: E = k·q / r², в вольтах на метр. Слабеет с квадратом расстояния.
+Закон Кулона — Одноимённые заряды отталкиваются, разноимённые притягиваются: F = k·q₁q₂ / r².
+Щуп — Пробная точка; показывает поле, созданное обоими зарядами вместе.",715,Two charges create an electric field around them. The lines show which way the force would act on a positive test charge: they leave the plus and enter the minus. The probe measures the field at a chosen point.,"Charge — A property of particles measured in coulombs; here in nanocoulombs (nC, a billionth of a coulomb). It can be positive or negative.
+Field line — A line whose tangent shows the direction of the force. The denser the lines, the stronger the field.
+Field strength E — Force per unit charge: E = k·q / r², in volts per metre. It weakens with the square of the distance.
+Coulomb’s law — Like charges repel, unlike ones attract: F = k·q₁q₂ / r².
+Probe — A test point; shows the field made by both charges together.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+54,Физика,Магнит,magnet,"У магнита два полюса: северный N и южный S. Силовые линии выходят из севера и входят в юг, а снаружи магнита замыкаются большой петлёй. Щуп показывает направление и силу поля там, где его поставили.","Полюса N и S — Концы магнита, у которых действие наибольшее. Одноимённые полюса отталкиваются, разноимённые притягиваются.
+Силовые линии — Показывают направление поля; внутри магнита они идут от S к N и образуют замкнутые контуры.
+Расстояние до щупа — Поле магнита быстро слабеет с расстоянием: диполь — как 1/r³.
+Поворот магнита — Меняет, под каким углом лежит магнит; щуп показывает, как повернётся поле.",604,"A magnet has two poles: north N and south S. The field lines leave the north and enter the south, and outside the magnet they close in a big loop. The probe shows the direction and strength of the field where it is placed.","Poles N and S — The ends of the magnet where its action is strongest. Like poles repel, unlike poles attract.
+Field lines — They show the field’s direction; inside the magnet they run from S to N and form closed loops.
+Distance to the probe — The magnet’s field weakens quickly with distance: for a dipole as 1/r³.
+Rotating the magnet — Changes the angle at which the magnet lies; the probe shows how the field turns.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+55,Физика,Индукция,induction,"Магнит влетает в катушку, и в проводе возникает напряжение, хотя батареи нет. Дело в том, что меняющийся магнитный поток порождает электрическое поле. Чем быстрее движется магнит и чем больше витков, тем сильнее напряжение.","Катушка — Провод, намотанный витками. Чем больше витков, тем больше напряжение.
+Магнитный поток — Сколько линий поля пронизывает витки. Напряжение возникает только когда поток меняется.
+Закон Фарадея — ЭДС = −N·ΔΦ/Δt. Знак минус (правило Ленца) означает, что ток противодействует изменению.
+Скорость магнита — Чем быстрее вводишь магнит, тем быстрее меняется поток и тем больше напряжение.",612,"A magnet enters a coil and a voltage appears in the wire although there is no battery. The point is that a changing magnetic flux generates an electric field. The faster the magnet moves and the more turns there are, the greater the voltage.","Coil — Wire wound in turns. The more turns, the greater the voltage.
+Magnetic flux — How many field lines pass through the turns. A voltage appears only while the flux changes.
+Faraday’s law — EMF = −N·ΔΦ/Δt. The minus sign (Lenz’s rule) means the current opposes the change.
+Magnet speed — The faster you push the magnet in, the faster the flux changes and the greater the voltage.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+56,Физика,Электромотор,motor,"В магнитном поле находится рамка с током. На каждый её провод действует сила, и пара сил вращает рамку. Это основа любого электромотора. Нагрузка на валу тормозит рамку.","Сила на провод — Сила Ампера F = B·I·L: чем больше поле, ток и длина провода, тем она сильнее.
+Магниты, Тл — Сила поля измеряется в теслах (Тл). У сильных магнитов около 0,1–1 Тл.
+Витки в рамке — Больше витков — больше сила, но и больше сопротивление.
+Нагрузка на валу — Момент, который тормозит вращение. Мотор раскручивается до скорости, на которой его момент равен нагрузке.",546,"A current-carrying frame sits in a magnetic field. A force acts on each of its wires, and a pair of forces turns the frame. This is the basis of any electric motor. The load on the shaft slows the frame.","Force on a wire — Ampère’s force F = B·I·L: the larger the field, current and wire length, the stronger it is.
+Magnets, T — The field strength is measured in teslas (T). Strong magnets are about 0.1–1 T.
+Turns in the frame — More turns give more force, but also more resistance.
+Load on the shaft — The torque that opposes the rotation. The motor spins up to the speed at which its torque equals the load.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+57,Математика,Монти Холл,monty-hall,"Перед тобой несколько дверей, за одной приз. Ты выбираешь дверь, ведущий, который знает, где приз, открывает пустую, а затем предлагает сменить выбор. Статистика игр показывает: менять дверь выгоднее.","Игра — Один раунд: ты выбираешь, ведущий открывает пустую дверь, ты решаешь, менять или нет.
+Если менять — Шанс выиграть 2/3 при трёх дверях: ты выигрываешь везде, где первый выбор был неверным.
+Если остаться — Шанс выиграть 1/3: первый выбор верен лишь в одном случае из трёх.
+Больше дверей — При n дверях смена даёт шанс (n−1)/n, а остаться — только 1/n.",556,"In front of you are several doors, with a prize behind one. You choose a door, the host, who knows where the prize is, opens an empty one and then offers to switch. The game statistics show that switching is better.","Game — One round: you choose, the host opens an empty door, you decide whether to switch.
+If you switch — The chance to win is 2/3 with three doors: you win everywhere the first choice was wrong.
+If you stay — The chance to win is 1/3: the first choice is right in only one case of three.
+More doors — With n doors switching gives a chance of (n−1)/n and staying only 1/n.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+58,Математика,Игла Бюффона,buffon,"Иглу бросают на доску с параллельными щелями. Доля бросков, в которых игла пересекла щель, связана с числом π. Чем больше бросков, тем точнее оценка. Так число π находят, просто бросая палочки.","Длина иглы — Задана в долях расстояния между щелями. Игла не длиннее этого расстояния.
+Бросок — Случайные положение и угол иглы; считается, пересекла ли она щель.
+Вероятность пересечения — p = 2L / (π·d), где L — длина иглы, d — расстояние между щелями.
+Оценка π — π ≈ 2L·N / (d·k), где N — число бросков, k — число пересечений. Сходится медленно.",540,"A needle is thrown on a board with parallel gaps. The share of throws in which the needle crosses a gap is linked to the number π. The more throws, the more exact the estimate. So π can be found just by throwing sticks.","Needle length — Given as a fraction of the spacing between gaps. The needle is not longer than that spacing.
+Throw — A random position and angle of the needle; it is counted whether it crossed a gap.
+Crossing probability — p = 2L / (π·d), where L is the needle length and d the gap spacing.
+Estimate of π — π ≈ 2L·N / (d·k), where N is the number of throws and k the number of crossings. It converges slowly.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+59,Химия,Таблица Менделеева,periodic-table,"Элементы расположены по возрастанию числа протонов, и по клеткам видно, как свойства повторяются. Цвета отмечают семейства элементов. Выбери номер, и появится карточка с данными об атоме.","Номер элемента — Число протонов в ядре (атомный номер). От него зависят все химические свойства.
+Период — Горизонтальный ряд таблицы. Номер периода равен числу электронных слоёв.
+Группа — Вертикальный столбец. Элементы одной группы одинаково реагируют, потому что у них одинаково устроены внешние электроны.
+Семейства — Щелочные металлы, щёлочноземельные, переходные металлы, неметаллы, галогены, благородные газы.",601,"The elements are arranged by increasing number of protons, and the cells show how properties repeat. Colours mark the families of elements. Pick a number and a card with data about the atom appears.","Element number — The number of protons in the nucleus (atomic number). All chemical properties depend on it.
+Period — A horizontal row of the table. The period number equals the number of electron shells.
+Group — A vertical column. Elements of one group react alike because their outer electrons are arranged alike.
+Families — Alkali metals, alkaline-earth metals, transition metals, nonmetals, halogens, noble gases.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+60,Химия,Газ в поршне,gas,"Газ заперт в цилиндре с поршнем. Молекулы летают и бьются о стенки, и эти удары создают давление. Нагрев ускоряет молекулы, сжатие делает их ближе, а значит, давление растёт. Всё это описывает одна формула.","Температура T — Измеряется в кельвинах (К). Чем она выше, тем быстрее молекулы.
+Объём V — Размер цилиндра, в литрах. Меньше объём — молекулы чаще бьют по стенкам.
+Количество газа n — Число молей: 1 моль — около 6·10²³ молекул.
+Давление p — Сила ударов молекул на единицу площади стенки.
+Уравнение состояния — p·V = n·R·T, где R = 8,31 Дж/(моль·К) — газовая постоянная.",574,"Gas is trapped in a cylinder with a piston. Molecules fly about and hit the walls, and these impacts create pressure. Heating speeds up the molecules, compression brings them closer, so the pressure grows. One formula describes all this.","Temperature T — Measured in kelvins (K). The higher it is, the faster the molecules.
+Volume V — The size of the cylinder, in litres. A smaller volume makes molecules hit the walls more often.
+Amount of gas n — The number of moles: 1 mole is about 6·10²³ molecules.
+Pressure p — The force of the molecules’ impacts per unit area of the wall.
+Equation of state — p·V = n·R·T, where R = 8.31 J/(mol·K) is the gas constant.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+61,Химия,Уравнять реакцию,balance,"В реакции атомы не появляются и не исчезают: сколько их было слева, столько должно быть справа. Подбирая числа перед веществами (коэффициенты), ты добиваешься, чтобы каждого элемента слева и справа было поровну.","Реакция — Превращение одних веществ в другие; слева исходные вещества, справа продукты.
+Коэффициент — Число перед формулой: сколько молекул (молей) вещества участвует. Он умножает все атомы в формуле.
+Закон сохранения массы — Масса веществ до и после реакции одна и та же, поскольку число атомов каждого элемента не меняется.
+Цвета атомов — Каждому элементу соответствует свой цвет: водород, кислород, азот, углерод, железо.",635,In a reaction atoms neither appear nor vanish: as many as there are on the left must be on the right. By choosing the numbers in front of the substances (coefficients) you make every element equal on both sides.,"Reaction — A transformation of some substances into others; the starting substances are on the left, the products on the right.
+Coefficient — The number before a formula: how many molecules (moles) of the substance take part. It multiplies all atoms in the formula.
+Law of conservation of mass — The mass of the substances before and after the reaction is the same, because the number of atoms of each element does not change.
+Atom colours — Each element has its own colour: hydrogen, oxygen, nitrogen, carbon, iron.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+62,Информатика,Гонка сортировок,sorting,"Три способа расставить столбики по росту соревнуются на одних и тех же данных. Считается число шагов, поэтому видно, какой способ быстрее на вперемешку расставленных, почти готовых и обратных данных.","Сортировка пузырьком — Соседние столбики попарно меняют местами; самые большие «всплывают» в конец. Работает за порядка n² шагов.
+Сортировка вставками — Каждый столбик ставят на своё место среди уже отсортированных. На почти готовых данных очень быстра.
+Сортировка слиянием — Массив делят пополам, половины сортируют и сливают. Работает за n·log n шагов, быстро и стабильно.
+Шаг — Одно сравнение или запись; на экране показано, какие столбики сравниваются сейчас.",662,"Three ways of arranging bars by height compete on the same data. The number of steps is counted, so you can see which method is fastest on shuffled, almost sorted and reversed data.","Bubble sort — Neighbouring bars are swapped in pairs; the largest “float” to the end. It takes about n² steps.
+Insertion sort — Each bar is put in its place among those already sorted. On almost sorted data it is very fast.
+Merge sort — The array is halved, the halves are sorted and merged. It takes n·log n steps, fast and stable.
+Step — One comparison or write; the screen shows which bars are being compared now.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+63,Информатика,Угадай число,binary-search,"Загадано число, а ты задаёшь вопросы «оно больше середины?». Каждый ответ отсекает половину возможных чисел. Так любое число из миллиона находится не более чем за 20 вопросов. Это двоичный поиск.","Чисел всего — Сколько вариантов у загаданного.
+Вопрос о середине — Делит оставшиеся числа на две равные части; по ответу одна часть отбрасывается.
+Худший случай — Наибольшее число вопросов: ⌈log₂ N⌉. Для 1000 чисел это 10.
+Двоичный поиск — Метод поиска в отсортированных данных, который каждый раз вдвое сужает область.",514,A number is picked and you ask “is it above the middle?” questions. Each answer cuts off half of the possible numbers. This way any number out of a million is found in at most 20 questions. This is binary search.,"Total numbers — How many options the hidden number has.
+Question about the middle — Splits the remaining numbers into two equal parts; by the answer one part is discarded.
+Worst case — The largest number of questions: ⌈log₂ N⌉. For 1000 numbers it is 10.
+Binary search — A method of searching sorted data that halves the range each time.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+64,Химия,Связи,bonds,"Атомы соединяются, делясь электронами или отдавая их друг другу. Если атомы делят электроны, связь называется ковалентной; если один отдаёт, а другой забирает, получаются ионы с зарядами, и это ионная связь.","Ковалентная связь — Общая пара электронов, которая держит два атома вместе. Она бывает между неметаллами.
+Ионная связь — Притяжение положительного и отрицательного ионов. Бывает между металлом и неметаллом, например в соли.
+Ион — Атом, который потерял или получил электроны и потому заряжен.
+Электроны — Отрицательно заряженные частицы на внешнем слое атома; они образуют связи.",585,"Atoms join by sharing electrons or by giving them to each other. If atoms share electrons the bond is called covalent; if one gives and the other takes, ions with charges appear, and this is an ionic bond.","Covalent bond — A shared pair of electrons holding two atoms together. It occurs between nonmetals.
+Ionic bond — The attraction between a positive and a negative ion. It occurs between a metal and a nonmetal, for example in salt.
+Ion — An atom that has lost or gained electrons and is therefore charged.
+Electrons — Negatively charged particles in the outer shell of an atom; they form the bonds.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+65,Химия,"Твёрдое, жидкое, газ",states,"При нагревании вещество меняет состояние: твёрдое плавится в жидкость, жидкость кипит и становится газом. Температуры этих переходов у каждого вещества свои. На шкале видно, где находится выбранное вещество.","Температура плавления — При ней твёрдое тело переходит в жидкость. У воды 0 °C, у железа около 1538 °C.
+Температура кипения — При ней жидкость превращается в газ. У воды 100 °C при нормальном давлении.
+Молекулы — В твёрдом теле они стоят на местах и дрожат, в жидкости скользят друг по другу, в газе летают свободно.
+Нагрев — Энергия, которую мы добавляем; пока вещество плавится или кипит, температура стоит на месте.",625,"When heated, a substance changes state: a solid melts into a liquid, a liquid boils and becomes a gas. The temperatures of these transitions are different for each substance. The scale shows where the chosen substance is.","Melting point — At it a solid turns to liquid. Water 0 °C, iron about 1538 °C.
+Boiling point — At it a liquid turns to gas. Water 100 °C at normal pressure.
+Molecules — In a solid they stay in place and vibrate, in a liquid they slide past each other, in a gas they fly freely.
+Heating — The energy we add; while a substance is melting or boiling the temperature stays put.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+66,Химия,Скорость реакции,reaction-rate,"Частицы вещества A и B носятся и сталкиваются; если столкновение достаточно сильное, получается продукт AB. Нагрев, большая концентрация и катализатор ускоряют реакцию. На шкале отмечено, когда половина вещества уже прореагировала.","Столкновения — Реакция идёт только когда частицы сталкиваются; чем их больше в единице объёма, тем чаще.
+Температура — Горячие частицы быстрее и бьют сильнее, поэтому доля удачных столкновений растёт. Часто на 10 градусов скорость вырастает примерно вдвое.
+Катализатор — Вещество, которое снижает энергетический барьер реакции и само не расходуется.
+Половина прореагировала — Момент, когда осталась лишь половина исходного вещества; удобная мера скорости.",686,"Particles of A and B rush about and collide; if the collision is strong enough the product AB forms. Heating, higher concentration and a catalyst speed up the reaction. The scale marks when half of the substance has reacted.","Collisions — A reaction happens only when particles collide; the more of them per unit volume, the more often.
+Temperature — Hot particles are faster and hit harder, so the share of successful collisions grows. Often a 10-degree rise roughly doubles the rate.
+Catalyst — A substance that lowers the energy barrier of the reaction and is not itself used up.
+Half reacted — The moment when only half of the starting substance remains; a convenient measure of rate.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+67,Химия,Кислота и щёлочь,acids,"К раствору кислоты по каплям добавляют щёлочь. Ионы H⁺ кислоты и OH⁻ щёлочи соединяются в воду, поэтому кислотность падает, и на кривой pH видно резкий скачок вблизи нейтральной точки.","pH — Шкала кислотности: меньше 7 — кислота, 7 — нейтрально, больше 7 — щёлочь. Каждая единица — десятикратное изменение концентрации H⁺.
+Ионы H⁺ и OH⁻ — Носители кислотных и щелочных свойств. Реакция H⁺ + OH⁻ → H₂O и есть нейтрализация.
+Нейтрализация — Момент, когда кислоты и щёлочи поровну; pH близок к 7.
+Концентрация, М — Моль вещества в литре раствора. Чем она больше, тем меньше объёма щёлочи нужно.",589,"Alkali is added drop by drop to an acid solution. The acid’s H⁺ ions and the alkali’s OH⁻ ions join into water, so the acidity falls and the pH curve shows a sharp jump near the neutral point.","pH — The scale of acidity: below 7 is acid, 7 neutral, above 7 alkaline. Each unit is a tenfold change in H⁺ concentration.
+H⁺ and OH⁻ ions — Carriers of acidic and alkaline properties. The reaction H⁺ + OH⁻ → H₂O is neutralisation.
+Neutralisation — The moment when acid and alkali are equal; the pH is close to 7.
+Concentration, M — Moles of a substance per litre of solution. The larger it is, the less alkali volume is needed.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+68,Химия,Электролиз воды,electrolysis,"Через воду пропускают постоянный ток, и она разлагается на два газа: водород у отрицательного электрода и кислород у положительного. Водорода получается вдвое больше по объёму, чем кислорода.","Электролиз — Разложение вещества электрическим током.
+Катод и анод — Катод («минус») притягивает ионы водорода, и на нём выделяется водород. Анод («плюс») — кислород.
+Сила тока и время — Чем больше ток и время, тем больше заряда прошло и тем больше газа. Закон Фарадея: масса пропорциональна заряду I·t.
+Уравнение — 2H₂O → 2H₂ + O₂. Поэтому объёмы газов относятся как 2 : 1.",565,A direct current is passed through water and it decomposes into two gases: hydrogen at the negative electrode and oxygen at the positive one. Twice as much hydrogen by volume is produced as oxygen.,"Electrolysis — Decomposition of a substance by an electric current.
+Cathode and anode — The cathode (“minus”) attracts hydrogen ions, and hydrogen is released on it. The anode (“plus”) gives oxygen.
+Current and time — The more current and time, the more charge has passed and the more gas. Faraday’s law: the mass is proportional to the charge I·t.
+Equation — 2H₂O → 2H₂ + O₂. That is why the gas volumes are in the ratio 2 : 1.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+69,Химия,Конструктор молекул,molecule-builder,"Из атомов собирай молекулы. У каждого элемента своя валентность — сколько связей он образует: у водорода 1, кислорода 2, азота 3, углерода 4. Молекула считается готовой, когда у всех атомов заняты все связи.","Валентность — Число связей, которое образует атом: H — 1, O — 2, N — 3, C — 4.
+Связь — Общая пара электронов между двумя атомами. На картинке — чёрточка.
+Формула — Запись состава молекулы, например H₂O: два атома водорода и один кислорода.
+Устойчивая молекула — Все связи заняты, нет «свободных рук».",507,"Build molecules from atoms. Each element has its own valence, the number of bonds it forms: hydrogen 1, oxygen 2, nitrogen 3, carbon 4. A molecule is finished when all bonds of all atoms are used.","Valence — The number of bonds an atom forms: H 1, O 2, N 3, C 4.
+Bond — A shared pair of electrons between two atoms. In the picture it is a dash.
+Formula — A notation of a molecule’s composition, for example H₂O: two hydrogen atoms and one oxygen.
+Stable molecule — All bonds are used, with no “free hands”.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+70,Химия,Распад,decay,"Радиоактивные атомы распадаются сами по себе, и нельзя предсказать, когда распадётся именно этот атом. Но половина любого запаса распадается за одно и то же время — период полураспада. По остатку изотопа можно определить возраст образца.","Период полураспада T½ — Время, за которое распадается половина атомов. У углерода-14 около 5730 лет, у иода-131 около 8 суток.
+Закон распада — N = N₀·(½)^(t/T½): после каждого периода остаётся вдвое меньше.
+Изотоп — Разновидность атома одного элемента с другим числом нейтронов.
+Радиоуглеродное датирование — По доле ¹⁴C в остатках живого организма вычисляют, сколько лет назад он умер.",623,"Radioactive atoms decay on their own, and one cannot predict when a particular atom will decay. But half of any stock decays in the same time, the half-life. From the leftover of an isotope the age of a sample can be found.","Half-life T½ — The time in which half of the atoms decay. Carbon-14 about 5730 years, iodine-131 about 8 days.
+Decay law — N = N₀·(½)^(t/T½): after each period half as much remains.
+Isotope — A variety of an atom of one element with a different number of neutrons.
+Radiocarbon dating — From the share of ¹⁴C in the remains of a living thing one computes how many years ago it died.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+71,Химия,Кристаллы,crystals,"Ионы в кристалле стоят строго по порядку, образуя решётку. Число ближайших соседей у иона называют координационным числом. Оно зависит от размера ионов и определяет форму кристалла.","Ион — Заряженный атом. В соли это Na⁺ и Cl⁻.
+Кристаллическая решётка — Повторяющийся трёхмерный узор, по которому расставлены частицы.
+Координационное число — Сколько ближайших соседей у иона: у соли 6, у хлорида цезия 8, у алмаза 4.
+Связи с ближайшими соседями — Линии показывают, какие ионы друг друга притягивают сильнее всего.",511,The ions in a crystal stand in strict order forming a lattice. The number of nearest neighbours of an ion is called the coordination number. It depends on the ion sizes and determines the crystal’s shape.,"Ion — A charged atom. In salt these are Na⁺ and Cl⁻.
+Crystal lattice — A repeating three-dimensional pattern in which the particles are arranged.
+Coordination number — How many nearest neighbours an ion has: salt 6, caesium chloride 8, diamond 4.
+Bonds to nearest neighbours — The lines show which ions attract each other most strongly.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+72,Химия,Металлы и кислота,metals,"Металл опускают в соляную кислоту. Активные металлы вытесняют водород и бурно пузырятся, малоактивные реагируют вяло, а медь и серебро не реагируют вовсе. Так видно порядок металлов в ряду активности.","Ряд активности — Металлы по убыванию активности: Mg, Zn, Fe, (H), Cu, Ag. Металлы левее водорода вытесняют его из кислот.
+Пузырьки водорода — Газ H₂, который выделяется: Zn + 2HCl → ZnCl₂ + H₂.
+Концентрация кислоты — Чем она выше, тем быстрее реакция, потому что частиц кислоты больше.
+Соль — Вещество, которое остаётся в растворе, например ZnCl₂.",547,"A metal is dipped in hydrochloric acid. Active metals displace hydrogen and fizz vigorously, less active ones react sluggishly, and copper and silver do not react at all. This shows the order of metals in the activity series.","Activity series — Metals in decreasing activity: Mg, Zn, Fe, (H), Cu, Ag. Metals left of hydrogen displace it from acids.
+Hydrogen bubbles — The gas H₂ that is released: Zn + 2HCl → ZnCl₂ + H₂.
+Acid concentration — The higher it is, the faster the reaction, because there are more acid particles.
+Salt — The substance that remains in solution, for example ZnCl₂.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+73,Химия,Цвет пламени,flame-colors,"Соль на проволоке вносят в пламя, и оно окрашивается: литий — красным, натрий — жёлтым, калий — фиолетовым, медь — зелёным. Цвет создают атомы металла: нагретые, они излучают свет только определённых цветов — линий спектра.","Спектр — Разложенный по цветам свет. У каждого элемента свой набор ярких линий, как отпечаток пальца.
+Возбуждение атома — Тепло переводит электрон на более высокий уровень; возвращаясь, он испускает свет строго определённой длины волны.
+Ион металла — Окраску даёт именно металл соли (Li, Na, K, Ca, Sr, Cu, Ba), а не кислотный остаток.
+Спектральный анализ — Метод определения состава вещества по его спектру; им открыли цезий и рубидий.",659,"A salt on a wire is put into a flame and the flame takes a colour: lithium red, sodium yellow, potassium violet, copper green. The colour is made by the metal atoms: when heated they emit light of only certain colours, the spectral lines.","Spectrum — Light split into colours. Each element has its own set of bright lines, like a fingerprint.
+Excitation of an atom — Heat lifts an electron to a higher level; on returning it emits light of a strictly definite wavelength.
+Metal ion — It is the salt’s metal (Li, Na, K, Ca, Sr, Cu, Ba) that gives the colour, not the acid residue.
+Spectral analysis — A method of determining the composition of a substance from its spectrum; with it caesium and rubidium were discovered.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+74,Биология,Нервный импульс,nerve-impulse,"Нервное волокно проводит сигнал как волну изменения напряжения на мембране. Слабое раздражение затухает, а раздражение выше порога запускает импульс, который бежит по волокну, не слабея. Миелин ускоряет его.","Порог — Минимальное раздражение, при котором возникает импульс. Меньше порога ничего не передаётся (закон «всё или ничего»).
+Импульс (потенциал действия) — Короткий скачок напряжения на мембране примерно на 100 мВ, бегущий вдоль волокна.
+Миелиновая оболочка — Жировая обмотка вокруг волокна; импульс прыгает между промежутками в ней и бежит в десятки раз быстрее.
+Толщина волокна — Чем толще волокно, тем меньше сопротивление и выше скорость.",649,"A nerve fibre conducts a signal as a wave of voltage change across the membrane. A weak stimulus fades, while one above the threshold triggers an impulse that runs along the fibre without weakening. Myelin speeds it up.","Threshold — The minimum stimulus that produces an impulse. Below it nothing is transmitted (the “all-or-nothing” law).
+Impulse (action potential) — A brief voltage jump across the membrane of about 100 mV running along the fibre.
+Myelin sheath — A fatty wrapping around the fibre; the impulse leaps between gaps in it and runs tens of times faster.
+Fibre thickness — The thicker the fibre, the lower the resistance and the higher the speed.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+75,Биология,Деление клетки,mitosis,"Перед делением клетка копирует хромосомы, затем веретено деления растаскивает копии к противоположным полюсам, и из одной клетки получаются две с одинаковым набором хромосом. Ползунком выбирают стадию.","Хромосомы — Нитевидные структуры из ДНК, в которых записана наследственная информация. У человека 46.
+Веретено деления — Система белковых нитей, которая тянет хромосомы к полюсам клетки.
+Стадии митоза — Профаза, метафаза, анафаза, телофаза: хромосомы конденсируются, выстраиваются по экватору, расходятся и окружаются новыми оболочками.
+Мембрана — Оболочка клетки; в конце деления она перетягивает клетку надвое.",613,"Before dividing, a cell copies its chromosomes, then the spindle drags the copies to opposite poles, and one cell becomes two with the same set of chromosomes. The slider picks the stage.","Chromosomes — Thread-like structures of DNA in which hereditary information is recorded. Humans have 46.
+Spindle — A system of protein fibres that pulls the chromosomes to the poles of the cell.
+Stages of mitosis — Prophase, metaphase, anaphase, telophase: the chromosomes condense, line up at the equator, move apart and are enclosed in new envelopes.
+Membrane — The cell’s envelope; at the end of division it pinches the cell in two.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+76,Биология,ДНК,dna,"ДНК — две цепи, закрученные в спираль, а между ними пары оснований. Основания соединяются строго парами: аденин с тимином, гуанин с цитозином. Поэтому одна цепь однозначно определяет вторую, и на этом основано копирование.","Основания — Четыре «буквы» кода: А — аденин, Т — тимин, Г — гуанин, Ц — цитозин.
+Комплементарность — А всегда с Т, Г всегда с Ц. Зная одну цепь, можно достроить другую.
+Двойная спираль — Структура, описанная Уотсоном и Криком в 1953 году на основе данных Розалинд Франклин.
+Ген — Участок ДНК, в котором записан рецепт одного белка.",553,"DNA is two strands twisted into a helix, with pairs of bases between them. The bases join strictly in pairs: adenine with thymine, guanine with cytosine. So one strand uniquely determines the other, and copying is based on this.","Bases — The four “letters” of the code: A is adenine, T thymine, G guanine, C cytosine.
+Complementarity — A always with T, G always with C. Knowing one strand you can build the other.
+Double helix — The structure described by Watson and Crick in 1953 on the basis of Rosalind Franklin’s data.
+Gene — A stretch of DNA in which the recipe of one protein is written.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+77,Биология,Кролики и лисы,predator-prey,"Кролики размножаются, лисы их едят. Когда кроликов много, лис становится больше; лисы съедают кроликов, и тех становится меньше; тогда лисам нечего есть, и они вымирают. Численности колеблются по кругу.","Плодовитость кроликов — Как быстро растёт число кроликов, пока лис нет.
+Смертность лис — Как быстро лисы вымирают без пищи.
+Колебания численности — Пики лис следуют за пиками кроликов с запозданием: хищникам нужно время, чтобы размножиться.
+Модель Лотки — Вольтерры — Пара уравнений, которая описывает такие колебания хищника и жертвы.",537,Rabbits breed and foxes eat them. When there are many rabbits the foxes become more numerous; the foxes eat the rabbits and there are fewer; then the foxes have nothing to eat and die off. The populations oscillate in a cycle.,"Rabbit fertility — How fast the number of rabbits grows when there are no foxes.
+Fox mortality — How fast the foxes die off without food.
+Population oscillations — Fox peaks follow rabbit peaks with a delay: predators need time to breed.
+Lotka–Volterra model — A pair of equations that describes such predator–prey oscillations.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+78,Физика,Замедление времени,time-dilation,"Две одинаковые часы: одни на Земле, другие на ракете, которая летит с огромной скоростью. Для земного наблюдателя световые часы ракеты идут медленнее, потому что свету приходится проходить более длинный путь. Чем ближе скорость к скорости света, тем сильнее замедление.","Скорость ракеты, доля c — Скорость, поделённая на скорость света c ≈ 300 000 км/с.
+Световые часы — Часы, в которых луч света бегает между двумя зеркалами; один «тик» — путь туда и обратно.
+Фактор Лоренца γ — γ = 1/√(1 − v²/c²). Время на ракете идёт в γ раз медленнее. При v = 0,87c γ = 2.
+Путь луча — В движущихся часах луч идёт по наклонной линии, она длиннее вертикали, а скорость света одна и та же.",671,"Two identical clocks: one on Earth, the other on a rocket flying at huge speed. For an Earth observer the rocket’s light clock runs slower because the light has to travel a longer path. The closer the speed to the speed of light, the stronger the slowing.","Rocket speed, fraction of c — The speed divided by the speed of light c ≈ 300,000 km/s.
+Light clock — A clock in which a ray of light runs between two mirrors; one “tick” is a trip there and back.
+Lorentz factor γ — γ = 1/√(1 − v²/c²). Time on the rocket runs γ times slower. At v = 0.87c, γ = 2.
+Ray’s path — In the moving clock the ray follows a slanted line, longer than the vertical, while the speed of light is the same.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+79,Физика,Сокращение длины,length-contraction,"Для наблюдателя на Земле летящая ракета короче, чем на стоянке, но только вдоль направления полёта. Ширина не меняется. При малых скоростях эффект неразличим, при близких к скорости света становится большим.","Собственная длина — Длина ракеты на стоянке, здесь 100 м.
+Сокращение — L = L₀·√(1 − v²/c²). При v = 0,87c длина вдвое меньше.
+Относительность — Это не оптический эффект и не сжатие материала: так измеряют длину движущегося тела.
+Скорость света c — Предельная скорость, одинаковая для всех наблюдателей.",509,"For an observer on the Earth a flying rocket is shorter than at rest, but only along the direction of flight. The width does not change. At low speeds the effect is unnoticeable, near the speed of light it becomes large.","Proper length — The rocket’s length at rest, here 100 m.
+Contraction — L = L₀·√(1 − v²/c²). At v = 0.87c the length is halved.
+Relativity — This is not an optical effect or a squeezing of the material: it is how the length of a moving body is measured.
+Speed of light c — The limiting speed, the same for all observers.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+80,Математика,Мосты Кёнигсберга,konigsberg,"В Кёнигсберге семь мостов через реку Прегель. Нужно пройти по каждому ровно один раз. Эйлер доказал, что это невозможно: маршрут существует лишь если не более двух частей суши связаны нечётным числом мостов. Постройка восьмого моста меняет дело.","Граф — Схема из вершин и рёбер. Участки суши — вершины, мосты — рёбра.
+Степень вершины — Число мостов, которые к ней подходят. В Кёнигсберге у всех четырёх участков степень нечётная.
+Эйлеров путь — Маршрут, проходящий по каждому ребру ровно один раз. Существует, если нечётных вершин ноль или две.
+Восьмой мост — Если добавить мост, число нечётных вершин меняется, и путь может появиться.",633,Königsberg has seven bridges across the river Pregel. One has to cross each exactly once. Euler proved this impossible: a route exists only if no more than two pieces of land are joined by an odd number of bridges. Building an eighth bridge changes the situation.,"Graph — A scheme of vertices and edges. Land areas are vertices, bridges are edges.
+Vertex degree — The number of bridges that lead to it. In Königsberg all four areas have an odd degree.
+Euler path — A route that passes along each edge exactly once. It exists if there are zero or two odd vertices.
+Eighth bridge — If a bridge is added, the number of odd vertices changes and a path may appear.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+81,Математика,Кратчайший путь,shortest-path,"Город — это перекрёстки и дороги, у каждой дороги своё время в пути. Алгоритм Дейкстры расходится от старта волной и всегда сначала обследует ближайший перекрёсток, поэтому когда он доходит до цели, найденный путь — самый быстрый.","Граф — Схема из перекрёстков (вершины) и дорог (рёбра). У дорог указано время в минутах.
+Вес пути — Сумма времён по всем дорогам маршрута. Кратчайший — с наименьшим весом, а не с наименьшим числом дорог.
+Обследовано — Перекрёстки, до которых уже известен лучший путь от старта А.
+Алгоритм Дейкстры — Метод: взять необследованный перекрёсток с наименьшим временем, пересчитать соседей, повторять.",625,"A city is crossroads and roads, each road with its own travel time. Dijkstra’s algorithm spreads from the start like a wave and always explores the nearest crossroads first, so when it reaches the goal the path found is the fastest.","Graph — A scheme of crossroads (vertices) and roads (edges). The roads carry travel times in minutes.
+Path weight — The sum of times along all the roads of a route. The shortest has the smallest weight, not the fewest roads.
+Explored — Crossroads for which the best path from start A is already known.
+Dijkstra’s algorithm — The method: take the unexplored crossroads with the smallest time, update its neighbours, repeat.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+82,Информатика,Вентили,logic-gates,"Вентиль — крошечная схема, которая из входных сигналов (0 или 1) делает выходной по простому правилу. Из таких вентилей, соединённых цепочкой, собран любой процессор. Выбери два вентиля и посмотри, что получится на выходе.","Бит — Одно из двух значений: 1 — ток есть, 0 — тока нет.
+И (AND) — Выход 1 только если оба входа 1.
+ИЛИ (OR) — Выход 1, если хотя бы один вход 1.
+Исключающее ИЛИ (XOR) — Выход 1, если входы разные.
+И-НЕ (NAND) — Противоположность «И». Из одних И-НЕ можно построить любую схему.",499,A gate is a tiny circuit that makes an output from input signals (0 or 1) by a simple rule. Any processor is built of such gates linked in a chain. Choose two gates and see what comes out.,"Bit — One of two values: 1 means current, 0 means none.
+AND — The output is 1 only if both inputs are 1.
+OR — The output is 1 if at least one input is 1.
+Exclusive OR (XOR) — The output is 1 if the inputs differ.
+NAND — The opposite of AND. Any circuit can be built from NAND gates alone.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+83,Земля,Вулкан,volcano,"Тип извержения зависит от магмы. Густая, богатая кремнезёмом магма с большим количеством растворённого газа не пропускает пузыри, давление растёт, и происходит взрыв. Жидкая магма с малым количеством кремнезёма изливается спокойно.","Кремнезём SiO₂ — Главный компонент магмы. Чем его больше, тем она вязче.
+Вязкость — Густота. Из вязкой магмы газ не выходит, пока давление не разорвёт её.
+Газ в магме — Растворённые вода и углекислый газ; при подъёме выделяются пузырями, как в открытой газировке.
+Излияние, взрыв, смешанное — Три типа: спокойный поток лавы, мощный взрыв с пеплом или то и другое попеременно.",606,"The type of eruption depends on the magma. Thick, silica-rich magma with much dissolved gas does not let bubbles escape, pressure builds up and an explosion follows. Fluid, silica-poor magma flows out calmly.","Silica SiO₂ — The main component of magma. The more there is, the more viscous it is.
+Viscosity — Thickness. Gas does not escape from viscous magma until pressure tears it apart.
+Gas in magma — Dissolved water and carbon dioxide; as it rises it forms bubbles, like in an opened fizzy drink.
+Effusive, explosive, mixed — The three types: a calm lava flow, a powerful explosion with ash, or both in turn.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+84,Земля,Плиты,plates,"Земная кора разбита на плиты, которые медленно ползут по горячей мантии на несколько сантиметров в год. На границах они расходятся, сталкиваются, ныряют друг под друга или скользят вбок, и это создаёт горы, океаны, вулканы и землетрясения.","Литосферные плиты — Твёрдые куски коры и верхней мантии, плавающие на более мягком слое.
+Расхождение — Плиты расходятся, из щели поднимается магма и рождается новая кора (срединно-океанические хребты).
+Столкновение и погружение — При столкновении континентов растут горы; когда океаническая плита ныряет под другую, появляются глубоководные желоба и вулканы.
+Скольжение — Плиты трутся боками (разлом Сан-Андреас); накопленное напряжение срывается землетрясениями.
+Скорость плит — Несколько сантиметров в год — примерно со скоростью роста ногтей.",784,"The Earth’s crust is broken into plates that crawl slowly over the hot mantle a few centimetres a year. At their boundaries they move apart, collide, dive under each other or slide sideways, and this creates mountains, oceans, volcanoes and earthquakes.","Lithospheric plates — Solid pieces of crust and upper mantle floating on a softer layer.
+Divergence — The plates move apart, magma rises through the gap and new crust is born (mid-ocean ridges).
+Collision and subduction — When continents collide mountains rise; when an oceanic plate dives under another, deep trenches and volcanoes appear.
+Sliding — The plates rub sides (the San Andreas fault); accumulated stress is released as earthquakes.
+Plate speed — A few centimetres a year, roughly the speed at which fingernails grow.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+85,Земля,Землетрясение,earthquake,"Из очага землетрясения расходятся два вида волн. Быстрые продольные волны P приходят первыми, а медленные поперечные S позже. По задержке между ними сейсмолог определяет, как далеко находится очаг.","Очаг — Место под землёй, где началось разрушение породы.
+Волна P — Первичная, сжатия, скорость около 6 км/с. Идёт через твёрдое и жидкое.
+Волна S — Вторичная, поперечная, около 3,5 км/с. Через жидкость не проходит.
+Задержка S − P — Чем дальше очаг, тем больше отставание S. Расстояние d = Δt · (v_P · v_S) / (v_P − v_S), около 8,4 км на каждую секунду задержки.",558,Two kinds of waves spread from an earthquake focus. Fast longitudinal P waves arrive first and slow transverse S waves later. From the delay between them a seismologist finds how far away the focus is.,"Focus — The place underground where the rock began to break.
+P wave — Primary, compressional, speed about 6 km/s. It passes through solids and liquids.
+S wave — Secondary, transverse, about 3.5 km/s. It does not pass through liquids.
+S − P delay — The farther the focus, the greater the S lag. Distance d = Δt · (v_P · v_S) / (v_P − v_S), about 8.4 km per second of delay.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+86,Земля,Времена года,seasons,"Земная ось наклонена на 23,4° к орбите, и в течение года то северное, то южное полушарие подставлено Солнцу. Когда полушарие наклонено к Солнцу, лучи падают круче, день длиннее — наступает лето.","Наклон оси 23,4° — Ось всегда указывает в одну сторону, поэтому от положения Земли на орбите зависит, какое полушарие ближе к Солнцу.
+Высота Солнца — Угол Солнца над горизонтом в полдень: 90° − широта + склонение Солнца. Выше Солнце — сильнее нагрев.
+Широта — Угловое расстояние от экватора: 0° на экваторе, 90° на полюсе.
+Солнцестояния и равноденствия — 21 июня и 21 декабря Солнце в крайних положениях; 21 марта и 21 сентября день равен ночи.",638,"The Earth’s axis is tilted 23.4° to its orbit, and through the year first the northern, then the southern hemisphere is turned to the Sun. When a hemisphere leans toward the Sun the rays fall more steeply and the day is longer: summer comes.","Axis tilt 23.4° — The axis always points the same way, so where the Earth is on its orbit decides which hemisphere is nearer the Sun.
+Sun’s height — The Sun’s angle above the horizon at noon: 90° − latitude + the Sun’s declination. The higher the Sun, the stronger the heating.
+Latitude — Angular distance from the equator: 0° at the equator, 90° at the pole.
+Solstices and equinoxes — On 21 June and 21 December the Sun is at its extremes; on 21 March and 21 September day equals night.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+87,Земля,Круговорот воды,water-cycle,"Солнце нагревает воду, она испаряется, пар поднимается, на высоте остывает и превращается в облака, и выпадает дождём или снегом. Вода стекает обратно в океан, и всё повторяется. Вода не пропадает, а только переходит из одного состояния в другое.","Испарение — Переход воды в пар под действием тепла. Чем сильнее Солнце, тем больше пара.
+Конденсация — Остывая, пар превращается в мельчайшие капли и кристаллы — облака.
+Осадки — Дождь, снег, град: капли становятся тяжёлыми и падают. В горах холод — осадки в виде снега.
+Сток — Вода по склонам, рекам и под землёй возвращается в океан.",581,"The Sun heats water, it evaporates, the vapour rises, cools at height and turns into clouds, and falls as rain or snow. The water flows back to the ocean and everything repeats. Water does not vanish; it only passes from one state to another.","Evaporation — Water turning into vapour under the action of heat. The stronger the Sun, the more vapour.
+Condensation — On cooling the vapour turns into tiny droplets and crystals: clouds.
+Precipitation — Rain, snow, hail: the drops become heavy and fall. In the mountains it is cold, so precipitation is snow.
+Runoff — Water returns to the ocean down slopes, in rivers and underground.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+88,Биология,Сердце и кровь,heart,"Сердце — насос из четырёх камер. Правая половина гонит бедную кислородом кровь в лёгкие, левая — богатую кислородом по всему телу. За один удар выбрасывается примерно 70 мл. Чем чаще пульс, тем больше крови за минуту.","Пульс — Число ударов сердца в минуту. В покое около 60–80.
+Ударный объём — Сколько крови выбрасывает желудочек за один удар, около 70 мл.
+Минутный объём — Пульс × ударный объём: при 70 ударах около 5 литров в минуту, почти весь объём крови человека.
+Кровь с кислородом и без — Алая течёт из лёгких по артериям, тёмная возвращается по венам.",557,"The heart is a four-chambered pump. The right half drives oxygen-poor blood to the lungs, the left half oxygen-rich blood around the body. About 70 ml are ejected per beat. The faster the pulse, the more blood per minute.","Pulse — The number of heartbeats per minute. At rest about 60–80.
+Stroke volume — How much blood a ventricle ejects per beat, about 70 ml.
+Cardiac output — Pulse × stroke volume: at 70 beats about 5 litres a minute, almost a person’s whole blood volume.
+Blood with and without oxygen — Bright red flows from the lungs through arteries, dark returns through veins.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+89,Биология,Наследственность,genetics,"У каждого родителя по две копии гена. Ребёнок получает по одной от каждого, и по правилам Менделя можно подсчитать, какова вероятность каждого сочетания. Доминантный аллель A скрывает рецессивный a.","Аллель — Вариант гена. Большая буква A — доминантный, маленькая a — рецессивный.
+Генотип — Пара аллелей: AA, Aa или aa.
+Фенотип — То, что видно снаружи. У Aa и AA цветок пурпурный, только у aa — белый.
+Квадрат Паннета — Таблица, в которой скрещиваются гаметы родителей и считаются возможные потомки. Из Aa × Aa получается 1 AA : 2 Aa : 1 aa, то есть 3 : 1 по виду.",562,"Each parent has two copies of a gene. A child gets one from each, and by Mendel’s rules you can compute the probability of each combination. The dominant allele A hides the recessive a.","Allele — A variant of a gene. Capital A is dominant, lowercase a recessive.
+Genotype — A pair of alleles: AA, Aa or aa.
+Phenotype — What is visible outside. Aa and AA flowers are purple, only aa is white.
+Punnett square — A table in which the parents’ gametes are crossed and possible offspring counted. Aa × Aa gives 1 AA : 2 Aa : 1 aa, that is 3 : 1 in appearance.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+90,Биология,Естественный отбор,selection,"Жуки бывают тёмные и светлые, а птица видит более заметных на коре. Заметные чаще погибают, незаметные выживают и оставляют потомство. Поколение за поколением доля маскирующихся жуков растёт. Так работает естественный отбор.","Изменчивость — Особи одного вида немного различаются, например, цветом.
+Отбор — Выживают и размножаются те, кто лучше приспособлен к условиям; здесь — кто лучше слит с корой.
+Наследование — Потомки похожи на родителей, поэтому полезный признак закрепляется.
+Поколение — Один цикл рождения и размножения. Заметный сдвиг доли требует многих поколений.",573,"Beetles are dark or light and a bird sees those more conspicuous against the bark. The conspicuous are eaten more often, the inconspicuous survive and leave offspring. Generation after generation the share of camouflaged beetles grows. This is natural selection.","Variation — Individuals of one species differ slightly, for example in colour.
+Selection — Those better adapted to conditions survive and reproduce; here, those better blended with the bark.
+Inheritance — Offspring resemble their parents, so a useful trait becomes fixed.
+Generation — One cycle of birth and reproduction. A noticeable shift in the share needs many generations.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+91,Информатика,Двоичные числа,binary,"Компьютер записывает числа нулями и единицами. Каждая лампочка — один разряд: горит — 1, не горит — 0. Каждая следующая лампочка слева стоит вдвое дороже предыдущей, и сумма «горящих» даёт число.","Разряд (бит) — Одна позиция в записи числа; принимает значение 0 или 1.
+Вес разряда — Справа налево: 1, 2, 4, 8, 16… то есть степени двойки.
+Двоичная запись — Например, 1011 = 8 + 0 + 2 + 1 = 11.
+Байт — 8 бит. Один байт может записать числа от 0 до 255.",448,"A computer writes numbers with zeros and ones. Each lamp is one digit: lit is 1, unlit is 0. Each next lamp to the left is worth twice the previous one, and the sum of the “lit” ones gives the number.","Digit (bit) — One position in the notation of a number; takes the value 0 or 1.
+Digit weight — From right to left: 1, 2, 4, 8, 16… that is, powers of two.
+Binary notation — For example, 1011 = 8 + 0 + 2 + 1 = 11.
+Byte — 8 bits. One byte can record numbers from 0 to 255.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+92,Информатика,Шифр Цезаря,caesar,"Каждая буква заменяется другой, сдвинутой по алфавиту на одно и то же число шагов. Два диска показывают соответствие: внешний — настоящие буквы, внутренний — зашифрованные. Зная сдвиг, текст легко прочесть обратно.","Сдвиг — Ключ шифра: на сколько букв сдвинут алфавит. Сдвиг 3 превращает А в Г.
+Шифрование и расшифровка — Шифруют сдвигом вперёд, расшифровывают сдвигом назад на то же число.
+Слабость — Возможных ключей мало (около 30), поэтому шифр взламывается перебором за минуты.
+Частотный анализ — Самые частые буквы в шифровке соответствуют самым частым буквам языка и выдают сдвиг.",585,"Each letter is replaced by another shifted along the alphabet by the same number of steps. Two discs show the correspondence: the outer one real letters, the inner one encrypted. Knowing the shift the text is easy to read back.","Shift — The cipher’s key: by how many letters the alphabet is shifted. A shift of 3 turns A into D.
+Encryption and decryption — Encrypt by shifting forward, decrypt by shifting back the same number.
+Weakness — There are few possible keys (about 25), so the cipher is broken by trying them all in minutes.
+Frequency analysis — The most frequent letters in the ciphertext match the most frequent letters of the language and reveal the shift.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+93,Информатика,Лабиринт,maze,"Два способа найти выход. Поиск в ширину расходится волной во все стороны и находит кратчайший путь; поиск в глубину идёт по одному коридору до тупика и потом возвращается. На экране видно, какие клетки алгоритм уже просмотрел.","Поиск в ширину (BFS) — Сначала все соседи, потом соседи соседей. Всегда находит кратчайший путь по числу шагов.
+Поиск в глубину (DFS) — Идёт вглубь, пока можно, потом возвращается. Находит какой-то путь, не обязательно кратчайший.
+Просмотренные клетки — Те, которые алгоритм уже посетил; их число показывает затраты.
+Найденный путь — Цепочка клеток от входа к выходу.",593,Two ways of finding the exit. Breadth-first search spreads like a wave in all directions and finds the shortest path; depth-first search goes along one corridor to a dead end and then backs up. The screen shows which cells the algorithm has already looked at.,"Breadth-first search (BFS) — First all neighbours, then neighbours of neighbours. It always finds the shortest path by number of steps.
+Depth-first search (DFS) — Goes deep as long as it can, then backs up. It finds some path, not necessarily the shortest.
+Visited cells — Those the algorithm has already seen; their number shows the cost.
+Path found — A chain of cells from the entrance to the exit.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+94,Физика,Радуга,rainbow,"Луч солнца входит в каплю воды, преломляется, отражается от задней стенки и выходит. Красный свет преломляется чуть меньше фиолетового, поэтому цвета расходятся веером. Красный выходит под углом около 42°, фиолетовый около 40° к направлению на Солнце, и мы видим дугу.","Преломление — Свет меняет направление на границе воздуха и воды. Разные цвета — по-разному (дисперсия).
+Отражение внутри капли — Луч отражается от задней стенки капли и идёт обратно, к зрителю.
+Угол 42° — Красная кромка радуги: примерно здесь лучи собираются в пучок, поэтому вдоль этого угла яркая полоса.
+Прицел луча — Где луч входит в каплю: от центра (0) до края (1). Яркая радуга возникает при прицеле около 0,86.",686,"A sunbeam enters a water drop, refracts, reflects from the back wall and exits. Red light refracts slightly less than violet, so the colours fan out. Red exits at about 42° and violet at about 40° to the direction of the Sun, and we see an arc.","Refraction — Light changes direction at the boundary of air and water. Different colours do it differently (dispersion).
+Reflection inside the drop — The ray reflects from the back wall of the drop and goes back toward the viewer.
+The 42° angle — The red edge of the rainbow: rays bunch up around here, so there is a bright band along this angle.
+Ray aim — Where the ray enters the drop: from the centre (0) to the edge (1). A bright rainbow arises at an aim of about 0.86.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+95,Физика,Эффект Доплера,doppler,"Сирена на движущейся машине звучит выше, когда машина приближается, и ниже, когда удаляется. Причина в том, что перед машиной гребни звуковой волны сжаты, а позади растянуты. Меняется длина волны, а значит, и частота, которую слышит человек.","Частота — Число колебаний в секунду, в герцах (Гц). Чем выше частота, тем выше звук.
+Гребни волны — Линии наибольшего давления. Впереди машины они ближе друг к другу.
+Формула — f = f₀·v / (v ∓ u), где v — скорость звука (около 340 м/с), u — скорость машины; знак минус при приближении.
+Другие применения — Радары полиции и метеорологов, а также измерение скорости звёзд по смещению линий в спектре.",639,"A siren on a moving car sounds higher when the car approaches and lower when it moves away. The reason is that ahead of the car the sound wave’s crests are compressed and behind it they are stretched. The wavelength changes, and so does the frequency a person hears.","Frequency — The number of oscillations per second, in hertz (Hz). The higher the frequency, the higher the pitch.
+Wave crests — Lines of greatest pressure. In front of the car they are closer together.
+Formula — f = f₀·v / (v ∓ u), where v is the speed of sound (about 340 m/s), u the car’s speed; minus when approaching.
+Other uses — Police and weather radars, and also measuring the speed of stars from the shift of lines in the spectrum.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+96,Химия,Равновесие,equilibrium,"Реакция идёт в обе стороны: N₂O₄ превращается в NO₂, а NO₂ обратно в N₂O₄. Когда скорости равны, состав перестаёт меняться — наступает равновесие. Нагрев сдвигает его в сторону бурого NO₂, охлаждение — в сторону бесцветного N₂O₄.","Обратимая реакция — Идёт и вперёд, и назад: N₂O₄ ⇌ 2NO₂.
+Равновесие — Динамическое состояние: реакции идут, но их скорости одинаковы, и концентрации не меняются.
+Принцип Ле Шателье — Если на систему в равновесии подействовать, она сдвигается так, чтобы противодействовать: нагрев — в сторону поглощающей тепло реакции.
+Цвет — NO₂ бурый, N₂O₄ бесцветный, поэтому по цвету видно, куда сдвинулось равновесие.",634,"The reaction goes both ways: N₂O₄ turns into NO₂, and NO₂ back into N₂O₄. When the rates are equal the composition stops changing: equilibrium. Heating shifts it toward brown NO₂, cooling toward colourless N₂O₄.","Reversible reaction — It goes both forward and back: N₂O₄ ⇌ 2NO₂.
+Equilibrium — A dynamic state: the reactions go on, but their rates are equal and concentrations do not change.
+Le Chatelier’s principle — If a system in equilibrium is disturbed it shifts so as to oppose the change: heating shifts it toward the heat-absorbing reaction.
+Colour — NO₂ is brown, N₂O₄ colourless, so colour shows where the equilibrium has moved.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+97,Химия,Органические молекулы,organic,"Из углерода строятся цепочки разной длины. Углерод с водородом образует алканы (одинарные связи), алкены (есть двойная связь) и спирты (есть группа OH с кислородом). Выбери семейство и длину цепи и посмотри на молекулу.","Алканы — Углеводороды с одинарными связями, формула CₙH₂ₙ₊₂: метан, этан, пропан.
+Алкены — Углеводороды с одной двойной связью, CₙH₂ₙ: этилен, пропилен.
+Спирты — Производные алканов, у которых один водород заменён на группу OH: метанол, этанол.
+Число атомов углерода — Длина цепи. Чем она длиннее, тем выше температура кипения.",546,"Chains of different length are built from carbon. Carbon with hydrogen forms alkanes (single bonds), alkenes (with a double bond) and alcohols (with an OH group containing oxygen). Pick a family and a chain length and look at the molecule.","Alkanes — Hydrocarbons with single bonds, formula CₙH₂ₙ₊₂: methane, ethane, propane.
+Alkenes — Hydrocarbons with one double bond, CₙH₂ₙ: ethylene, propylene.
+Alcohols — Derivatives of alkanes in which one hydrogen is replaced by an OH group: methanol, ethanol.
+Number of carbon atoms — The chain length. The longer it is, the higher the boiling point.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+98,Физика,Планеты,planets,"Планеты показаны по порядку от Солнца. Сигнал от Солнца доходит до них не мгновенно: свет идёт со скоростью около 300 000 км/с, поэтому до Земли он добирается за 8 минут, а до Нептуна за четыре с лишним часа.","Расстояние от Солнца — Измеряется в астрономических единицах: Земля — 1, Юпитер — около 5,2, Нептун — около 30.
+Время света — t = расстояние / c. От Солнца до Земли около 8,3 минуты.
+Земля для сравнения — Показана рядом, чтобы видно было, насколько планета больше или меньше.
+Типы планет — Каменные (Меркурий, Венера, Земля, Марс) и газовые и ледяные гиганты (Юпитер, Сатурн, Уран, Нептун).",598,"The planets are shown in order from the Sun. A signal from the Sun does not reach them instantly: light travels at about 300,000 km/s, so it reaches Earth in 8 minutes and Neptune in more than four hours.","Distance from the Sun — Measured in astronomical units: Earth 1, Jupiter about 5.2, Neptune about 30.
+Light time — t = distance / c. From the Sun to the Earth about 8.3 minutes.
+Earth for comparison — Shown alongside so you can see how much larger or smaller the planet is.
+Planet types — Rocky (Mercury, Venus, Earth, Mars) and gas and ice giants (Jupiter, Saturn, Uranus, Neptune).","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+99,Физика,Жизнь звезды,star-life,"Звезда рождается из облака газа, горит миллионы или миллиарды лет, потом раздувается в гиганта и заканчивает жизнь по-разному. Всё зависит от массы: лёгкие звёзды живут долго и тихо угасают, тяжёлые живут быстро и взрываются.","Масса звезды — Задаётся в массах Солнца. От неё зависит цвет, яркость и срок жизни.
+Главная последовательность — Долгий период, когда звезда спокойно превращает водород в гелий. Солнце на ней около 10 млрд лет.
+Гигант — Стадия после выгорания водорода: звезда раздувается и краснеет.
+Финал — Белый карлик у лёгких звёзд, нейтронная звезда после взрыва у тяжёлых, чёрная дыра у самых тяжёлых.",616,"A star is born from a cloud of gas, burns for millions or billions of years, then swells into a giant and ends its life in different ways. It all depends on mass: light stars live long and fade quietly, heavy ones live fast and explode.","Star mass — Given in solar masses. Colour, brightness and lifetime depend on it.
+Main sequence — A long period when the star calmly turns hydrogen into helium. The Sun stays on it about 10 billion years.
+Giant — The stage after the hydrogen has burned out: the star swells and reddens.
+Final — A white dwarf for light stars, a neutron star after the explosion for heavy ones, a black hole for the heaviest.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+100,Человек,Зрение,vision,"Глаз работает как фотоаппарат: хрусталик собирает лучи и строит перевёрнутое изображение на сетчатке. Чтобы видеть вблизи, мышцы делают хрусталик более выпуклым. Сила хрусталика измеряется в диоптриях.","Хрусталик — Прозрачная линза внутри глаза, которая меняет кривизну.
+Сетчатка — Светочувствительная оболочка на задней стенке глаза, где получается изображение.
+Диоптрия — Единица оптической силы: D = 1/F, где F — фокус в метрах. У глаза в покое около 60 дптр, до 70 при напряжении.
+Аккомодация — Способность глаза фокусироваться на разных расстояниях.",552,"The eye works like a camera: the lens gathers rays and builds an inverted image on the retina. To see close up, muscles make the lens more convex. The lens power is measured in dioptres.","Lens — A transparent lens inside the eye that changes its curvature.
+Retina — The light-sensitive layer on the back wall of the eye where the image forms.
+Dioptre — A unit of optical power: D = 1/F, where F is the focal length in metres. The relaxed eye has about 60 D, up to 70 when strained.
+Accommodation — The eye’s ability to focus at different distances.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+101,Человек,Слух,hearing,"Звук — волна, которая через барабанную перепонку и косточки передаётся в улитку. В улитке натянута мембрана: у входа она узкая и жёсткая и отзывается на высокие звуки, в глубине широкая и мягкая и отзывается на низкие.","Высота звука — Определяется частотой: низкий бас — десятки герц, высокий свист — тысячи.
+Улитка — Спиральная трубка во внутреннем ухе, заполненная жидкостью.
+Базилярная мембрана — Пластинка вдоль улитки; каждая её точка отзывается на свою частоту, как струна.
+Волосковые клетки — Чувствительные клетки на мембране, которые превращают колебание в нервный сигнал.",579,"Sound is a wave transmitted through the eardrum and small bones to the cochlea. A membrane is stretched in the cochlea: at the entrance it is narrow and stiff and answers high sounds, deep inside it is wide and soft and answers low ones.","Pitch — Set by frequency: a low bass is tens of hertz, a high whistle thousands.
+Cochlea — A spiral tube in the inner ear filled with fluid.
+Basilar membrane — A plate along the cochlea; each point of it responds to its own frequency, like a string.
+Hair cells — Sensitive cells on the membrane that turn vibration into a nerve signal.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+102,Физика,Горки и энергия,coaster,"Тележка скатывается с горки и взбирается на другую. Энергия не пропадает: запас высоты превращается в энергию движения и обратно. Если есть трение, часть уходит в нагрев, и на вторую горку тележка заберётся ниже начальной высоты.","Запас высоты — Потенциальная энергия m·g·h: чем выше тележка, тем больше.
+Энергия движения — Кинетическая ½·m·v²: наибольшая внизу.
+Закон сохранения энергии — Без трения сумма двух энергий постоянна, поэтому тележка поднимается ровно на ту же высоту.
+Ушло в нагрев — Энергия, потерянная на трение; её уже не вернуть, поэтому вторая горка должна быть ниже.",584,"A cart rolls down a hill and climbs another. Energy does not vanish: height reserve turns into motion energy and back. With friction part goes into heat, and the cart will reach the second hill at less than the starting height.","Height reserve — Potential energy m·g·h: the higher the cart, the more.
+Motion energy — Kinetic ½·m·v²: greatest at the bottom.
+Conservation of energy — Without friction the sum of the two energies is constant, so the cart rises to exactly the same height.
+Lost to heat — Energy lost to friction; it cannot be recovered, so the second hill must be lower.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+103,Физика,Вращение,spin,"Фигурист вращается, и стоит ему прижать руки, как он начинает вертеться быстрее. Момент импульса сохраняется: если момент инерции уменьшается, скорость вращения растёт. Волчок сохраняет направление оси, пока быстро крутится.","Момент инерции I — Мера того, насколько трудно раскрутить тело; растёт, когда масса дальше от оси (руки разведены).
+Угловая скорость ω — Скорость вращения, в оборотах в секунду или радианах в секунду.
+Момент импульса L = I·ω — Сохраняется, пока нет внешних вращающих сил. Поэтому I вдвое меньше — ω вдвое больше.
+Волчок — Быстро вращающееся тело сохраняет направление оси; медленнее — ось начинает «гулять» (прецессия).",643,"A skater spins, and the moment the arms are drawn in the spin speeds up. Angular momentum is conserved: if the moment of inertia falls, the rotation rate rises. A top keeps the direction of its axis while it spins fast.","Moment of inertia I — A measure of how hard it is to spin the body up; it grows when mass is farther from the axis (arms out).
+Angular velocity ω — The rotation rate, in revolutions or radians per second.
+Angular momentum L = I·ω — Conserved while there are no outside torques. So with I halved, ω doubles.
+Top — A quickly spinning body keeps the direction of its axis; when slower, the axis starts to wander (precession).","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+104,Физика,Резонанс,resonance,"Груз на пружине толкают с разной частотой. Если частота толчков близка к собственной частоте груза, размах колебаний резко растёт, это и есть резонанс. Чем слабее затухание, тем выше и уже пик.","Собственная частота — С какой частотой груз качался бы сам: f₀ = (1/2π)·√(k/m).
+Частота толчков — С какой частотой внешняя сила толкает груз.
+Жёсткость k — Во сколько сила пружины растёт при растяжении, в Н/м.
+Затухание — Потеря энергии из-за трения: чем оно сильнее, тем ниже пик.
+Резонанс — Рост размаха, когда частота толчков совпадает с собственной. Так разрушались мосты и раскачивается качель.",592,"A weight on a spring is pushed at different frequencies. If the pushing frequency is close to the weight’s natural frequency, the swing size grows sharply: this is resonance. The weaker the damping, the taller and narrower the peak.","Natural frequency — The frequency at which the weight would swing on its own: f₀ = (1/2π)·√(k/m).
+Driving frequency — The frequency at which the outside force pushes the weight.
+Stiffness k — How much the spring force grows when stretched, in N/m.
+Damping — Energy loss due to friction: the stronger it is, the lower the peak.
+Resonance — The growth of swing when the driving frequency matches the natural one. This is how bridges were destroyed and how a swing is pumped up.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+105,Физика,Закон Бернулли,bernoulli,"В узком месте трубы жидкость течёт быстрее, а давление в ней ниже. То же происходит над крылом: воздух над ним быстрее, давление ниже, и крыло подталкивается вверх. Это уравнение Бернулли: скорость и давление связаны.","Скорость потока — Чем уже сечение, тем быстрее течёт жидкость: v₁·S₁ = v₂·S₂ (уравнение неразрывности).
+Давление — Сила на единицу площади; на схеме подписаны области высокого и низкого давления.
+Уравнение Бернулли — p + ½·ρ·v² = const вдоль линии тока: если скорость выросла, давление упало.
+Подъёмная сила — Разность давлений под и над крылом. Объяснение через Бернулли упрощённое; строго подъёмную силу выводят и через циркуляцию, и через законы Ньютона.",674,"In the narrow part of a pipe the liquid flows faster and its pressure is lower. The same happens over a wing: the air above it is faster, the pressure lower, and the wing is pushed up. This is Bernoulli’s equation: speed and pressure are linked.","Flow speed — The narrower the section, the faster the liquid flows: v₁·S₁ = v₂·S₂ (the continuity equation).
+Pressure — Force per unit area; the diagram labels regions of high and low pressure.
+Bernoulli’s equation — p + ½·ρ·v² = const along a streamline: if the speed has risen, the pressure has fallen.
+Lift — The pressure difference below and above the wing. The Bernoulli explanation is simplified; strictly, lift is also derived through circulation and through Newton’s laws.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+106,Физика,Тепловой двигатель,heat-engine,"Двигатель берёт тепло от горячего нагревателя, часть превращает в работу, а остальное отдаёт холодильнику. Даже идеальный двигатель не может превратить всё тепло в работу: чем больше разница температур, тем выше КПД, но 100% невозможны.","Нагреватель и холодильник — Горячее и холодное тела, между которыми работает двигатель, температуры в кельвинах (К).
+КПД — Доля тепла, превращённая в работу: η = A / Q. Идеальный максимум η = 1 − Tх/Tн.
+Цикл Карно — Идеальный цикл из двух нагревов и двух охлаждений, у которого КПД наибольший из возможных.
+Второй закон термодинамики — Тепло само не переходит от холодного к горячему, и невозможно превратить всё тепло в работу.",664,"An engine takes heat from a hot heater, turns part into work and gives the rest to a cooler. Even an ideal engine cannot turn all the heat into work: the greater the temperature difference, the higher the efficiency, but 100% is impossible.","Heater and cooler — The hot and cold bodies between which the engine works, with temperatures in kelvins (K).
+Efficiency — The share of heat turned into work: η = A / Q. The ideal maximum is η = 1 − T_c/T_h.
+Carnot cycle — An ideal cycle of two isothermal and two adiabatic stages whose efficiency is the greatest possible.
+Second law of thermodynamics — Heat does not flow by itself from cold to hot, and it is impossible to turn all heat into work.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+107,Физика,Оптоволокно,fibre,"Свет бежит по стеклянной нити, многократно отражаясь от стенок и не выходя наружу. Это полное внутреннее отражение: если луч падает на стенку под достаточно большим углом, он целиком возвращается в нить. Так по тонким стёклам идёт интернет.","Показатель преломления n — Во сколько раз свет медленнее в среде, чем в пустоте. Ядро нити плотнее оболочки.
+Критический угол — При угле падения больше sin θ = n₂/n₁ свет полностью отражается.
+Угол падения на стенку — Отсчитывается от перпендикуляра к стенке. Чем он больше, тем надёжнее удержание.
+Потери при изгибе — Слишком крутой изгиб делает угол меньше критического, и свет выходит наружу.",635,"Light runs along a glass thread, reflecting many times from the walls and not leaving. This is total internal reflection: if the ray hits the wall at a large enough angle it returns entirely into the thread. This is how the internet travels along thin glass.","Refractive index n — How many times slower light is in the medium than in a vacuum. The thread’s core is denser than the cladding.
+Critical angle — At an angle of incidence above sin θ = n₂/n₁ light is totally reflected.
+Angle of incidence on the wall — Measured from the perpendicular to the wall. The larger it is, the more reliable the confinement.
+Bending loss — Too sharp a bend makes the angle smaller than critical and the light escapes.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+108,Физика,Фотоэффект,photoeffect,"Свет выбивает электроны из металла, но только если энергия одного фотона достаточна. Красный свет, даже самый яркий, не выбивает ничего, а слабый ультрафиолет выбивает. Эйнштейн объяснил: свет состоит из порций — фотонов.","Фотон — Порция света с энергией E = h·f = h·c/λ; чем короче длина волны, тем энергия больше.
+Работа выхода Φ — Минимальная энергия, нужная, чтобы вырвать электрон из металла. У цезия около 2,1 эВ, у натрия 2,3 эВ, у цинка 4,3 эВ.
+Уравнение Эйнштейна — h·f = Φ + E_к: энергия фотона идёт на работу выхода и на скорость вылетевшего электрона.
+Яркость — Определяет число фотонов, а не энергию каждого: ярче — больше электронов, но не быстрее.",660,"Light knocks electrons out of a metal, but only if the energy of a single photon is large enough. Red light, even the brightest, knocks out nothing, while weak ultraviolet does. Einstein explained: light consists of portions, photons.","Photon — A portion of light with energy E = h·f = h·c/λ; the shorter the wavelength, the greater the energy.
+Work function Φ — The minimum energy needed to tear an electron out of the metal. Caesium about 2.1 eV, sodium 2.3 eV, zinc 4.3 eV.
+Einstein’s equation — h·f = Φ + E_k: the photon’s energy goes into the work function and into the ejected electron’s speed.
+Brightness — Sets the number of photons, not the energy of each: brighter means more electrons, not faster ones.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+109,Физика,Цепная реакция,fission,"Ядро урана-235 делится, выпуская 2–3 нейтрона; каждый может разделить следующее ядро. Если в среднем каждое деление вызывает больше одного нового, реакция нарастает лавиной. Стержни, поглощающие нейтроны, держат её под контролем.","Деление ядра — Тяжёлое ядро распадается на два осколка и выделяет энергию и нейтроны.
+Коэффициент размножения k — Среднее число деления, вызванных одним делением. k < 1 — затухает, k = 1 — устойчиво, k > 1 — нарастает.
+Поглощающие стержни — Из бора или кадмия: забирают нейтроны и уменьшают k. Чем глубже их вводят, тем он меньше.
+Критическая масса — Наименьшее количество вещества, при котором цепная реакция идёт сама.",649,"A uranium-235 nucleus splits, releasing 2–3 neutrons; each can split the next nucleus. If on average each fission causes more than one new one, the reaction grows like an avalanche. Rods that absorb neutrons keep it under control.","Nuclear fission — A heavy nucleus splits into two fragments and releases energy and neutrons.
+Multiplication factor k — The average number of fissions caused by one fission. k < 1 dies out, k = 1 is steady, k > 1 grows.
+Absorbing rods — Made of boron or cadmium: they take neutrons and lower k. The deeper they are inserted, the lower it is.
+Critical mass — The smallest amount of material at which the chain reaction sustains itself.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+110,Физика,Спектры звёзд,spectra,"Свет звезды, пройдя через газ, теряет некоторые цвета: на спектре появляются тёмные линии поглощения. У каждого газа свой набор линий, поэтому по ним определяют состав звезд. Газ, нагретый сам, светит только на этих же цветах — спектр свечения.","Спектр — Свет, разложенный по цветам (длинам волн).
+Линии поглощения — Тёмные линии на фоне радуги: газ забирает фотоны именно тех цветов, которые умеет испускать.
+Линии свечения — Яркие линии на тёмном фоне: нагретый разреженный газ.
+Серия Бальмера — Линии водорода в видимом свете: 656, 486, 434 и 410 нм.",551,"Starlight passing through gas loses some colours: dark absorption lines appear in the spectrum. Each gas has its own set of lines, so they reveal the composition of stars. A gas heated on its own glows only in the same colours: an emission spectrum.","Spectrum — Light split into colours (wavelengths).
+Absorption lines — Dark lines against the rainbow: the gas takes away photons of exactly the colours it can emit.
+Emission lines — Bright lines on a dark background: a heated rarefied gas.
+Balmer series — The hydrogen lines in visible light: 656, 486, 434 and 410 nm.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+111,Физика,Поиск экзопланет,exoplanets,"Когда планета проходит перед звездой, она частично закрывает её, и яркость на мгновение падает. По глубине провала узнают размер планеты, по частоте провалов — её год. Так космические телескопы нашли тысячи планет.","Транзит — Прохождение планеты по диску звезды с точки зрения наблюдателя.
+Глубина провала — Доля закрытой площади (R_п / R_з)². Для Земли у Солнца это около 0,008%, для Юпитера около 1%.
+Высота пути по диску — Планета может пройти по центру или ближе к краю; на глубину это почти не влияет, но меняет длительность.
+Радиус планеты — В радиусах Земли. Чем больше планета, тем глубже провал.",602,"When a planet passes in front of its star it partly covers it and the brightness drops for a moment. The depth of the dip gives the planet’s size, the frequency of dips gives its year. This is how space telescopes found thousands of planets.","Transit — A planet’s passage across the star’s disc as seen by the observer.
+Dip depth — The share of area covered, (R_p / R_s)². For the Earth in front of the Sun it is about 0.008%, for Jupiter about 1%.
+Height of path across the disc — A planet can cross through the centre or nearer the edge; it hardly changes the depth but changes the duration.
+Planet radius — In Earth radii. The larger the planet, the deeper the dip.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+112,Физика,Приливы,tides,"Луна притягивает воду сильнее с одной стороны Земли, чем с другой, поэтому на океане возникают два горба: один под Луной, другой с обратной стороны. Солнце добавляет свой, примерно вдвое меньший. Когда они совпадают, приливы самые высокие.","Приливная сила — Разность притяжения на разных сторонах Земли; она убывает как 1/r³, поэтому близкая Луна важнее далёкого Солнца.
+Сизигийный прилив — В новолуние и полнолуние Луна и Солнце действуют вдоль одной линии, прилив наибольший.
+Квадратурный прилив — В первую и последнюю четверти действия расходятся, прилив наименьший.
+Возраст Луны — Число суток от новолуния; от него зависит фаза и высота прилива.",647,"The Moon pulls the water more strongly on one side of the Earth than on the other, so two bulges form on the ocean: one under the Moon and one on the opposite side. The Sun adds its own, about half as big. When they coincide, tides are highest.","Tidal force — The difference of attraction on different sides of the Earth; it falls as 1/r³, so the near Moon matters more than the distant Sun.
+Spring tide — At new and full moon the Moon and Sun act along one line and the tide is largest.
+Neap tide — At first and last quarter their actions disagree and the tide is smallest.
+Age of the Moon — The number of days since new moon; the phase and tide height depend on it.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+113,Физика,Расширение Вселенной,expansion,"Чем дальше галактика, тем быстрее она от нас удаляется. Это закон Хаббла — Леметра, v = H₀·d. Он значит, что само пространство расширяется, и все галактики разбегаются друг от друга, а не от какого-то центра.","Постоянная Хаббла H₀ — Скорость на каждый мегапарсек расстояния, в км/с на Мпк. Современные оценки около 67–73.
+Мегапарсек (Мпк) — Единица расстояния: около 3,26 миллиона световых лет.
+Скорость удаления — v = H₀·d: галактика на 100 Мпк уходит со скоростью около 7000 км/с.
+Красное смещение — Свет от удаляющихся галактик «краснеет»: линии спектра сдвигаются, по этому сдвигу и измеряют скорость.",603,"The farther a galaxy is, the faster it recedes from us. This is the Hubble–Lemaître law, v = H₀·d. It means space itself is expanding and all galaxies move apart from each other, not from some centre.","Hubble constant H₀ — The speed per megaparsec of distance, in km/s per Mpc. Modern estimates are about 67–73.
+Megaparsec (Mpc) — A unit of distance: about 3.26 million light years.
+Recession speed — v = H₀·d: a galaxy at 100 Mpc recedes at about 7000 km/s.
+Redshift — Light from receding galaxies “reddens”: spectral lines shift, and the shift is how the speed is measured.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+114,Биология,Фотосинтез,photosynthesis,"Растения используют свет, углекислый газ и воду, чтобы делать сахар и выпускать кислород. Скорость процесса ограничивает самый «дефицитный» фактор: пока света мало, добавка CO₂ не поможет, и наоборот. Это закон ограничивающего фактора.","Свет — Источник энергии. До определённого уровня скорость растёт вместе с освещённостью, потом выходит на плато.
+Углекислый газ — Сырьё для сахара. Его нехватка тоже ограничивает скорость.
+Закон Блэкмана — Скорость процесса определяется самым медленным из необходимых факторов.
+Суммарное уравнение — 6CO₂ + 6H₂O + свет → C₆H₁₂O₆ + 6O₂.",570,"Plants use light, carbon dioxide and water to make sugar and release oxygen. The rate of the process is limited by the most “scarce” factor: while light is low, adding CO₂ will not help, and the other way round. This is the law of the limiting factor.","Light — The source of energy. Up to a certain level the rate grows with illumination, then levels off.
+Carbon dioxide — The raw material for sugar. A shortage of it also limits the rate.
+Blackman’s law — The rate of a process is set by the slowest of the necessary factors.
+Overall equation — 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+115,Биология,Синтез белка,protein,"Информация о белке записана в гене. Рибосома читает копию гена (РНК) тройками букв — кодонами, и каждая тройка называет одну аминокислоту. Аминокислоты сшиваются в цепь, которая и становится белком. Одна «поломка» в тройке может изменить белок.","Ген — Участок ДНК, в котором записан рецепт одного белка.
+РНК — Рабочая копия гена, которую читает рибосома.
+Кодон — Тройка букв РНК. Всего 64 кодона: 61 кодирует аминокислоты, 3 — стоп.
+Рибосома — «Машина», которая читает РНК и собирает цепочку аминокислот.
+Мутация — Изменение одной буквы: может заменить аминокислоту, оставить прежней (код вырожден) или оборвать белок.",616,"Information about a protein is written in a gene. A ribosome reads a copy of the gene (RNA) in triplets of letters, codons, and each triplet names one amino acid. The amino acids are stitched into a chain, which becomes the protein. One “fault” in a triplet can change the protein.","Gene — A stretch of DNA in which the recipe of one protein is written.
+RNA — A working copy of the gene that the ribosome reads.
+Codon — A triplet of RNA letters. There are 64 codons: 61 code for amino acids, 3 for stop.
+Ribosome — The “machine” that reads RNA and assembles a chain of amino acids.
+Mutation — A change of one letter: it can replace an amino acid, leave it the same (the code is degenerate) or cut the protein short.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+116,Человек,Иммунитет,immunity,"При первой встрече с вирусом организм вырабатывает антитела медленно и немного, а часть клеток запоминает врага. При второй встрече, после болезни или прививки, антитела появляются намного быстрее и в большем количестве, и болезнь не успевает развиться.","Антитела — Белки, которые прилипают к вирусу и помечают его для уничтожения.
+Клетка памяти — Долгоживущая клетка, хранящая «образ» врага; при повторной встрече запускает быстрый ответ.
+Первичный и вторичный ответ — Первичный — медленный и слабый, вторичный — быстрый и многократно сильнее.
+Прививка — Безопасный образ возбудителя; создаёт клетки памяти без болезни. Первую прививку против оспы сделал Дженнер в 1796 году.",674,"At the first meeting with a virus the body makes antibodies slowly and in small numbers, and some cells remember the enemy. At the second meeting, after illness or vaccination, antibodies appear much faster and in larger numbers and the disease has no time to develop.","Antibodies — Proteins that stick to a virus and mark it for destruction.
+Memory cell — A long-lived cell that stores the “image” of the enemy; on a repeat meeting it starts a fast response.
+Primary and secondary response — The primary is slow and weak, the secondary fast and many times stronger.
+Vaccination — A safe image of the pathogen; it creates memory cells without the disease. The first smallpox vaccination was made by Jenner in 1796.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+117,Человек,Дыхание,breathing,"Вдох приносит в лёгкие воздух. Не весь он доходит до альвеол, где идёт обмен газов: часть остаётся в дыхательных путях — это мёртвое пространство. Поверхностное частое дыхание поэтому менее эффективно, чем редкое и глубокое.","Объём вдоха — Сколько воздуха проходит за один вдох; в покое около 0,5 л.
+Мёртвое пространство — Воздух в трахее и бронхах, который не участвует в обмене газов, около 0,15 л.
+Альвеолярная вентиляция — Частота × (объём вдоха − мёртвое пространство): сколько свежего воздуха реально попадает в альвеолы.
+Газообмен — В альвеолах кислород переходит в кровь, а углекислый газ — из крови в воздух.",615,"An inhalation brings air to the lungs. Not all of it reaches the alveoli, where gas exchange happens: some stays in the airways, the dead space. Rapid shallow breathing is therefore less effective than slow deep breathing.","Breath volume — How much air passes in one breath; at rest about 0.5 L.
+Dead space — Air in the trachea and bronchi that does not take part in gas exchange, about 0.15 L.
+Alveolar ventilation — Rate × (breath volume − dead space): how much fresh air actually reaches the alveoli.
+Gas exchange — In the alveoli oxygen passes into the blood and carbon dioxide from the blood into the air.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+118,Человек,Мышцы,muscle,"Мышечное волокно состоит из повторяющихся блоков — саркомеров, внутри которых тонкие нити актина скользят между толстыми нитями миозина. Сами нити не укорачиваются, они втягиваются друг в друга, и саркомер становится короче. Это теория скользящих нитей.","Саркомер — Единица мышечного волокна между двумя Z-линиями; около 2–3 мкм длиной.
+Актин и миозин — Тонкие и толстые нити. Головки миозина цепляются за актин и подтягивают его, тратя АТФ.
+Сила и длина — Наибольшая сила при оптимальном перекрытии нитей (около 2,2 мкм); при слишком коротком или растянутом саркомере она падает.
+Кальций — Сигнал к сокращению: ионы Ca²⁺ открывают на актине места для головок миозина.",666,"A muscle fibre consists of repeating blocks, sarcomeres, inside which thin actin filaments slide between thick myosin filaments. The filaments themselves do not shorten; they are drawn into each other and the sarcomere gets shorter. This is the sliding filament theory.","Sarcomere — A unit of muscle fibre between two Z-lines; about 2–3 µm long.
+Actin and myosin — Thin and thick filaments. Myosin heads grab actin and pull it, using ATP.
+Force and length — The greatest force is at the optimal overlap of filaments (about 2.2 µm); at too short or stretched a sarcomere it falls.
+Calcium — The signal to contract: Ca²⁺ ions open sites on actin for the myosin heads.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+119,Человек,Пищеварение,digestion,"Еда проходит по длинной трубке, и в каждом отделе с ней происходит своё. Во рту крахмал расщепляется ферментом амилазой, в желудке белки — пепсином, в тонкой кишке всё добивается и всасывается, в толстой уходит вода. Выбери еду и отдел.","Фермент — Белок, ускоряющий расщепление пищи: амилаза — углеводы, пепсин — белки, липаза — жиры.
+Желчь — Выделяется печенью; не фермент, а помогает расщеплять жир, разбивая его на капли.
+Тонкая кишка — Главный отдел: здесь заканчивается расщепление и в кровь всасываются почти все питательные вещества.
+Толстая кишка — Свои ферменты не выделяет; всасывает воду и соли и формирует остатки.",624,"Food passes along a long tube and something different happens in each part. In the mouth starch is broken down by the enzyme amylase, in the stomach protein by pepsin, in the small intestine everything is finished and absorbed, in the large intestine water is taken back. Pick a food and a section.","Enzyme — A protein that speeds up breaking down food: amylase for carbohydrates, pepsin for proteins, lipase for fats.
+Bile — Released by the liver; not an enzyme, but helps break down fat by splitting it into droplets.
+Small intestine — The main section: breakdown is completed here and almost all nutrients are absorbed into the blood.
+Large intestine — Makes no enzymes of its own; absorbs water and salts and forms the residue.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+120,Человек,Почки,kidney,"В почках кровь фильтруется, и за сутки получается около 180 литров первичной мочи. Почти вся вода и нужные вещества всасываются обратно, и остаётся только 1–2 литра. Чем больше всасывается обратно, тем меньше мочи.","Нефрон — Одна «фабрика» почки: клубочек-фильтр и длинная трубочка. В каждой почке около миллиона.
+Фильтрация — Из крови в нефрон выходит вода с растворёнными веществами; белки и клетки остаются.
+Обратное всасывание — Нужные вещества и около 99% воды возвращаются в кровь.
+Моча — То, что не вернулось: лишние соли, мочевина и вода.",544,"In the kidneys the blood is filtered, and about 180 litres of primary urine are produced a day. Almost all the water and useful substances are absorbed back, leaving only 1–2 litres. The more that is reabsorbed, the less urine.","Nephron — One “factory” of the kidney: a filter-glomerulus and a long tubule. There are about a million in each kidney.
+Filtration — Water with dissolved substances passes from the blood into the nephron; proteins and cells stay.
+Reabsorption — Useful substances and about 99% of the water return to the blood.
+Urine — What did not return: surplus salts, urea and water.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+121,Земля,Горные породы,rock-cycle,"Вещество земной коры ходит по кругу. Расплав застывает в магматическую породу, обломки откладываются и спрессовываются в осадочную, давление и жар перекристаллизуют породу в метаморфическую, а при расплавлении цикл начинается заново.","Магматическая порода — Образовалась из застывшего расплава, например гранит или базальт.
+Осадочная порода — Из спрессованных обломков или осадков: песчаник, известняк.
+Метаморфическая порода — Изменена жаром и давлением без плавления: мрамор из известняка, гнейс из гранита.
+Круговорот пород — Любая порода может стать любой другой; цикл идёт миллионы лет. Идею первым сформулировал Джеймс Хаттон.",630,"The material of the Earth’s crust goes around in a circle. Melt solidifies into igneous rock, fragments are deposited and pressed into sedimentary rock, pressure and heat recrystallise rock into metamorphic, and on melting the cycle starts again.","Igneous rock — Formed from solidified melt, for example granite or basalt.
+Sedimentary rock — From compacted fragments or sediments: sandstone, limestone.
+Metamorphic rock — Changed by heat and pressure without melting: marble from limestone, gneiss from granite.
+Rock cycle — Any rock can become any other; the cycle takes millions of years. The idea was first formulated by James Hutton.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+122,Земля,Ледники,glaciers,"Ледник — река льда. Зимой наверху прибавляется снег, летом внизу лёд тает. Граница между «прибылью» и «убылью» называется снеговой линией. Потепление поднимает её, и ледник теряет больше, чем получает, поэтому отступает.","Накопление — Снег, который выпал и превратился в лёд; происходит выше снеговой границы.
+Абляция — Таяние и испарение льда; идёт ниже снеговой границы.
+Баланс массы — Накопление минус абляция. При отрицательном балансе ледник сокращается.
+Снеговая граница (ELA) — Линия, где накопление равно абляции. Каждый градус потепления поднимает её на сотни метров.",574,"A glacier is a river of ice. In winter snow is added at the top, in summer ice melts at the bottom. The boundary between “gain” and “loss” is called the equilibrium line. Warming raises it, and the glacier loses more than it gains, so it retreats.","Accumulation — Snow that fell and turned into ice; it happens above the equilibrium line.
+Ablation — Melting and evaporation of ice; it happens below the equilibrium line.
+Mass balance — Accumulation minus ablation. With a negative balance the glacier shrinks.
+Equilibrium line (ELA) — The line where accumulation equals ablation. Each degree of warming raises it by hundreds of metres.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"
+123,Земля,Реки,rivers,"Река на повороте течёт быстрее у внешнего берега и медленнее у внутреннего. Быстрая вода подмывает внешний берег, а на внутреннем откладывает песок, поэтому изгиб со временем растёт. Когда два изгиба сближаются, река прорывает перешеек, и остаётся старица.","Размыв — Эрозия внешнего берега быстрым течением; его называют подмываемым.
+Песчаный бар — Отложения на внутреннем берегу, где вода медленнее.
+Винтовое течение — На изгибе вода у дна идёт к внутреннему берегу, а у поверхности — к внешнему, перенося песок.
+Старица — Отрезанная от реки петля — подковообразное озеро.",571,"On a bend the river flows faster at the outer bank and slower at the inner one. Fast water undercuts the outer bank and deposits sand on the inner one, so the bend grows over time. When two bends approach, the river breaks through the neck and an oxbow lake remains.","Erosion — Wearing away of the outer bank by the fast current; it is called the cut bank.
+Point bar — Deposits on the inner bank where the water is slower.
+Helical flow — On a bend water near the bed goes toward the inner bank and near the surface toward the outer, carrying sand.
+Oxbow lake — A loop cut off from the river: a horseshoe-shaped lake.","Под симуляцией, до пометок «Откуда» и источников; в режиме «Лаборатория», белым текстом, без раскрытия"

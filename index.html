@@ -45,7 +45,7 @@
       <p id="page-progress"></p>
     </div>
     <div id="page-main">
-      <h2 id="page-title"></h2>
+      <h2 id="page-title" tabindex="-1"></h2>
       <p id="page-about"></p>
       <div id="topics"></div>
     </div>
@@ -53,13 +53,18 @@
   <main id="lab" hidden>
     <section class="stage">
       <div class="intro">
-        <h2 id="title"></h2>
+        <h2 id="title" tabindex="-1"></h2>
         <p id="subtitle"></p>
       </div>
       <canvas id="canvas"></canvas>
       <p id="result" role="status"></p>
       <div id="legend"></div>
       <details id="why"><summary>Почему так?</summary><p id="why-text"></p></details>
+      <section id="explain">
+        <h3>Что показано на рисунке</h3>
+        <p id="explain-intro"></p>
+        <dl id="explain-terms"></dl>
+      </section>
       <dl id="notes">
         <div><dt>Откуда</dt><dd><span id="source"></span> <a id="more" target="_blank" rel="noopener">Подробнее ↗</a></dd></div>
         <div id="record-row"><dt>Записи Леонардо</dt><dd id="record"></dd></div>
@@ -79,15 +84,18 @@
     <aside>
       <div id="task" hidden>
         <div id="levels" class="segmented" role="group" aria-label="Уровень"></div>
-        <p id="task-text"></p>
+        <p id="task-text" tabindex="-1"></p>
         <button id="hint-btn" class="link">Подсказка</button>
         <div id="hint" hidden></div>
       </div>
       <div id="formulas"></div>
       <div id="params"></div>
+      <div id="moves" role="group" aria-label="Ходы" hidden></div>
+      <p id="status" class="sr-only" role="status"></p>
       <div class="actions">
         <button id="run" class="primary">Запустить</button>
-        <button id="reset">Сброс</button>
+        <button id="reset">Перезапустить</button>
+        <button id="defaults">Исходные значения</button>
         <button id="next" hidden>Новая задача</button>
       </div>
     </aside>

@@ -9,14 +9,21 @@ export interface Progress {
   level: number;
 }
 
+/** Оставляет только записи вида «адрес → целое число от 0 до max»: испорченные поля не ломают остальные. */
+function counts(value: unknown, max: number): Record<string, number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([, n]) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max)) as Record<string, number>;
+}
+
 export function parse(raw: string | null): Progress {
-  const empty: Progress = { stars: {}, exams: {}, level: 2 };
+  let saved: unknown;
   try {
-    const saved = JSON.parse(raw ?? 'null');
-    return saved && typeof saved === 'object' ? { ...empty, ...saved } : empty;
+    saved = JSON.parse(raw ?? 'null');
   } catch {
-    return empty;
+    return { stars: {}, exams: {}, level: 2 };
   }
+  const record = saved && typeof saved === 'object' && !Array.isArray(saved) ? (saved as Record<string, unknown>) : {};
+  return { stars: counts(record.stars, 3), exams: counts(record.exams, 5), level: record.level === 1 || record.level === 2 || record.level === 3 ? record.level : 2 };
 }
 
 /** Браузер может запрещать хранение (частный режим) — тогда прогресс живёт до перезагрузки. */

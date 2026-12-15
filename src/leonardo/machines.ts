@@ -405,7 +405,7 @@ export const gears: Scene = {
     { key: 'z1', label: 'Зубьев у ведущей', unit: '', color: RED, min: 8, max: 48, step: 4, value: 12 },
     { key: 'z2', label: 'Зубьев у ведомой', unit: '', color: BLUE, min: 8, max: 48, step: 4, value: 36 },
     { key: 'rpm', label: 'Обороты ведущей', unit: 'об/мин', color: GREEN, min: 6, max: 30, step: 3, value: 12 },
-    { key: 'M', label: 'Усилие на ведущей', unit: 'Н·м', color: YELLOW, min: 5, max: 200, step: 5, value: 20 },
+    { key: 'M', label: 'Крутящий момент на ведущей шестерне', unit: 'Н·м', color: YELLOW, min: 5, max: 200, step: 5, value: 20 },
     { key: 'load', label: 'Груз на верёвке', unit: 'кг', color: PURPLE, min: 0, max: 200, step: 5, value: 30 },
   ],
   legend: [[RED, 'ведущая'], [BLUE, 'ведомая'], [PURPLE, 'груз']],

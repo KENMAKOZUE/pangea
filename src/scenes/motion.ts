@@ -301,6 +301,8 @@ export const spin: Scene = {
 // ——— Резонанс ———
 
 export const natural = (k: number, m: number) => Math.sqrt(k / m) / TAU;
+/** Частота, на которой размах наибольший: чуть ниже собственной, если есть затухание. z — затухание в сотых. */
+export const peakFrequency = (f0: number, z: number) => f0 * Math.sqrt(Math.max(0, 1 - 2 * (z / 100) ** 2));
 /** Во сколько раз размах больше, чем при медленном толкании. z — затухание в сотых. */
 export function response(f: number, f0: number, z: number) {
   const r = f / f0;
@@ -328,12 +330,12 @@ export const resonance: Scene = {
 
   makeTask() {
     const [k, m] = pick([[40, 1], [90, 1], [20, 2], [80, 0.5], [60, 3], [120, 1.5], [50, 2]]);
-    const target = natural(k, m);
+    const target = peakFrequency(natural(k, m), 10);
     return {
       text: `Пружина ${k} Н/м, груз ${ru(m)} кг. С какой частотой толкать, чтобы раскачать сильнее всего?`,
       fixed: { k, m, z: 10 },
       target,
-      hint: `f_0=\\dfrac{1}{2\\pi}\\sqrt{\\dfrac{k}{m}}`,
+      hint: `f_{\\max}=f_0\\sqrt{1-2\\zeta^2}\\approx f_0=\\dfrac{1}{2\\pi}\\sqrt{\\dfrac{k}{m}}`,
     };
   },
 
@@ -384,7 +386,7 @@ export const resonance: Scene = {
   },
 
   judge(p, task) {
-    return judged(Math.abs(p.f - task.target) <= 0.06, `Резонанс! Собственная частота ${ru(task.target, 2)} Гц.`, p.f > task.target ? 'Толкаешь слишком часто.' : 'Толкаешь слишком редко.');
+    return judged(Math.abs(p.f - task.target) <= 0.06, `Резонанс! Наибольший размах на ${ru(task.target, 2)} Гц.`, p.f > task.target ? 'Толкаешь слишком часто.' : 'Толкаешь слишком редко.');
   },
 };
 

@@ -196,12 +196,13 @@ export const exoplanets: Scene = {
   formulas(p, task) {
     const law = `\\dfrac{\\Delta F}{F}=\\left(\\dfrac{r}{R}\\right)^2`;
     if (task) return [law];
-    return [law, `\\left(\\dfrac{${p.r}}{109}\\right)^2\\approx ${green(n(depth(p.r), 3))}\\%`];
+    const centre = `\\left(\\dfrac{${p.r}}{109}\\right)^2\\approx ${green(n(depth(p.r), 3))}\\%`;
+    return p.tilt > 0 ? [law, centre, `\\text{при высоте пути }${p.tilt}\\%:\\ ${green(n((1 - brightness(p.tilt / 100, p.r)) * 100, 3))}\\%`] : [law, centre];
   },
 
   duration: () => 8,
 
-  draw(view, p, t, _task, clock = 0) {
+  draw(view, p, t, task, clock = 0) {
     const { w, h } = view;
     stage(view, '#080b1a', '#03040a', '#ffd97a');
     starfield(view, clock);
@@ -228,7 +229,9 @@ export const exoplanets: Scene = {
     const box = { x: 12, y: sky + 6, w: w - 24, h: h - sky - 40 };
     const graph = plot(view, box, [{ color: GREEN, value: light, width: 2.5 }], { xmin: -1.6, xmax: 1.6, ymin: low, ymax: 1 + (1 - low) * 0.25, x: 'время', y: 'яркость', till: t > 0 ? x : 1.6 });
     mark(view, graph(x, light(x)), YELLOW);
-    text(view, `${ru(depth(p.r), depth(p.r) < 0.1 ? 3 : 2)}%`, box.x + box.w - 12, box.y + 16, GREEN, 'right');
+    // подпись показывает самый глубокий провал именно этого графика; на экзамене число видно только после запуска
+    const drop = (1 - light(0)) * 100;
+    if (!(task?.exam && t < 8)) text(view, `${ru(drop, drop < 0.1 ? 3 : 2)}%`, box.x + box.w - 12, box.y + 16, GREEN, 'right');
     hint(view, 'Тяни вверх и вниз: меняется размер планеты');
     finish(view, 'Чем больше планета, тем глубже провал яркости');
   },

@@ -87,6 +87,29 @@ export const konigsberg: Scene = {
 
   duration: (p) => Math.max(1, walked(p).length * 0.7),
 
+  moves(p) {
+    const walk = walked(p);
+    const at = (p.at ?? 0) - 1;
+    const count = 7 + p.extra;
+    // пока ни один мост не пройден, место старта можно выбрать заново
+    const list: { label: string; set: Values }[] = walk.length ? [] : LANDS.map((name, i) => ({ label: `Встать: ${name}`, set: { at: i + 1, start: i + 1 } }));
+    if (at < 0) return list;
+    for (let i = 0; i < count; i++) {
+      const [u, v] = BRIDGES[i];
+      if (walk.includes(i) || (u !== at && v !== at)) continue;
+      const to = u === at ? v : u;
+      list.push({ label: `Мост ${i + 1} → ${LANDS[to]}`, set: { [`w${walk.length}`]: i + 1, at: to + 1, start: p.start } });
+    }
+    return list;
+  },
+
+  status(p) {
+    const walk = walked(p);
+    const count = 7 + p.extra;
+    if (walk.length === count) return 'Все мосты пройдены!';
+    return p.at ? `${LANDS[p.at - 1]}: пройдено ${walk.length} из ${count}` : 'Выбери участок суши, где встать';
+  },
+
   tap(view, p, x, y) {
     const { lands, bridges } = map(view);
     const walk = walked(p);
@@ -190,9 +213,11 @@ export const konigsberg: Scene = {
 
   judge(p, task) {
     const walk = walked(p);
+    // в режиме одной попытки кнопки «Перезапустить» уже нет — предлагаем то, что можно сделать
+    const advice = task.exam ? 'Попытка не засчитана, переходи к следующей задаче.' : task.single ? 'На сложном уровне попытка одна: нажми «Новая задача».' : 'Нажми «Перезапустить» и начни с другого места.';
     return walk.length === task.target
       ? { ok: true, message: 'Все мосты пройдены по одному разу.' }
-      : { ok: false, message: `Пройдено ${walk.length} из ${task.target}. Нажми «Сброс» и начни с другого места.` };
+      : { ok: false, message: `Пройдено ${walk.length} из ${task.target}. ${advice}` };
   },
 };
 
