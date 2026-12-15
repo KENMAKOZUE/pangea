@@ -4,7 +4,7 @@ import { n, pick, ru } from '../tex.ts';
 import type { Scene, Values } from '../types.ts';
 import { BLUE, GREEN, PURPLE, RED, YELLOW, blue, curve, dot, green, rad, red, ring, vector, yellow, type P } from './common.ts';
 import { caption } from './euclid.ts';
-import { ball, shade, tint } from './chem-art.ts';
+import { ball, glow, shade, tint } from './chem-art.ts';
 import { backdrop } from './themes.ts';
 
 /** Поле плоского «стержневого магнита»: два полюса в точках (±1, 0), N справа. */
@@ -226,8 +226,19 @@ export const motor: Scene = {
     c.lineTo(...b);
     c.closePath();
     c.fill();
+    // свечение обмотки: чем больше ток, тем ярче
+    glow(view, [(a[0] + b[0]) / 2 + depth[0] / 2, (a[1] + b[1]) / 2 + depth[1] / 2], s * 0.9, '#ffb060', Math.min(0.35, current / 6));
     curve(view, [a, back(a), back(b), b, a], '#e8a862', width);
     ball(view, mid, 5, '#b9bec9');
+    // коллектор: два полукольца на оси, к ним прижаты щётки
+    const spin = angle;
+    for (const half of [0, 1]) {
+      c.strokeStyle = half ? '#c98b4a' : '#e8a862';
+      c.lineWidth = 5;
+      c.beginPath();
+      c.arc(mid[0] - s * 0.3, mid[1] + s * 0.62, 9, spin + half * Math.PI + 0.12, spin + half * Math.PI + Math.PI - 0.12);
+      c.stroke();
+    }
     // силы на боковые стороны: ток в них идёт в разные стороны
     const push = Math.min(s * 0.8, 14 + current * p.B * p.turns);
     for (const [end, dir] of [[a, Math.sign(Math.cos(angle)) || 1], [b, -(Math.sign(Math.cos(angle)) || 1)]] as const) {

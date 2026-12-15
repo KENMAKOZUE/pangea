@@ -96,6 +96,15 @@ export const coaster: Scene = {
     const c = view.ctx;
     stage(view, '#101b3d', '#3b2a4e', '#7cc4ff');
     const ground = h - 46;
+    // луна и два ряда далёких гор: глубина вместо пустого неба
+    glow(view, [w * 0.82, h * 0.2], 70, '#cfe0ff', 0.2);
+    ball(view, [w * 0.82, h * 0.2], 15, '#e8efff');
+    for (const [seed, lift, color] of [[11, 0.55, 'rgba(70,80,140,0.35)'], [23, 0.42, 'rgba(50,55,105,0.5)']] as const) {
+      const ridge: P[] = [[0, ground]];
+      for (let x = 0; x <= w + 20; x += 20) ridge.push([x, ground - h * lift * (0.35 + 0.65 * noise(Math.floor(x / 60) + seed)) * (0.5 + 0.5 * Math.sin(x * 0.011 + seed))]);
+      ridge.push([w, ground]);
+      fill(view, ridge, color);
+    }
     const unit = (h - 150) / 22;
     const px = (x: number) => 18 + (x / TRACK) * (w - 36);
     const py = (y: number) => ground - y * unit;
@@ -106,7 +115,15 @@ export const coaster: Scene = {
     // опоры
     for (let x = 3; x < TRACK; x += 4) line(view, px(x), py(hill(x, p.H, p.h2)) + 3, px(x), ground, 'rgba(190,200,235,0.25)', 2);
     stroke(view, rail, 'rgba(255,217,122,0.25)', 9);
+    // шпалы поперёк пути и две нитки рельса
+    for (let i = 2; i < rail.length - 1; i += 4) {
+      const [ax, ay] = rail[i - 1];
+      const [bx, by] = rail[i + 1];
+      const len = Math.hypot(bx - ax, by - ay) || 1;
+      line(view, rail[i][0] - ((by - ay) / len) * 5, rail[i][1] + ((bx - ax) / len) * 5, rail[i][0] + ((by - ay) / len) * 5, rail[i][1] - ((bx - ax) / len) * 5, 'rgba(120,90,60,0.9)', 2);
+    }
     stroke(view, rail, '#e9edf8', 3.5);
+    stroke(view, rail.map(([x, y]): P => [x, y + 3]), 'rgba(120,130,160,0.8)', 1.5);
     fill(view, [[0, ground], [w, ground], [w, h], [0, h]], '#141c2c');
     // черта стартовой высоты
     line(view, 8, py(p.H), w - 8, py(p.H), tint('#7cc4ff', 0.5), 1, [4, 5]);
@@ -117,6 +134,11 @@ export const coaster: Scene = {
     const slope = (hill(now.x + 0.1, p.H, p.h2) - hill(now.x - 0.1, p.H, p.h2)) / 0.2;
     const tilt = Math.atan((-slope * unit) / ((w - 36) / TRACK));
     // шлейф: где тележка была мгновение назад, чем быстрее, тем длиннее
+    // искры от трения: чем больше потерянной энергии, тем их больше
+    if (p.mu > 0 && now.v > 1) for (let i = 0; i < 6; i++) {
+      const born = ride(p.H, p.h2, p.mu, Math.max(0, t - noise(i + Math.floor(t * 8)) * 0.3));
+      dot(view, [px(born.x) + (noise(i + 3) - 0.5) * 6, py(born.height) - 3 - noise(i) * 8], 1.5, '#ffb04a', 0.8);
+    }
     for (let k = 1; k <= 7; k++) {
       const before = ride(p.H, p.h2, p.mu, Math.max(0, t - k * 0.07));
       glow(view, [px(before.x), py(before.height) - 8], 11 - k, '#ffd97a', Math.min(0.4, now.v / 40) * (1 - k / 8));
@@ -276,6 +298,12 @@ export const spin: Scene = {
       c.stroke();
       c.setLineDash([]);
       hands.filter((q) => !q.front).forEach(arm);
+      // подол разлетается тем шире, чем быстрее вращение
+      const flare = size * (0.12 + 0.025 * Math.min(6, rev));
+      c.fillStyle = gradient(view, mid - flare, 0, mid + flare, 0, [[0, '#34479a'], [0.5, '#8fd0ff'], [1, '#34479a']]);
+      c.beginPath();
+      c.ellipse(mid, floor - size * 0.3, flare, size * 0.028, 0, 0, TAU);
+      c.fill();
       // ноги, платье, голова
       stroke(view, [[mid, floor - size * 0.34], [mid - size * 0.015, floor - 4]], '#e8b9a0', 9);
       stroke(view, [[mid, floor - size * 0.34], [mid + Math.cos(turn) * size * 0.14, floor - size * 0.19], [mid + Math.cos(turn) * size * 0.05, floor - size * 0.1]], '#e8b9a0', 7);

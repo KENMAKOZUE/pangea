@@ -2,7 +2,7 @@
 import { line, text, type View } from '../draw.ts';
 import { n, pick, ru } from '../tex.ts';
 import type { Scene } from '../types.ts';
-import { RED, YELLOW, curve, red, yellow, type P } from './common.ts';
+import { RED, YELLOW, curve, dot, red, yellow, type P } from './common.ts';
 import { ball, glow, tint } from './chem-art.ts';
 import { caption } from './euclid.ts';
 import { noise, starfield } from './sky.ts';
@@ -98,6 +98,10 @@ export const dilation: Scene = {
       glow(view, beam, 18, '#fff2b0', 0.95);
       ball(view, beam, 5, '#fff2b0');
     };
+    // Земля под неподвижными часами
+    ball(view, [50, 36 + H + 52], 22, '#2a6f9e');
+    dot(view, [44, 36 + H + 48], 7, '#4fa86f');
+    dot(view, [58, 36 + H + 58], 5, '#4fa86f');
     // неподвижные часы
     const topY = 36;
     line(view, 50, topY, 50, topY + H, tint('#ff8a7a', 0.6), 2);
@@ -121,7 +125,7 @@ export const dilation: Scene = {
     rocket(view, [x, lowY + H + 34], Math.min(96, w * 0.24) / g ** 0.5, 30, clock);
     clockBox(x, lowY, '#ffd97a', slow);
     // подпись едет вместе с часами и не вылезает за края картинки
-    text(view, `на ракете тиков: ${Math.floor(slow)}`, Math.max(80, Math.min(w - 80, x)), lowY - 24, YELLOW);
+    text(view, `на ракете тиков: ${Math.floor(slow)}`, Math.max(120, Math.min(w - 80, x)), lowY - 24, YELLOW);
     caption(view, task && t < 12 ? 'Подбери скорость и запусти' : `${ru(p.v * 100, 0)}% скорости света: время на ракете медленнее в ${ru(g, 2)} раза`);
   },
 

@@ -184,6 +184,8 @@ export const photoeffect: Scene = {
     // лампа
     const lamp: P = [w * 0.14, h * 0.16];
     glow(view, lamp, 26 + p.power * 6, color, 0.25 + p.power * 0.05);
+    // конус света от лампы до пластины
+    fill(view, [lamp, [w * 0.34, floor], [w * 0.92, floor]], tint(color, 0.05 + p.power * 0.012));
     ball(view, lamp, 16, color);
     // пластина
     fill(view, [[w * 0.3, floor], [w * 0.94, floor], [w * 0.9, floor + 34], [w * 0.34, floor + 34]], gradient(view, 0, floor, 0, floor + 34, [[0, metalColor], [1, '#2a2f3d']]));

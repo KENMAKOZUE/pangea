@@ -221,6 +221,11 @@ export const exoplanets: Scene = {
       glow(view, [star[0] + Math.cos(a) * r, star[1] + Math.sin(a) * r], R * (0.1 + noise(i + 9) * 0.1), i % 2 ? '#e08a1c' : '#fff0a8', 0.18);
     }
     ring(view, star, R, 'rgba(160,80,10,0.55)', 3);
+    // корона и вспышки по краю
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05 + clock * 0.05;
+      glow(view, [star[0] + Math.cos(a) * R * 1.02, star[1] + Math.sin(a) * R * 1.02], R * 0.22, '#ffdf8a', 0.25 + 0.12 * Math.sin(clock * 1.7 + i));
+    }
     line(view, star[0] - R * 1.6, star[1] + shift * R, star[0] + R * 1.6, star[1] + shift * R, 'rgba(255,255,255,0.22)', 1, [4, 6]);
     const at: P = [star[0] + x * R, star[1] + shift * R];
     const radius = Math.max(2, (p.r / SUN_EARTHS) * R);
@@ -348,6 +353,12 @@ export const tides: Scene = {
     dot(view, [mid[0] + Math.cos(watcher) * R * 1.55, mid[1] - Math.sin(watcher) * R * 1.55], 5, RED);
     const moon: P = [mid[0] + Math.cos(moonAngle) * orbit, mid[1] - Math.sin(moonAngle) * orbit];
     glow(view, moon, 30, '#c9a7ff', 0.35);
+    // приливные силы: к Луне тянет ближнюю воду сильнее, дальнюю слабее
+    const toMoon: P = [Math.cos(moonAngle), -Math.sin(moonAngle)];
+    for (const [side, len] of [[1, 24], [-1, 17]] as const) {
+      const base: P = [mid[0] + toMoon[0] * R * 1.34 * side, mid[1] + toMoon[1] * R * 1.34 * side];
+      vector(view, base, [base[0] + toMoon[0] * len, base[1] + toMoon[1] * len], 'rgba(201,167,255,0.9)');
+    }
     ball(view, moon, R * 0.3, '#c8c9d4');
     for (const [dx, dy, k] of [[-0.35, -0.2, 0.22], [0.3, 0.15, 0.16], [-0.05, 0.4, 0.12]]) dot(view, [moon[0] + dx * R * 0.3, moon[1] + dy * R * 0.3], R * 0.3 * k, '#9a9cab', 0.6);
     text(view, 'Луна', moon[0], moon[1] + R * 0.3 + 15, '#d9c4ff');

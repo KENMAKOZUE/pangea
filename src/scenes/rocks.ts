@@ -219,6 +219,12 @@ export const glaciers: Scene = {
       stroke(view, river, '#4aa3f0', 3.5);
       stroke(view, river, 'rgba(255,255,255,0.7)', 1.2, [5, 14], -clock * 30);
     }
+    // озеро талой воды и камни, которые ледник оставил позади
+    if (end > w * 0.12 + 4) {
+      const lakeY = y(shown) + 3;
+      glow(view, [end + 8, lakeY], 26, '#7cc4ff', 0.25);
+      for (let i = 0; i < 7; i++) dot(view, [end + 10 + i * 6 + noise(i) * 4, y(slope(end + 10 + i * 6)) - 1], 2 + noise(i + 2) * 2, '#8a8078', 0.9);
+    }
     // где ледник доходит сегодня
     const today = w * 0.12 + w * 0.82 * Math.pow((HEAD - terminus(0, 100)) / (HEAD - 900), 1 / 0.85);
     const ty = y(terminus(0, 100));

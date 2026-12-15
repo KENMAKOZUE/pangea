@@ -112,6 +112,10 @@ export const immunity: Scene = {
       const q = i < viruses && i % 2 === 0 ? spot(i + 11, 0.7) : spot(i + 120, 0.9);
       antibodyShape(view, [q[0] + 8, q[1] + 6], 7, noise(i) * TAU, '#7cc4ff');
     }
+    // сосуд с красными клетками крови пересекает поле зрения
+    const vesselY = scene.y + scene.h - 14;
+    line(view, scene.x + 6, vesselY, scene.x + scene.w - 6, vesselY, 'rgba(224,73,60,0.25)', 6);
+    for (let i = 0; i < 9; i++) dot(view, [scene.x + 10 + (((i / 9 + day * 0.03) % 1) * (scene.w - 20)), vesselY], 3, '#e0493c', 0.9);
     if (p.memory === 2 || day >= 4) {
       const cell: P = [scene.x + scene.w - 40, scene.y + scene.h - 36];
       glow(view, cell, 40, '#ffd97a', 0.4);
@@ -308,6 +312,8 @@ export const muscle: Scene = {
     const elbow: P = [shoulder[0] + s * 0.06, shoulder[1] + s * 0.52];
     const angle = -1.15 + bent * 2.2; // от опущенной руки к согнутой
     const hand: P = [elbow[0] + Math.cos(angle) * s * 0.44, elbow[1] - Math.sin(angle) * s * 0.44];
+    // кость под мышцей: плечевая и лучевая
+    stroke(view, [[shoulder[0] - s * 0.01, shoulder[1]], [elbow[0] - s * 0.01, elbow[1]]], 'rgba(235,225,205,0.5)', s * 0.035);
     // плечо и бок туловища
     fill(view, smooth([[arm.x, shoulder[1] - s * 0.1], [shoulder[0] - s * 0.02, shoulder[1] - s * 0.07], [shoulder[0] + s * 0.02, shoulder[1] + s * 0.12], [shoulder[0] - s * 0.09, shoulder[1] + s * 0.3], [shoulder[0] - s * 0.1, arm.y + arm.h], [arm.x, arm.y + arm.h], [arm.x, shoulder[1] - s * 0.1]]), 'rgba(217,165,140,0.22)');
     for (const [from, to, width] of [[shoulder, elbow, s * 0.11], [elbow, hand, s * 0.085]] as const) {
@@ -322,7 +328,9 @@ export const muscle: Scene = {
     const thick = s * (0.05 + bent * 0.075);
     const biceps = smooth([shoulder, [belly[0] + thick, belly[1]], insert, [belly[0] - thick * 0.55, belly[1]], shoulder]);
     fill(view, biceps, gradient(view, belly[0] - thick, 0, belly[0] + thick, 0, [[0, '#8e2f2a'], [0.6, '#e2675a'], [1, '#a63a32']]));
-    for (let i = -1; i <= 1; i++) stroke(view, smooth([shoulder, [belly[0] + i * thick * 0.45, belly[1]], insert]), 'rgba(255,200,190,0.35)', 1.2);
+    // волокна мышцы и сухожилие к предплечью
+    for (let i = -3; i <= 3; i++) stroke(view, smooth([shoulder, [belly[0] + i * thick * 0.28, belly[1]], insert]), i % 2 ? 'rgba(255,205,195,0.4)' : 'rgba(120,30,28,0.5)', 1.1);
+    stroke(view, [insert, along(0.16)], '#e8dcc8', 3);
     for (const q of [shoulder, elbow]) ball(view, q, s * 0.045, '#e8e0d0');
     // саркомер крупно
     panel(view, cell.x, cell.y, cell.w, cell.h, '#ff8a7a', 0.05);
@@ -473,6 +481,19 @@ export const digestion: Scene = {
       if (i === organ) stroke(view, path, tint('#ffffff', 0.25), s * width[i] + 9);
       stroke(view, path, paint[i], s * width[i]);
       stroke(view, path, 'rgba(60,20,30,0.45)', s * width[i] * 0.4);
+      // ворсинки тонкой кишки и складки желудка
+      if (i === 2) for (let k = 0; k < path.length - 1; k += 2) {
+        const [ax, ay] = path[k];
+        const [bx, by] = path[k + 1];
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        const nx = -(by - ay) / len;
+        const ny = (bx - ax) / len;
+        for (const side of [-1, 1]) line(view, ax + nx * side * s * width[i] * 0.5, ay + ny * side * s * width[i] * 0.5, ax + nx * side * s * width[i] * 0.95, ay + ny * side * s * width[i] * 0.95, 'rgba(255,214,120,0.7)', 1.5);
+      }
+      if (i === 1) for (let k = 0; k < 8; k++) {
+        const q = path[Math.floor(((clock * 0.3 + k / 8) % 1) * (path.length - 1))];
+        dot(view, [q[0] + Math.sin(k * 3) * 3, q[1] + Math.cos(k * 2) * 3], 1.8, '#ffd0b0', 0.8);
+      }
       // волна сокращений бежит по трубке
       const len = path.length;
       const head = Math.floor(((clock * 0.25 + i * 0.3) % 1) * len);

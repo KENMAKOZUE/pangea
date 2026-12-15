@@ -61,8 +61,16 @@ export const photosynthesis: Scene = {
     const rx = leaf.w * 0.4;
     const ry = Math.min(leaf.h * 0.3, rx * 0.62);
     const to = (x: number, y: number): P => [mid[0] + x * rx, mid[1] + y * ry];
+    // широкие мягкие лучи света через весь лист, ярче при сильном свете
     for (let i = 0; i < 5; i++) {
       const end = to(-0.55 + i * 0.22, -0.55 - (i % 2) * 0.12);
+      const dx = end[0] - sun[0];
+      const dy = end[1] - sun[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const spread = 14 + i * 2;
+      fill(view, [sun, [end[0] + nx * spread, end[1] + ny * spread], [end[0] - nx * spread, end[1] - ny * spread]], `rgba(255,217,122,${0.03 + p.light / 1400})`);
       stroke(view, [sun, end], tint('#ffd97a', 0.1 + p.light / 140), 2.5, [9, 9], -clock * 40);
     }
     const blade = smooth([to(-1, 0.05), to(-0.55, -0.75), to(0.2, -0.95), to(1.05, -0.2), to(0.45, 0.7), to(-0.45, 0.8), to(-1, 0.05)], 14);
@@ -80,6 +88,17 @@ export const photosynthesis: Scene = {
       view.ctx.ellipse(q[0], q[1], rx * 0.085, ry * 0.11, 0, 0, TAU);
       view.ctx.fill();
       for (let k = -1; k <= 1; k++) line(view, q[0] + k * rx * 0.035, q[1] - ry * 0.06, q[0] + k * rx * 0.035, q[1] + ry * 0.06, tint('#d5ff8a', 0.3 + speed * 0.7), 3);
+    }
+    // устьица на нижней стороне листа: через них идёт газ
+    for (let i = 0; i < 6; i++) {
+      const q = to(-0.6 + i * 0.25, 0.62 + 0.08 * Math.sin(i));
+      view.ctx.fillStyle = 'rgba(10,50,30,0.8)';
+      view.ctx.beginPath();
+      view.ctx.ellipse(q[0], q[1], 7, 3.5, 0, 0, TAU);
+      view.ctx.fill();
+      view.ctx.strokeStyle = '#b8f0a0';
+      view.ctx.lineWidth = 1.2;
+      view.ctx.stroke();
     }
     // потоки веществ
     const bubbles = Math.round(speed * 14);
@@ -285,6 +304,15 @@ export const protein: Scene = {
     for (let i = 0; i < count; i++) {
       ball(view, bead(i), r, ACID[i % ACID.length]);
       text(view, chain[i], bead(i)[0], bead(i)[1] + 4, '#10131f');
+    }
+    // тРНК подвозит следующую аминокислоту к рибосоме
+    if (read > 0 && read < chain.length + 1) {
+      const rx = x(Math.min(6, Math.min(read, chain.length)) * 3 + 1);
+      const bob = Math.sin(clock * 4) * 3;
+      const arrive = ACID[Math.min(chain.length - 1, at) % ACID.length];
+      stroke(view, [[rx, m + size + 12], [rx, m + size + 36 + bob]], 'rgba(255,255,255,0.5)', 2);
+      ball(view, [rx, m + size + 44 + bob], 8, arrive);
+      for (const side of [-1, 1]) ring(view, [rx + side * 9, m + size + 28 + bob], 4, 'rgba(255,255,255,0.4)', 1.5);
     }
     text(view, 'белок', w / 2, h * 0.68 + r + 32, '#dfe6f4');
     hint(view, 'Нажми на тройку, чтобы сломать её');

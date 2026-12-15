@@ -211,7 +211,18 @@ export const doppler: Scene = {
     for (let k = 0; k < 9; k++) {
       const age = phase + k * gap;
       const born = x - car * age;
-      ring(view, [born, road - 20], speed * age, tint('#7cc4ff', 0.7 * (1 - k / 9)), 2);
+      // спереди волны сжаты и синеют, сзади растянуты и краснеют
+      const rr = speed * age;
+      const fade = 1 - k / 9;
+      const g = view.ctx.createLinearGradient(born - rr, 0, born + rr, 0);
+      g.addColorStop(0, `rgba(255,120,100,${0.75 * fade})`);
+      g.addColorStop(0.5, `rgba(190,200,255,${0.5 * fade})`);
+      g.addColorStop(1, `rgba(90,190,255,${0.85 * fade})`);
+      view.ctx.strokeStyle = g;
+      view.ctx.lineWidth = 2.2;
+      view.ctx.beginPath();
+      view.ctx.arc(born, road - 20, rr, 0, Math.PI * 2);
+      view.ctx.stroke();
     }
     van(view, [x, road + 10], clock);
     const ears: [number, string, number][] = [[w - 24, YELLOW, heard(p.f, p.v)], [24, '#ff8a7a', (p.f * SOUND) / (SOUND + p.v)]];

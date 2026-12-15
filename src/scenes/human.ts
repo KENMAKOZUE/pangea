@@ -168,6 +168,28 @@ export const starlife: Scene = {
         glow(view, [at[0] + Math.cos(a) * d, at[1] + Math.sin(a) * d], r * 0.2, blend(fill, '#ffffff', i % 2 ? 0.45 : 0), 0.16);
       }
       ring(view, at, r, tint(blend(fill, '#000000', 0.5), 0.5), 2);
+      // лучи-«дифракционные шипы» и планета на орбите: звезда выглядит живой
+      for (let k = 0; k < 4; k++) {
+        const a = k * (Math.PI / 2) + 0.4;
+        const long = r * (s === 2 ? 3.2 : 4.2);
+        const g = view.ctx.createLinearGradient(at[0], at[1], at[0] + Math.cos(a) * long, at[1] + Math.sin(a) * long);
+        g.addColorStop(0, tint(fill, 0.55));
+        g.addColorStop(1, tint(fill, 0));
+        view.ctx.strokeStyle = g;
+        view.ctx.lineWidth = 2;
+        view.ctx.beginPath();
+        view.ctx.moveTo(at[0], at[1]);
+        view.ctx.lineTo(at[0] + Math.cos(a) * long, at[1] + Math.sin(a) * long);
+        view.ctx.stroke();
+      }
+      const orbit = r * (s === 2 ? 3.3 : 5.5);
+      view.ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      view.ctx.setLineDash([3, 6]);
+      view.ctx.beginPath();
+      view.ctx.ellipse(at[0], at[1], orbit, orbit * 0.32, 0, 0, Math.PI * 2);
+      view.ctx.stroke();
+      view.ctx.setLineDash([]);
+      ball(view, [at[0] + Math.cos(clock * (s === 2 ? 0.5 : 0.3)) * orbit, at[1] + Math.sin(clock * (s === 2 ? 0.5 : 0.3)) * orbit * 0.32], 4.5, '#7cc4ff');
       // протуберанцы по краю
       for (let i = 0; i < 4; i++) {
         const a = clock * 0.2 + i * 1.6;
