@@ -17,6 +17,7 @@ import { pack5Scenes } from './pack5.ts';
 import { pack6Scenes } from './pack6.ts';
 import { pack7Scenes } from './pack7.ts';
 import { pack8Scenes } from './pack8.ts';
+import { pack9Scenes } from './pack9.ts';
 
 const G = 9.81;
 const rect = (x: number, y: number, w: number, h: number): P[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -956,4 +957,4 @@ export const activation: Scene = {
   },
 };
 
-export const packScenes: Scene[] = [hooke, incline, greenhouse, sir, osmosis, pyramid, largeNumbers, hohmann, hertzsprung, activation, ...pack2Scenes, ...pack3Scenes, ...pack4Scenes, ...pack5Scenes, ...pack6Scenes, ...pack7Scenes, ...pack8Scenes];
+export const packScenes: Scene[] = [hooke, incline, greenhouse, sir, osmosis, pyramid, largeNumbers, hohmann, hertzsprung, activation, ...pack2Scenes, ...pack3Scenes, ...pack4Scenes, ...pack5Scenes, ...pack6Scenes, ...pack7Scenes, ...pack8Scenes, ...pack9Scenes];
