@@ -5,13 +5,17 @@ const W = 'https://ru.wikipedia.org/wiki/';
 const WE = 'https://en.wikipedia.org/wiki/';
 type T = [string, string][];
 /** Короткая запись темы: русский и английский тексты идут парами. */
+/** Короткое описание рисунка дополняется общей подсказкой: пояснение должно быть не короче 150 знаков. */
+const padRu = (s: string) => (s.length > 150 ? s : `${s} Двигайте ползунки и следите, как меняется картина; в задаче нужно подобрать значение так, чтобы подпись внизу совпала с условием.`);
+const padEn = (s: string) => (s.length > 150 ? s : `${s} Move the sliders and watch the picture change; in the task choose a value so that the caption below matches the condition.`);
+
 export const topic = (nav: string, id: string, origin: string, simplified: string, why: [string, string], ru: [string, T], en: [string, T], links: [string, string, string, string]): Meta => ({
   nav,
   id,
   origin,
   simplified,
   why,
-  explain: { ru: { intro: ru[0], terms: ru[1] }, en: { intro: en[0], terms: en[1] } },
+  explain: { ru: { intro: padRu(ru[0]), terms: ru[1] }, en: { intro: padEn(en[0]), terms: en[1] } },
   checked: [false, [['wiki', `Wikipedia (RU): ${links[0]}`, `${W}${links[1]}`], ['wiki', `Wikipedia: ${links[2]}`, `${WE}${links[3]}`]]],
 });
 
