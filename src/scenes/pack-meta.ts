@@ -1,5 +1,6 @@
 // Сведения о новых темах: пометка «откуда», «почему так», пояснение под рисунком и источники.
 import type { Source } from '../sources.ts';
+import { packMeta2 } from './pack2-meta.ts';
 
 export interface Meta {
   nav: string;
@@ -198,3 +199,5 @@ export const packMeta: Meta[] = [
     checked: [false, [['wiki', 'Wikipedia (RU): Энергия активации', `${W}Энергия_активации`], ['wiki', 'Wikipedia: Arrhenius equation', `${WE}Arrhenius_equation`], ['wiki', 'Wikipedia: Catalysis', `${WE}Catalysis`]]],
   },
 ];
+
+packMeta.push(...packMeta2);

@@ -170,3 +170,7 @@ button, summary, .item, .back-button { min-height: 24px; }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 839px) {
   canvas { height: 75dvh; }
 }
+
+/* метка «Новое!» на карточках последней пачки тем */
+.sketch { position: relative; }
+.sketch .new { position: absolute; top: 8px; right: 8px; z-index: 2; font: 700 11px/1 system-ui, sans-serif; font-style: normal; letter-spacing: 0.04em; color: #0b1220; background: #ffe066; padding: 4px 8px; border-radius: 999px; box-shadow: 0 0 0 2px rgba(255, 224, 102, 0.25); pointer-events: none; }

@@ -12,6 +12,7 @@ import type { View } from './draw.ts';
 import { notes, pages, scenes, type Page } from './scenes/index.ts';
 import { explain } from './explain.ts';
 import { sources } from './sources.ts';
+import { FRESH } from './fresh.ts';
 import { law3 } from './scenes/law3.ts';
 import type { Mode, Param, Scene, Task, Values } from './types.ts';
 
@@ -223,8 +224,9 @@ function picture(s: Scene) {
 }
 
 /** Карточка: сверху обложка или картинка, под ней название, пояснение и отметка. */
-function card(top: HTMLElement, name: string, about: string, mark: string, color: string, onClick: () => void, id?: { kind: 'topic' | 'page'; value: string }) {
+function card(top: HTMLElement, name: string, about: string, mark: string, color: string, onClick: () => void, id?: { kind: 'topic' | 'page'; value: string }, fresh = false) {
   const el = document.createElement('button');
+  if (fresh) el.append(Object.assign(document.createElement('i'), { className: 'new', textContent: tr('Новое!') }));
   el.className = 'sketch';
   if (id) el.dataset[id.kind] = id.value;
   el.style.setProperty('--c', color);
@@ -246,7 +248,7 @@ function cover(p: Page) {
 }
 
 const topicCard = (s: Scene) => card(picture(s), tr(s.nav), tr(s.subtitle),
-  starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr('Решено')}` : '', pageOf(s).color, () => goTo(s), { kind: 'topic', value: idOf(s) });
+  starsOf(s) ? `${'★'.repeat(starsOf(s))} ${tr('Решено')}` : '', pageOf(s).color, () => goTo(s), { kind: 'topic', value: idOf(s) }, FRESH.has(s.nav));
 
 function renderHome() {
   $('progress').textContent = tr(solved(scenes));
