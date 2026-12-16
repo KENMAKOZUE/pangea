@@ -5,7 +5,7 @@ const W = 'https://ru.wikipedia.org/wiki/';
 const WE = 'https://en.wikipedia.org/wiki/';
 type T = [string, string][];
 /** Короткая запись темы: русский и английский тексты идут парами. */
-const topic = (nav: string, id: string, origin: string, simplified: string, why: [string, string], ru: [string, T], en: [string, T], links: [string, string, string, string]): Meta => ({
+export const topic = (nav: string, id: string, origin: string, simplified: string, why: [string, string], ru: [string, T], en: [string, T], links: [string, string, string, string]): Meta => ({
   nav,
   id,
   origin,

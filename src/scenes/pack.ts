@@ -11,6 +11,7 @@ import { panel } from './themes.ts';
 import { noise } from './sky.ts';
 import { eagle, fox, grass, rabbit } from './animals.ts';
 import { pack2Scenes } from './pack2.ts';
+import { pack3Scenes } from './pack3.ts';
 
 const G = 9.81;
 const rect = (x: number, y: number, w: number, h: number): P[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -950,4 +951,4 @@ export const activation: Scene = {
   },
 };
 
-export const packScenes: Scene[] = [hooke, incline, greenhouse, sir, osmosis, pyramid, largeNumbers, hohmann, hertzsprung, activation, ...pack2Scenes];
+export const packScenes: Scene[] = [hooke, incline, greenhouse, sir, osmosis, pyramid, largeNumbers, hohmann, hertzsprung, activation, ...pack2Scenes, ...pack3Scenes];

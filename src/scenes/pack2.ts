@@ -10,9 +10,9 @@ import { panel } from './themes.ts';
 import type { View } from '../draw.ts';
 
 const G = 9.81;
-const ease = (x: number) => x * x * (3 - 2 * x);
+export const ease = (x: number) => x * x * (3 - 2 * x);
 /** Скруглённый прямоугольник одним цветом или градиентом. */
-function slab(view: View, x: number, y: number, w: number, h: number, color: string | CanvasGradient, r = 4) {
+export function slab(view: View, x: number, y: number, w: number, h: number, color: string | CanvasGradient, r = 4) {
   const c = view.ctx;
   c.fillStyle = color;
   c.beginPath();
