@@ -5,6 +5,7 @@ import { packMeta3 } from './pack3-meta.ts';
 import { packMeta4 } from './pack4-meta.ts';
 import { packMeta5 } from './pack5-meta.ts';
 import { packMeta6 } from './pack6-meta.ts';
+import { packMeta7 } from './pack7-meta.ts';
 
 export interface Meta {
   nav: string;
@@ -204,4 +205,4 @@ export const packMeta: Meta[] = [
   },
 ];
 
-packMeta.push(...packMeta2, ...packMeta3, ...packMeta4, ...packMeta5, ...packMeta6);
+packMeta.push(...packMeta2, ...packMeta3, ...packMeta4, ...packMeta5, ...packMeta6, ...packMeta7);
