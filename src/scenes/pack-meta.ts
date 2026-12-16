@@ -2,6 +2,7 @@
 import type { Source } from '../sources.ts';
 import { packMeta2 } from './pack2-meta.ts';
 import { packMeta3 } from './pack3-meta.ts';
+import { packMeta4 } from './pack4-meta.ts';
 
 export interface Meta {
   nav: string;
@@ -201,4 +202,4 @@ export const packMeta: Meta[] = [
   },
 ];
 
-packMeta.push(...packMeta2, ...packMeta3);
+packMeta.push(...packMeta2, ...packMeta3, ...packMeta4);
