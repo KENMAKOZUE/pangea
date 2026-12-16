@@ -9,6 +9,7 @@ import { packMeta7 } from './pack7-meta.ts';
 import { packMeta8 } from './pack8-meta.ts';
 import { packMeta9 } from './pack9-meta.ts';
 import { packMeta10 } from './pack10-meta.ts';
+import { packMeta11 } from './pack11-meta.ts';
 
 export interface Meta {
   nav: string;
@@ -208,4 +209,4 @@ export const packMeta: Meta[] = [
   },
 ];
 
-packMeta.push(...packMeta2, ...packMeta3, ...packMeta4, ...packMeta5, ...packMeta6, ...packMeta7, ...packMeta8, ...packMeta9, ...packMeta10);
+packMeta.push(...packMeta2, ...packMeta3, ...packMeta4, ...packMeta5, ...packMeta6, ...packMeta7, ...packMeta8, ...packMeta9, ...packMeta10, ...packMeta11);
