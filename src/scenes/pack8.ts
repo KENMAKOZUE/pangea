@@ -655,7 +655,7 @@ export const lacOperon: Scene = {
       text(view, 'репрессор снят лактозой', ox + 30, y - 110, '#c9d2e8');
     }
     const rpOn = lac && !glu;
-    slab(view, px - 22, y - 36, 44, 32, rpOn ? GREEN : 'rgba(108,255,154,0.35)', 8);
+    slab(view, px - 32, y - 36, 64, 32, rpOn ? GREEN : 'rgba(108,255,154,0.35)', 8);
     text(view, 'РНК-пол.', px, y - 16, '#06100d');
     if (rpOn) for (let i = 0; i < 6; i++) dot(view, [spans['lacZ'][0] + i * ((W * 0.5) / 6), y - 14 - i * 1.2], 3, '#ffd36a');
     text(view, `выработка фермента: ${level} %`, view.w / 2, 62, level > 50 ? GREEN : level > 0 ? YELLOW : RED);

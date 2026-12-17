@@ -157,7 +157,7 @@ export const nerve: Scene = {
       { name: 'дендриты', tip: [soma[0] - 12, soma[1] - 24] as P, at: [6, axon - 46] as P, align: 'left' as const },
       { name: 'тело клетки и ядро', tip: [soma[0], soma[1] + 8] as P, at: [6, axon + 58] as P, align: 'left' as const },
       p.myelin
-        ? { name: 'миелиновая оболочка', tip: [from + piece * 2.6, axon + thick / 2 + 5] as P, at: [from + piece * 3.5, axon + 58] as P }
+        ? { name: w < 470 ? 'миелин' : 'миелиновая оболочка', tip: [from + piece * 2.6, axon + thick / 2 + 5] as P, at: [from + piece * 3.5, axon + 58] as P }
         : { name: 'аксон', tip: [from + piece * 1.5, axon + thick / 2] as P, at: [from + piece * 1.7, axon + 58] as P },
       ...(p.myelin ? [{ name: 'перехват Ранвье', tip: [from + piece * 3, axon - thick / 2] as P, at: [from + piece * 3.2, lift - 30] as P }] : []),
       { name: 'окончания аксона', tip: [till + 30, axon - 22] as P, at: [w - 6, axon - 48] as P, align: 'right' as const },

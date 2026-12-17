@@ -5797,4 +5797,7 @@ export const EN: [string, string][] = [
   ["дальтоник", "colour-blind"],
   ["носитель", "carrier"],
   ["здоров", "healthy"],
+  ["сообщение: {}", "message: {}"],
+  ["расшифровано: {}", "decrypted: {}"],
+  ["расшифровано: ?", "decrypted: ?"],
 ];

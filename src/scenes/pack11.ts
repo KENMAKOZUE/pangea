@@ -477,11 +477,12 @@ export const rsa: Scene = {
     if (narrow) {
       // на узком экране этапы идут сверху вниз
       items.forEach(([l, v, col], i) => {
-        const yy = 70 + i * 58;
-        box(cx, yy, l, v, col);
-        if (i < 2) vector(view, [cx, yy + 19], [cx, yy + 33], '#c9d2e8', '');
+        const yy = 62 + i * 52;
+        slab(view, cx - 90, yy - 16, 180, 32, 'rgba(255,255,255,0.07)', 10);
+        text(view, `${l}: ${v}`, cx, yy + 5, col);
+        if (i < 2) vector(view, [cx, yy + 18], [cx, yy + 34], '#c9d2e8', '');
       });
-      text(view, ok ? 'ключ e подходит' : 'e и 40 имеют общий делитель', cx, 70 + 3 * 58 - 14, ok ? GREEN : RED);
+      text(view, ok ? 'ключ e подходит' : 'e и 40 имеют общий делитель', cx, 62 + 3 * 52 - 14, ok ? GREEN : RED);
     } else {
       const gap = Math.min(150, (view.w - 140) / 2);
       items.forEach(([l, v, col], i) => box(cx + (i - 1) * gap, y, l, v, col));

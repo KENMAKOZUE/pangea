@@ -736,7 +736,8 @@ $('reset').onclick = restore;
 $('defaults').onclick = defaults;
 $('next').onclick = next;
 $('lang').onclick = () => {
-  sessionStorage.setItem('pangea-resume', '1');
+  // продолжать без вопроса нужно только настоящий незаконченный экзамен
+  if (exam && !exam.over) sessionStorage.setItem('pangea-resume', '1');
   setLang(lang === 'ru' ? 'en' : 'ru');
   location.reload();
 };
