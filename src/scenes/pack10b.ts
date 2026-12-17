@@ -89,7 +89,7 @@ export const catenary: Scene = {
     line(view, X(2.28), Y(0), X(2.42), Y(0), '#fff', 1.4);
     line(view, X(2.28), Y(-s), X(2.42), Y(-s), '#fff', 1.4);
     text(view, `${ru(s, 2)} м`, X(2.35) + 8, Y(-s / 2), '#fff', 'left');
-    text(view, 'пунктир — парабола с тем же провисанием', cx, Y(-s) + 24, 'rgba(255,170,120,0.95)');
+    text(view, 'пунктир — парабола', cx, Y(-s) + 24, 'rgba(255,170,120,0.95)');
     hint(view, 'Перевёрнутая цепь — устойчивая арка');
     finish(view, task ? 'Подбери параметр a' : `Провисание ${ru(s, 2)} м`);
   },
@@ -186,10 +186,21 @@ export const gyro: Scene = {
     ball(view, pivot, 6, '#e9eeff');
 
     // векторы: сила тяжести, момент импульса и направление прецессии
-    const arrowLen = 12 + 60 * clamp(p.r / 0.2, 0.25, 1);
-    vector(view, disk, [disk[0], disk[1] + arrowLen], RED, 'mg');
-    const spinTip: P = [disk[0] + dir[0] * 40, disk[1] + dir[1] * 40 * tilt - 4];
-    vector(view, disk, spinTip, GREEN, 'L');
+    const arrowLen = 14 + 54 * clamp(p.r / 0.2, 0.25, 1);
+    const tag = (s: string, x: number, y: number, color: string) => {
+      const px = clamp(x, 18, w - 18);
+      view.ctx.fillStyle = 'rgba(10,14,28,0.85)';
+      view.ctx.beginPath();
+      view.ctx.roundRect(px - 11, y - 10, 22, 16, 5);
+      view.ctx.fill();
+      text(view, s, px, y + 2, color);
+    };
+    const gEnd: P = [disk[0], disk[1] + arrowLen];
+    vector(view, disk, gEnd, RED, '');
+    tag('mg', gEnd[0], gEnd[1] + 14, RED);
+    const spinTip: P = [clamp(disk[0] + dir[0] * 34, 24, w - 24), disk[1] + dir[1] * 34 * tilt - 4];
+    vector(view, disk, spinTip, GREEN, '');
+    tag('L', spinTip[0] + (dir[0] >= 0 ? 12 : -12), spinTip[1] - 8, GREEN);
     line(view, cx, pivot[1] - 4, cx, pivot[1] - 58, 'rgba(255,255,255,0.45)', 1.2, [3, 4]);
     const sweepFrom = -2.1;
     stroke(view, Array.from({ length: 21 }, (_, i): P => {
@@ -400,7 +411,9 @@ export const differential: Scene = {
       stroke(view, [[cx, cy], [cx + Math.cos(a) * Rg * 0.56, cy + Math.sin(a) * Rg * 0.56]], '#8f9bb8', 3);
     }
     ball(view, [cx, cy], Rg * 0.16, YELLOW);
-    text(view, 'сателлит', cx, cy + Rg + 20, 'rgba(201,210,232,0.85)');
+    view.ctx.fillStyle = 'rgba(10,14,28,0.9)';
+    view.ctx.fillRect(cx - 32, cy + Rg + 8, 64, 17);
+    text(view, 'сателлит', cx, cy + Rg + 21, 'rgba(201,210,232,0.95)');
 
     line(view, cx - gx, cy - half - 2, cx + gx, cy - half - 2, 'rgba(255,255,255,0.28)', 1, [4, 4]);
     hint(view, 'Сумма скоростей колёс всегда равна удвоенной скорости корпуса');
@@ -497,8 +510,8 @@ export const rollers: Scene = {
 
     // силы: две полосы в одном масштабе
     const mx = Math.max(dragSlide(1000), 1);
-    const x0 = 24;
-    const bar = w - 48;
+    const x0 = 34;
+    const bar = w - 68;
     text(view, `волоком: ${ru(dragSlide(p.m), 0)} Н`, x0, h - 96, '#e08a6e', 'left');
     forceBar(view, x0, h - 92, Math.max(4, (dragSlide(p.m) / mx) * bar), ['#d9795f', '#7a3a2a'], '#2a1a0c');
     text(view, `на катках: ${ru(dragRoll(p.m, p.r), 0)} Н`, x0, h - 70, '#a8c67e', 'left');

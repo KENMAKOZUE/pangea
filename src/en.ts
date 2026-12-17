@@ -5060,7 +5060,7 @@ export const EN: [string, string][] = [
   ["Циркуляция атмосферы", "Atmospheric circulation"],
   ["Три ячейки циркуляции", "Three circulation cells"],
   ["Тёплый воздух поднимается у экватора и опускается около 30-й параллели. Так возникают три ячейки в каждом полушарии, а вместе с вращением Земли они задают пассаты, западные и полярные ветры.", "Warm air rises at the equator and sinks near the 30th parallel. This creates three cells in each hemisphere and together with the Earth’s rotation they set the trade winds, westerlies and polar winds."],
-  ["пунктир — парабола с тем же провисанием", "dashed — a parabola with the same sag"],
+  ["пунктир — парабола", "dashed — a parabola"],
   ["сателлит", "spider gear"],
   ["Ячейка Хэдли: Джордж Хэдли, 1735 год; трёхъячейковая модель Ферреля, 1856 год.", "The Hadley cell: George Hadley, 1735; Ferrel’s three-cell model, 1856."],
   ["Показано северное полушарие в среднем за год; реальные границы ячеек сдвигаются по сезонам.", "The northern hemisphere is shown as a yearly average; the real cell boundaries shift with the seasons."],
