@@ -40,6 +40,8 @@ export interface Scene {
   nav: string;
   title: string;
   subtitle: string;
+  /** Подзаголовок в режиме задачи, если обычный выдаёт ответ. */
+  taskSubtitle?: string;
   params: Param[];
   legend: [color: string, label: string][];
   timeScale?: number;

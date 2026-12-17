@@ -5,19 +5,24 @@ import type { P } from './common.ts';
 const TAU = Math.PI * 2;
 
 /** #rrggbb с прозрачностью. */
+/** Короткая запись цвета #rgb превращается в #rrggbb. */
+const longHex = (color: string) => (/^#[0-9a-f]{3}$/i.test(color) ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}` : color);
+
 export function tint(color: string, alpha: number) {
-  const part = (i: number) => parseInt(color.slice(i, i + 2), 16);
+  const c = longHex(color);
+  const part = (i: number) => parseInt(c.slice(i, i + 2), 16);
   return `rgba(${part(1)},${part(3)},${part(5)},${alpha})`;
 }
 
 export function shade(color: string, k: number) {
-  const part = (i: number) => Math.min(255, Math.round(parseInt(color.slice(i, i + 2), 16) * k));
+  const c = longHex(color);
+  const part = (i: number) => Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k));
   return `rgb(${part(1)},${part(3)},${part(5)})`;
 }
 
 /** Смесь двух цветов, k от 0 до 1; результат тоже #rrggbb. */
 export function blend(a: string, b: string, k: number) {
-  const part = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
+  const part = (c: string, i: number) => parseInt(longHex(c).slice(i, i + 2), 16);
   return `#${[1, 3, 5].map((i) => Math.round(part(a, i) + (part(b, i) - part(a, i)) * k).toString(16).padStart(2, '0')).join('')}`;
 }
 

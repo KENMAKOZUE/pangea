@@ -100,7 +100,7 @@ export const hooke: Scene = {
     for (let i = 0; i <= 6; i++) line(view, ruler - 5, top + natural + i * 20, ruler, top + natural + i * 20, 'rgba(255,255,255,0.35)');
     line(view, ruler - 40, top + natural + stretch, ruler + 4, top + natural + stretch, YELLOW, 1.5, [4, 4]);
     if (pane.w > 150) text(view, 'равновесие', ruler + 8, top + natural + stretch - 5, YELLOW, 'left');
-    if (!task && pane.w > 150) text(view, `растяжение ${ru(x0 * 100)} см`, cx, pane.y + pane.h - 6, '#c9d2e8');
+    if (!task && pane.w > 150) text(view, `растяжение ${ru(x0 * 100)} см`, ruler + 8, top + natural + stretch + 12, '#c9d2e8', 'left');
     // смещение груза со временем: по нему можно измерить период
     const dur = this.duration(p, task);
     const at = plot(view, chart, [{ color: YELLOW, value: (x) => Math.cos(omega * x) }], { xmax: dur, ymin: -1.3, ymax: 1.3, x: 'время, с', y: 'смещение', till: t > 0 ? t : dur });
@@ -193,7 +193,11 @@ export const incline: Scene = {
     vector(view, c, [c[0] + nrm[0] * scale * Math.cos(a), c[1] + nrm[1] * scale * Math.cos(a)], GREEN, 'N');
     const hold = Math.min(p.mu * Math.cos(a), Math.sin(a) + 1e-9) * scale;
     if (p.mu > 0 && hold > 6) vector(view, [c[0] - nrm[0] * 0, c[1]], [c[0] - d[0] * hold, c[1] - d[1] * hold], YELLOW, 'Fтр');
-    if (Math.sin(a) * scale > 6) vector(view, [c[0] + 8, c[1] + 8], [c[0] + 8 + d[0] * Math.sin(a) * scale, c[1] + 8 + d[1] * Math.sin(a) * scale], BLUE, 'mg sin α');
+    if (Math.sin(a) * scale > 6) {
+      const tip: P = [c[0] + 8 + d[0] * Math.sin(a) * scale, c[1] + 8 + d[1] * Math.sin(a) * scale];
+      vector(view, [c[0] + 8, c[1] + 8], tip, BLUE, '');
+      text(view, 'mg sin α', clamp(tip[0] + 6, 36, w - 36), tip[1] + 14, BLUE);
+    }
     hint(view, 'Меняй угол и трение: когда tg α станет больше μ, брусок поедет');
     finish(view, slides ? (task ? 'Брусок скользит: угол больше критического' : `Брусок скользит с ускорением ${ru(acc, 2)} м/с²`) : 'Брусок стоит: трение удерживает его');
   },
@@ -616,7 +620,7 @@ export const pyramid: Scene = {
       }
       if (level < 3) {
         // стрелка вверх: сколько энергии идёт на следующий уровень
-        const ax = x1 + 26;
+        const ax = Math.min(x1 + 26, w - 48);
         const thick = clamp(p.eff / 5, 1.5, 5);
         stroke(view, [[ax, y + rowH * 0.9], [ax, y + 4]], tint('#ffe08a', 0.85), thick);
         fill(view, [[ax - 6, y + 8], [ax + 6, y + 8], [ax, y - 2]], tint('#ffe08a', 0.85));
@@ -775,7 +779,8 @@ export const hohmann: Scene = {
       ring(view, q, 9, GREEN, 2);
     }
     text(view, 'старт', burn1[0] + 12, burn1[1] - 10, GREEN, 'left');
-    text(view, 'встреча', burn2[0] - 12, burn2[1] - 10, GREEN, 'right');
+    if (burn2[0] < 76) text(view, 'встреча', burn2[0] + 12, burn2[1] - 10, GREEN, 'left');
+    else text(view, 'встреча', burn2[0] - 12, burn2[1] - 10, GREEN, 'right');
     const [d1, d2] = burns(p.r2);
     if (!task) text(view, `Δv₁ ${ru(d1, 2)} км/с · Δv₂ ${ru(d2, 2)} км/с`, w / 2, h - 52, '#c9d2e8');
     hint(view, 'Нажми «Запустить»: корабль летит по эллипсу, цель успевает навстречу');

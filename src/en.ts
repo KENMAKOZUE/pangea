@@ -5788,4 +5788,13 @@ export const EN: [string, string][] = [
   ["Подбери веса и сдвиг, чтобы нейрон реализовал логическую операцию OR: выходы для входов (0;0), (0;1), (1;0), (1;1) должны быть 0, 1, 1, 1.", "Choose weights and a bias so that the neuron implements the logical operation OR: the outputs for inputs (0;0), (0;1), (1;0), (1;1) must be 0, 1, 1, 1."],
   ["Подбери веса и сдвиг, чтобы нейрон реализовал логическую операцию NAND: выходы для входов (0;0), (0;1), (1;0), (1;1) должны быть 1, 1, 1, 0.", "Choose weights and a bias so that the neuron implements the logical operation NAND: the outputs for inputs (0;0), (0;1), (1;0), (1;1) must be 1, 1, 1, 0."],
   ["Подбери веса и сдвиг, чтобы нейрон реализовал логическую операцию NOR: выходы для входов (0;0), (0;1), (1;0), (1;1) должны быть 1, 0, 0, 0.", "Choose weights and a bias so that the neuron implements the logical operation NOR: the outputs for inputs (0;0), (0;1), (1;0), (1;1) must be 1, 0, 0, 0."],
+  ["ключ e подходит", "the key e fits"],
+  ["e и 40 имеют общий делитель", "e and 40 share a divisor"],
+  ["G = {}  (до порога {}, после {})", "G = {}  (up to the threshold {}, after {})"],
+  ["Нужен раствор соли другого металла.", "A solution of a salt of a different metal is needed."],
+  ["яйцеклетки матери (сверху)", "mother’s egg cells (top)"],
+  ["сперматозоиды отца (слева)", "father’s sperm cells (left)"],
+  ["дальтоник", "colour-blind"],
+  ["носитель", "carrier"],
+  ["здоров", "healthy"],
 ];

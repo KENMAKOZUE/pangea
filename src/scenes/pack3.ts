@@ -739,7 +739,7 @@ export const capacitor: Scene = {
     const C = capacity(p.A, p.d, p.er);
     const cx = view.w / 2;
     const cy = view.h / 2;
-    const pw = clamp(80 + p.A * 1.5, 100, 360);
+    const pw = Math.min(clamp(80 + p.A * 1.5, 100, 360), view.w - 40);
     const gap = 16 + p.d * 14;
     const top = cy - gap / 2;
     const bot = cy + gap / 2;
@@ -1104,7 +1104,7 @@ export const parallax: Scene = {
     const star: P = [cx, sy - dist];
     line(view, e1[0], e1[1], star[0], star[1], 'rgba(255,224,102,0.5)', 1.2);
     line(view, e2[0], e2[1], star[0], star[1], 'rgba(255,224,102,0.5)', 1.2);
-    glow(view, star, 14, '#fff', 0.5);
+    glow(view, star, 14, '#ffffff', 0.5);
     dot(view, star, 5, '#fff');
     // далёкий фон и смещение на нём
     line(view, cx - 160, 44, cx + 160, 44, 'rgba(255,255,255,0.25)', 1);

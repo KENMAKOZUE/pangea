@@ -302,8 +302,11 @@ export const complex: Scene = {
     vector(view, P(0, 0), P(2, 1), BLUE, '');
     vector(view, P(0, 0), P(re, im), YELLOW, '');
     dot(view, P(p.r * Math.cos(rad(p.th)), p.r * Math.sin(rad(p.th))), 5, RED);
-    text(view, 'w', P(2, 1)[0] + 12, P(2, 1)[1] - 6, BLUE);
-    text(view, 'zw', P(re, im)[0] + 14, P(re, im)[1] - 6, YELLOW);
+    if (Math.hypot(re - 2, im - 1) * k < 30) text(view, 'w = zw', P(2, 1)[0] + 14, P(2, 1)[1] - 8, YELLOW, 'left');
+    else {
+      text(view, 'w', P(2, 1)[0] + 12, P(2, 1)[1] - 6, BLUE);
+      text(view, 'zw', P(re, im)[0] + 14, P(re, im)[1] - 6, YELLOW);
+    }
     text(view, `z = ${ru(p.r, 1)}·(cos ${p.th}° + i sin ${p.th}°)`, view.w / 2, view.h - 62, RED);
     hint(view, 'Красная точка — число z; жёлтая стрелка — результат умножения');
     finish(view, task ? 'Подбери аргумент z' : `zw = ${ru(re, 2)} + ${ru(im, 2)}i`);
@@ -427,7 +430,7 @@ export const mandelbrot: Scene = {
     dot(view, [px, py], 6, YELLOW);
     ring(view, [px, py], 10, '#fff', 1.5);
     const k = escape(p.re, p.im);
-    text(view, k ? `убегает на шаге ${k}` : 'остаётся внутри: точка принадлежит множеству', view.w / 2, box.y + box.h + 18, k ? RED : GREEN);
+    if (task) text(view, k ? `убегает на шаге ${k}` : 'остаётся внутри: точка принадлежит множеству', view.w / 2, box.y + box.h + 18, k ? RED : GREEN);
     hint(view, 'Тёмная область — множество Мандельброта');
     finish(view, task ? 'Подбери вещественную часть' : k ? `Убегает за ${k} шагов` : 'Внутри множества');
   },
@@ -568,7 +571,7 @@ export const tsp: Scene = {
       dot(view, X(c), 9, c === (p.opt > 0.5 ? 0 : p.start) ? RED : '#c9d2e8');
       text(view, `${c}`, X(c)[0], X(c)[1] + 4, '#0a0f26');
     });
-    text(view, `длина ${ru(tourLen(t), 2)}`, view.w / 2, box.y + box.h + 18, YELLOW);
+    if (task) text(view, `длина ${ru(tourLen(t), 2)}`, view.w / 2, box.y + box.h + 18, YELLOW);
     hint(view, 'Нужно пройти по всем городам и вернуться в начало');
     finish(view, task ? 'Подбери стартовый город' : `Маршрут длиной ${ru(tourLen(t), 2)}`);
   },
@@ -608,7 +611,7 @@ export const catenary: Scene = {
 
   draw(view, p, _t, task) {
     stage(view, '#1f1812', '#0c0806', '#ffd36a');
-    const k = Math.min((view.w - 100) / 4, (view.h - 150) / 3.5, 90);
+    const k = Math.min((view.w - 100) / 4, (view.h - 150) / (sag(p.a) + 3.6), 90);
     const cx = view.w / 2;
     const top = 70;
     const pts: P[] = [];

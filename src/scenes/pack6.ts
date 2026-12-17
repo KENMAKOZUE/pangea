@@ -508,7 +508,7 @@ export const spectrum: Scene = {
     stage(view, '#0e0e1c', '#05050c', '#ffd36a');
     const x0 = 24;
     const x1 = view.w - 24;
-    const y = view.h / 2;
+    const y = view.h < 400 ? 104 : view.h / 2;
     const px = (lg: number) => x0 + ((lg + 13) / 18) * (x1 - x0);
     const colors = ['#b27cff', '#7cc4ff', '#9a6cff', '#ffe066', '#ff8a7a', '#6cff9a', '#8d9ac8'];
     let prev = -13;
@@ -577,7 +577,10 @@ export const powers: Scene = {
     for (let e = -15; e <= 25; e += 5) text(view, `${e}`, px(e), y + 24, 'rgba(255,255,255,0.55)');
     OBJECTS.forEach(([name, e], i) => {
       dot(view, [px(e), y], 4, BLUE);
-      if (view.w > 480) text(view, name, px(e), y + (i % 2 ? -22 : 44), 'rgba(201,210,232,0.8)');
+      if (view.w > 480) {
+        const half = name.length * 3.8 + 6;
+        text(view, name, clamp(px(e), 6 + half, view.w - 6 - half), y + (i % 2 ? -22 : 44), 'rgba(201,210,232,0.8)');
+      }
     });
     line(view, px(p.e), y - 40, px(p.e), y + 40, YELLOW, 3);
     const near = OBJECTS.reduce((a, b) => (Math.abs(b[1] - p.e) < Math.abs(a[1] - p.e) ? b : a));
@@ -635,7 +638,7 @@ export const celestial: Scene = {
     const axis: P = [-Math.cos(phi), -Math.sin(phi)];
     line(view, ox, oy, ox + axis[0] * R * 1.05, oy + axis[1] * R * 1.05, 'rgba(255,255,255,0.3)', 1, [5, 4]);
     dot(view, [ox + axis[0] * R, oy + axis[1] * R], 4, YELLOW);
-    text(view, 'полюс мира', ox + axis[0] * R - 6, oy + axis[1] * R - 10, YELLOW, 'right');
+    text(view, 'полюс мира', clamp(ox + axis[0] * R - 6, 82, view.w - 8), oy + axis[1] * R - 10, YELLOW, 'right');
     const perp: P = [-axis[1], axis[0]];
     const c: P = [ox + axis[0] * R * Math.sin(del), oy + axis[1] * R * Math.sin(del)];
     const half = R * Math.cos(del);

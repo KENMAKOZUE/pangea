@@ -436,7 +436,7 @@ export const energyProfile: Scene = {
   draw(view, p, _t, task) {
     stage(view, p.dH < 0 ? '#2a1612' : '#101c34', '#070b16', p.dH < 0 ? '#ff8a7a' : '#7cc4ff');
     const box = fullBox(view);
-    const at = plot(view, box, [{ color: YELLOW, value: (x) => profile(x, p.dH, p.Ea) - 0 * x, width: 3 }], { xmin: 0, xmax: 1, ymin: Math.min(-110, p.dH - 20), ymax: Math.max(180, p.Ea + Math.max(0, p.dH) + 20), x: 'ход реакции', y: 'энергия, кДж' });
+    const at = plot(view, box, [{ color: YELLOW, value: (x) => profile(x, p.dH, p.Ea) - 0 * x, width: 3 }], { xmin: 0, xmax: 1, ymin: Math.min(-110, p.dH - 60), ymax: Math.max(180, p.Ea + Math.max(0, p.dH) + 20), x: 'ход реакции', y: 'энергия, кДж' });
     line(view, ...at(0, 0), ...at(1, 0), 'rgba(255,255,255,0.3)', 1, [4, 4]);
     const r0 = at(0.04, 0);
     const r1 = at(0.96, p.dH);
@@ -702,6 +702,7 @@ export const redox: Scene = {
 
   judge(p, task) {
     const go = p.me < p.sol;
+    if (p.me === p.sol) return judged(false, 'Верно.', 'Нужен раствор соли другого металла.');
     return judged(go === (task.target === 1), 'Верно.', go ? 'Здесь реакция идёт.' : 'Здесь реакция не идёт.');
   },
 };

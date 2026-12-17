@@ -141,18 +141,19 @@ export const respiration: Scene = {
     const o2 = p.o2 > 0.5;
     const stages: [string, number][] = [['гликолиз', 2], ['цикл Кребса', 2], ['цепь переноса', 26]];
     const cw = (view.w - 60) / 3;
+    const sm = view.h < 400 ? 18 : 0;
     stages.forEach(([name, atp], i) => {
       const x = 20 + i * (cw + 10);
       const on = i === 0 || o2;
-      slab(view, x, 66, cw, 120, on ? 'rgba(255,211,106,0.12)' : 'rgba(255,255,255,0.04)', 10);
-      text(view, name, x + cw / 2, 88, on ? '#fff' : 'rgba(255,255,255,0.35)');
+      slab(view, x, 66 - sm, cw, 120 - sm * 1.5, on ? 'rgba(255,211,106,0.12)' : 'rgba(255,255,255,0.04)', 10);
+      text(view, name, x + cw / 2, 88 - sm, on ? '#fff' : 'rgba(255,255,255,0.35)');
       const count = on ? atp * p.g : 0;
-      for (let k = 0; k < Math.min(count, 26); k++) dot(view, [x + 14 + (k % 9) * ((cw - 28) / 8), 116 + Math.floor(k / 9) * 18], 5, YELLOW);
-      text(view, `${count}`, x + cw / 2, 176, on ? YELLOW : 'rgba(255,255,255,0.3)');
-      if (i < 2) text(view, '→', x + cw + 5, 130, '#c9d2e8');
+      for (let k = 0; k < Math.min(count, 26); k++) dot(view, [x + 14 + (k % 9) * ((cw - 28) / 8), 116 - sm + Math.floor(k / 9) * (sm ? 13 : 18)], sm ? 4 : 5, YELLOW);
+      text(view, `${count}`, x + cw / 2, 176 - sm * 2.2, on ? YELLOW : 'rgba(255,255,255,0.3)');
+      if (i < 2) text(view, '→', x + cw + 5, 130 - sm, '#c9d2e8');
     });
-    text(view, `всего АТФ: ${atpOf(p.g, o2)}`, view.w / 2, 232, YELLOW);
-    text(view, o2 ? 'кислород есть: работают митохондрии' : 'кислорода нет: идёт только гликолиз', view.w / 2, 262, o2 ? BLUE : RED);
+    text(view, `всего АТФ: ${atpOf(p.g, o2)}`, view.w / 2, 232 - sm * 2.5, YELLOW);
+    text(view, o2 ? 'кислород есть: работают митохондрии' : 'кислорода нет: идёт только гликолиз', view.w / 2, 262 - sm * 3.2, o2 ? BLUE : RED);
     hint(view, 'Три стадии слева направо; без кислорода работает только первая');
     finish(view, task ? 'Подбери число молекул глюкозы' : `Молекул глюкозы: ${p.g}, АТФ: ${atpOf(p.g, o2)}`);
   },
@@ -194,14 +195,16 @@ export const meiosis: Scene = {
     stage(view, '#14182e', '#080a14', '#a99cff');
     const N = Math.round(p.n);
     const co = p.co > 0.5;
-    const top = 70;
+    const small = view.h < 400;
+    const ch = small ? 50 : 90;
+    const top = small ? 52 : 70;
     const gap = (view.w - 80) / N;
     for (let i = 0; i < N; i++) {
       const x = 56 + i * gap + gap / 2 - 28;
       for (const [dx, col] of [[0, RED], [14, BLUE]] as [number, string][]) {
-        slab(view, x + dx, top, 9, 90, col, 4);
-        slab(view, x + dx - 3, top + 42, 15, 6, 'rgba(255,255,255,0.35)', 3);
-        if (co && i === 0) slab(view, x + dx, top + 8 + (dx ? 0 : 0), 9, 24, dx ? RED : BLUE, 3);
+        slab(view, x + dx, top, 9, ch, col, 4);
+        slab(view, x + dx - 3, top + ch / 2 - 3, 15, 6, 'rgba(255,255,255,0.35)', 3);
+        if (co && i === 0) slab(view, x + dx, top + 8, 9, ch * 0.27, dx ? RED : BLUE, 3);
       }
     }
     text(view, 'пары гомологичных хромосом', view.w / 2, top - 14, '#c9d2e8');
@@ -210,10 +213,10 @@ export const meiosis: Scene = {
     const gw = (view.w - 60) / Math.min(shown, 16);
     for (let k = 0; k < shown; k++) {
       const x = 30 + (k % 16) * gw + gw / 2;
-      const y = 214 + Math.floor(k / 16) * 28;
+      const y = top + ch + 36 + Math.floor(k / 16) * (small ? 18 : 28);
       for (let b = 0; b < Math.min(N, 5); b++) dot(view, [x - 8 + (b % 3) * 6, y - 4 + Math.floor(b / 3) * 7], 2.4, (k >> b) & 1 ? BLUE : RED);
     }
-    text(view, co ? `гамет больше, чем ${total}` : `разных гамет: ${total}`, view.w / 2, 296, YELLOW);
+    text(view, co ? `гамет больше, чем ${total}` : `разных гамет: ${total}`, view.w / 2, top + ch + 36 + Math.ceil(shown / 16) * (small ? 18 : 28) + (small ? 2 : 10), YELLOW);
     hint(view, 'Каждая точка внизу — вариант выбора по одной хромосоме из пары');
     finish(view, task ? 'Подбери число пар хромосом' : co ? 'Кроссинговер даёт ещё больше сочетаний' : `2 в степени ${N} равно ${total}`);
   },
@@ -334,18 +337,22 @@ export const blood: Scene = {
     for (const [side, g, title] of [[0, p.d, 'донор'], [1, p.r, 'реципиент']] as [number, number, string][]) {
       const cx = half * (side + 0.5);
       text(view, `${title}: ${GROUPS[g]}`, cx, 56, '#fff');
+      const pw = Math.min(70, (half - 16) / 3);
+      const r = Math.min(24, pw * 0.36);
+      const rs = Math.min(80, (view.h - 170) / 2.2);
+      const y0 = view.h < 400 ? 88 : 120;
       for (let i = 0; i < 6; i++) {
-        const x = cx - 70 + (i % 3) * 70;
-        const y = 120 + Math.floor(i / 3) * 80;
-        dot(view, [x, y], 24, 'rgba(255,90,90,0.75)');
+        const x = cx - pw + (i % 3) * pw;
+        const y = y0 + Math.floor(i / 3) * rs;
+        dot(view, [x, y], r, 'rgba(255,90,90,0.75)');
         ANT[g].forEach((a, k) => {
           if (a === 'A') {
-            ball(view, [x - 8 + k * 6, y - 20], 6, '#ff6b6b');
-          } else ball(view, [x + 8 - k * 0, y + 20], 6, '#7cc4ff');
+            ball(view, [x - r / 3 + k * 5, y - r * 0.85], r / 4, '#ff6b6b');
+          } else ball(view, [x + r / 3, y + r * 0.85], r / 4, '#7cc4ff');
         });
       }
       const anti = [!ANT[g].includes('A') ? 'анти-A' : '', !ANT[g].includes('B') ? 'анти-B' : ''].filter(Boolean).join(', ');
-      text(view, anti ? `антитела: ${anti}` : 'антител нет', cx, 290, '#c9d2e8');
+      text(view, anti ? `антитела: ${anti}` : 'антител нет', cx, y0 + rs + r + 20, '#c9d2e8');
     }
     text(view, ok ? 'совместимо' : 'слипание эритроцитов', view.w / 2, view.h - 62, ok ? GREEN : RED);
     hint(view, 'Антитела реципиента ищут чужие антигены донора');
@@ -397,8 +404,8 @@ export const sexLinked: Scene = {
     const s = Math.min(70, (view.w - 120) / 4);
     const x0 = view.w / 2 - s * 1.5;
     const y0 = 90;
-    text(view, 'яйцеклетки матери', x0 - 4, y0 - 24, '#c9d2e8', 'left');
-    text(view, 'сперматозоиды отца', x0 - 70, y0 + s * 0.9, '#c9d2e8', 'right');
+    text(view, 'яйцеклетки матери (сверху)', view.w / 2, y0 - 36, '#c9d2e8');
+    text(view, 'сперматозоиды отца (слева)', view.w / 2, y0 - 20, '#c9d2e8');
     const cols = [mom[0] ? 'X^c' : 'X', mom[1] ? 'X^c' : 'X'];
     const rows = [dad ? 'X^c' : 'X', 'Y'];
     cols.forEach((c, i) => text(view, c.replace('^c', 'ᶜ'), x0 + s * (i + 1.5), y0 + 4, c.includes('c') ? RED : '#fff'));
@@ -411,7 +418,7 @@ export const sexLinked: Scene = {
         const carrier = j === 0 && (a.includes('ᶜ') !== b.includes('ᶜ'));
         slab(view, x0 + s * (i + 1) + 2, y0 + s * (j + 1) - s / 2 + 2 + s * 0.5, s - 4, s - 4, aff ? 'rgba(255,107,107,0.3)' : carrier ? 'rgba(255,224,102,0.18)' : 'rgba(124,196,255,0.14)', 6);
         text(view, `${a}${b}`, x0 + s * (i + 1.5), y0 + s * (j + 1.5) + 5, '#fff');
-        text(view, j === 1 ? (aff ? 'сын-дальтоник' : 'сын здоров') : aff ? 'дочь-дальтоник' : carrier ? 'дочь-носитель' : 'дочь здорова', x0 + s * (i + 1.5), y0 + s * (j + 1.5) + s * 0.35, 'rgba(255,255,255,0.65)');
+        text(view, aff ? 'дальтоник' : carrier ? 'носитель' : 'здоров', x0 + s * (i + 1.5), y0 + s * (j + 1.5) + s * 0.35, 'rgba(255,255,255,0.65)');
       }
     }
     text(view, `сыновья: ${SONS[m]} %, дочери: ${DAUG(m, f)} %`, view.w / 2, y0 + s * 3 + 18, YELLOW);
@@ -631,9 +638,9 @@ export const lacOperon: Scene = {
     let x = x0;
     const W = view.w - 2 * x0;
     const spans: Record<string, [number, number]> = {};
-    for (const [name, w, col] of segs) {
+    for (const [i, [name, w, col]] of segs.entries()) {
       slab(view, x, y, W * w - 3, 22, col, 4);
-      text(view, name, x + (W * w) / 2, y + 40, '#c9d2e8');
+      text(view, name, x + (W * w) / 2, y + 40 + (i < 2 ? i * 15 : 0), '#c9d2e8');
       spans[name] = [x, x + W * w];
       x += W * w;
     }

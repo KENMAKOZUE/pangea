@@ -85,7 +85,8 @@ export const pulley: Scene = {
     line(view, gx + 14, top + 24, hx, top + 24, BLUE, 2);
     line(view, hx, top + 24, hx, pullY + 24, BLUE, 2);
     vector(view, [hx, pullY + 24], [hx, pullY + 24 + Math.min(80, ((p.m * G) / p.k) / 12)], YELLOW, '');
-    text(view, `F = ${ru((p.m * G) / p.k, 0)} Н`, hx + 14, pullY + 70, YELLOW, 'left');
+    if (hx > view.w * 0.55) text(view, `F = ${ru((p.m * G) / p.k, 0)} Н`, hx - 14, pullY + 70, YELLOW, 'right');
+    else text(view, `F = ${ru((p.m * G) / p.k, 0)} Н`, hx + 14, pullY + 70, YELLOW, 'left');
     text(view, `верёвок: ${k}`, view.w - 20, 48, '#c9d2e8', 'right');
     hint(view, 'Нажми «Запустить»: груз поднимется, а верёвку придётся тянуть дальше');
     finish(view, 'Тянуть надо в k раз дальше, зато сила в k раз меньше');

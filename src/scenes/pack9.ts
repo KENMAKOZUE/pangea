@@ -46,31 +46,32 @@ export const circulation: Scene = {
     stage(view, '#132033', '#070b16', '#7cc4ff');
     const x0 = 40;
     const x1 = view.w - 40;
-    const y = view.h / 2 + 30;
+    const k = view.h < 400 ? 0.6 : 1;
+    const y = view.h < 400 ? 150 : view.h / 2 + 30;
     const X = (lat: number) => x0 + (lat / 90) * (x1 - x0);
     const cells: [number, number, string][] = [[0, 30, '#ff8a7a'], [30, 60, '#ffd36a'], [60, 90, '#7cc4ff']];
     for (const [a, b, col] of cells) {
-      slab(view, X(a) + 2, y - 120, X(b) - X(a) - 4, 130, 'rgba(255,255,255,0.05)', 10);
+      slab(view, X(a) + 2, y - 120 * k, X(b) - X(a) - 4, 130 * k, 'rgba(255,255,255,0.05)', 10);
       const rising = a === 0 || a === 60;
       const mid = (X(a) + X(b)) / 2;
       const dir = a === 30 ? -1 : 1;
-      vector(view, [X(a) + 20, y - 24], [X(b) - 20, y - 24], col, '');
-      vector(view, [X(b) - 20, y - 100], [X(a) + 20, y - 100], col, '');
-      text(view, a === 0 ? 'Хэдли' : a === 30 ? 'Феррела' : 'полярная', mid, y - 130, col);
+      vector(view, [X(a) + 20, y - 24 * k], [X(b) - 20, y - 24 * k], col, '');
+      vector(view, [X(b) - 20, y - 100 * k], [X(a) + 20, y - 100 * k], col, '');
+      text(view, a === 0 ? 'Хэдли' : a === 30 ? 'Феррела' : 'полярная', mid, y - 130 * k, col);
       void rising;
       void dir;
     }
     for (const lat of [0, 30, 60, 90]) {
-      line(view, X(lat), y - 120, X(lat), y + 14, 'rgba(255,255,255,0.25)', 1, [4, 4]);
-      text(view, `${lat}°`, X(lat), y + 32, '#c9d2e8');
+      line(view, X(lat), y - 120 * k, X(lat), y + 14 * k, 'rgba(255,255,255,0.25)', 1, [4, 4]);
+      text(view, `${lat}°`, X(lat), y + 32 * k, '#c9d2e8');
     }
     const b = band(p.lat);
     const dirs = [-1, 1, -1];
     const wx = X(p.lat);
-    vector(view, [wx - 24 * dirs[b], y + 62], [wx + 24 * dirs[b], y + 62], BLUE, '');
-    dot(view, [wx, y - 62], 7, YELLOW);
-    line(view, wx, y - 120, wx, y + 14, YELLOW, 2);
-    text(view, WIND[b], view.w / 2, y + 96, BLUE);
+    vector(view, [wx - 24 * dirs[b], y + 62 * k], [wx + 24 * dirs[b], y + 62 * k], BLUE, '');
+    dot(view, [wx, y - 62 * k], 7, YELLOW);
+    line(view, wx, y - 120 * k, wx, y + 14 * k, YELLOW, 2);
+    if (task) text(view, WIND[b], view.w / 2, y + 96 * k, BLUE);
     text(view, 'экватор', x0, 56, '#c9d2e8', 'left');
     text(view, 'полюс', x1, 56, '#c9d2e8', 'right');
     hint(view, 'Стрелки вверху — движение воздуха на высоте, внизу — у поверхности');
@@ -131,7 +132,7 @@ export const coriolis: Scene = {
     dot(view, [x0, yb], 5, '#fff');
     line(view, x0, yt - 10, x0 + d * scale, yt - 10, YELLOW, 2);
     text(view, `смещение ${ru(d, 0)} км`, x0 + (d * scale) / 2, yt - 22, YELLOW);
-    text(view, 'север', x0, 52, '#c9d2e8');
+    text(view, 'север', x0 - 8, yt + 4, '#c9d2e8', 'right');
     hint(view, 'В северном полушарии снаряд уходит вправо от направления полёта');
     finish(view, task ? 'Подбери широту' : `Смещение на 1000 км: ${ru(d, 0)} км`);
   },
@@ -299,7 +300,9 @@ export const soil: Scene = {
       const y0 = top + (prev / 220) * H;
       const y1 = top + (Math.min(end, 220) / 220) * H;
       slab(view, col.x + col.w / 2 - 60, y0, 120, y1 - y0, color, 0);
-      text(view, name.slice(0, 1), col.x + col.w / 2, (y0 + y1) / 2 + 5, '#fff');
+      // тонкие слои подписываются сбоку, чтобы линия глубины не перекрывала букву
+      if (y1 - y0 < 18) text(view, name.slice(0, 1), col.x + col.w / 2 - 70, (y0 + y1) / 2 + 5, '#fff', 'right');
+      else text(view, name.slice(0, 1), col.x + col.w / 2, (y0 + y1) / 2 + 5, '#fff');
       prev = end;
     }
     const yp = top + (p.d / 220) * H;
@@ -400,7 +403,7 @@ export const mercator: Scene = {
     const x0 = 50;
     const x1 = view.w - 50;
     const yb = view.h - 70;
-    const yt = 56;
+    const yt = 92;
     const ymax = merc(80);
     const Y = (lat: number) => yb - (merc(lat) / ymax) * (yb - yt);
     for (let lat = 0; lat <= 80; lat += 10) {
@@ -408,7 +411,7 @@ export const mercator: Scene = {
       text(view, `${lat}°`, x0 - 6, Y(lat) + 4, '#c9d2e8', 'right');
     }
     const cx = (x0 + x1) / 2;
-    const base = 12;
+    const base = 6;
     for (const lat of [0, 30, 60]) {
       const r = base / Math.cos(rad(lat)) ** 1;
       ring(view, [cx - 60, Y(lat)], r, 'rgba(255,224,102,0.35)', 1.5);
@@ -460,25 +463,26 @@ export const timezones: Scene = {
     stage(view, '#14182e', '#080a14', '#a99cff');
     const x0 = 36;
     const x1 = view.w - 36;
-    const y = view.h / 2 - 20;
+    const hh = view.h < 400 ? 26 : 50;
+    const y = 66 + hh;
     const X = (lon: number) => x0 + ((lon + 180) / 360) * (x1 - x0);
     for (let lon = -180; lon <= 180; lon += 15) {
       const h = 12 + lon / 15;
-      line(view, X(lon), y - 50, X(lon), y + 50, lon === 0 ? BLUE : 'rgba(255,255,255,0.18)', lon === 0 ? 2 : 1);
-      if (lon % 45 === 0) text(view, `${lon}°`, X(lon), y + 70, '#c9d2e8');
+      line(view, X(lon), y - hh, X(lon), y + hh, lon === 0 ? BLUE : 'rgba(255,255,255,0.18)', lon === 0 ? 2 : 1);
+      if (lon % 45 === 0) text(view, `${lon}°`, X(lon), y + hh + 16, '#c9d2e8');
       void h;
     }
-    line(view, X(p.lon), y - 60, X(p.lon), y + 60, YELLOW, 3);
+    line(view, X(p.lon), y - hh - 6, X(p.lon), y + hh + 6, YELLOW, 3);
     const local = (((p.utc + p.lon / 15) % 24) + 24) % 24;
     const cx = view.w / 2;
-    const cy = y + 138;
-    const R = Math.min(48, view.h / 7);
+    const R = Math.min(48, (view.h - 48 - (y + hh + 34) - 18) / 2);
+    const cy = y + hh + 34 + R;
     ring(view, [cx, cy], R, '#c9d2e8', 2);
     const ang = (local / 12) * TAU;
     line(view, cx, cy, cx + Math.sin(ang) * R * 0.65, cy - Math.cos(ang) * R * 0.65, YELLOW, 3);
     line(view, cx, cy, cx + Math.sin(ang * 12) * R * 0.9, cy - Math.cos(ang * 12) * R * 0.9, '#c9d2e8', 1.5);
     text(view, hhmm(local), cx, cy + R + 22, YELLOW);
-    text(view, `Гринвич ${hhmm(p.utc)}`, X(0), y - 70, BLUE);
+    text(view, `Гринвич ${hhmm(p.utc)}`, X(0), y - hh - 12, BLUE);
     hint(view, 'Каждые 15° к востоку добавляют час');
     finish(view, task ? 'Подбери долготу' : `Местное время ${hhmm(local)}`);
   },

@@ -218,7 +218,13 @@ function picture(s: Scene) {
   pen.scale(1.5, 1.5);
   const start = Object.fromEntries(s.params.map((p) => [p.key, p.value]));
   Object.assign(start, s.sample);
-  s.draw({ ctx: pen, w: 480, h: 320 }, start, Math.min(30, s.duration(start, null)) * 0.7, null);
+  try {
+    s.draw({ ctx: pen, w: 480, h: 320 }, start, Math.min(30, s.duration(start, null)) * 0.7, null);
+  } catch {
+    // сбой одной миниатюры не должен ломать весь список: остаётся тёмная заглушка
+    pen.fillStyle = '#10142a';
+    pen.fillRect(0, 0, 480, 320);
+  }
   drawings.set(s, drawing);
   return drawing;
 }
@@ -326,6 +332,22 @@ function tab(label: string, active: boolean, onClick: () => void) {
   return b;
 }
 
+/** Стартовые значения. В задаче они не должны сразу быть верным ответом: тогда подбирается другое положение ползунка. */
+function startValues(): Values {
+  const start: Values = Object.fromEntries(scene.params.map((p) => [p.key, p.value]));
+  Object.assign(start, task?.fixed);
+  if (!task || !scene.judge(start, task).ok) return start;
+  for (const p of scene.params) {
+    if (p.key in task.fixed) continue;
+    const mid = Math.round((p.min + (p.max - p.min) / 3) / p.step) * p.step;
+    for (const v of [p.min, p.max, mid]) {
+      const tried = { ...start, [p.key]: Number(v.toFixed(6)) };
+      if (!scene.judge(tried, task).ok) return tried;
+    }
+  }
+  return start;
+}
+
 function open(next: Scene, nextMode: Mode, restored?: Task) {
   scene = next;
   mode = nextMode;
@@ -334,8 +356,7 @@ function open(next: Scene, nextMode: Mode, restored?: Task) {
     task.exam = exam !== null;
     task.single = exam !== null || progress.level === 3;
   }
-  values = Object.fromEntries(scene.params.map((p) => [p.key, p.value]));
-  Object.assign(values, task?.fixed);
+  values = startValues();
   answered = false;
   touched = false;
   phase = 'new';
@@ -344,7 +365,7 @@ function open(next: Scene, nextMode: Mode, restored?: Task) {
   if (exam) saveExam();
 
   $('title').textContent = tr(scene.title);
-  $('subtitle').textContent = tr(scene.subtitle);
+  $('subtitle').textContent = tr(task && scene.taskSubtitle ? scene.taskSubtitle : scene.subtitle);
   // объяснение — только в лаборатории, чтобы не подсказывать ответ
   const why = $<HTMLDetailsElement>('why');
   why.hidden = mode !== 'lab';
@@ -462,8 +483,7 @@ function restore() {
 /** «Исходные значения» возвращает и ползунки: к начальным, а в задаче — к условию. */
 function defaults() {
   if (answered) return;
-  values = Object.fromEntries(scene.params.map((p) => [p.key, p.value]));
-  Object.assign(values, task?.fixed);
+  values = startValues();
   touched = false;
   renderParams();
   reset();
@@ -515,7 +535,7 @@ function reset() {
 function toggle() {
   if (answered) return;
   // стартовое положение ползунков не должно засчитываться как ответ
-  if (task && !touched && !running && scene.judge(values, task).ok) {
+  if (task && !touched && !running) {
     $('result').textContent = tr('Сначала выбери ответ: подвинь ползунок или нажми на рисунок.');
     $('result').style.color = C.force;
     return;
@@ -530,6 +550,8 @@ function toggle() {
   if (running && strict()) {
     answered = true;
     if (exam) {
+      // балл начисляется в момент отправки, чтобы обновление страницы до конца анимации его не потеряло
+      if (task && scene.judge(values, task).ok) exam.score++;
       phase = 'started';
       saveExam();
     }
@@ -569,7 +591,6 @@ function finish(end: number) {
   $('result').textContent = ok ? `★ ${tr(message)}` : tr(message);
   $('result').style.color = ok ? C.accel : C.force;
   if (exam) {
-    if (ok) exam.score++;
     phase = 'judged';
     saveExam();
     const lastOne = exam.at === EXAM_LENGTH - 1;
@@ -603,7 +624,9 @@ function endExam() {
   $('defaults').hidden = true;
   $('moves').hidden = true;
   $('params').replaceChildren();
+  $('next').hidden = false;
   $('next').textContent = tr('Пройти ещё раз');
+  $('next').focus({ preventScroll: true });
 }
 
 function paint() {

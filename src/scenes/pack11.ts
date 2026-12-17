@@ -35,7 +35,7 @@ export const stackQueue: Scene = {
     const law = `\\text{стек}=\\text{LIFO},\\qquad\\text{очередь}=\\text{FIFO}`;
     if (task) return [law];
     const out = p.q ? Array.from({ length: p.pops }, (_, i) => i + 1) : Array.from({ length: p.pops }, (_, i) => p.k - i);
-    return [law, `\\text{вынуто: }${yellow(out.join(',\;'))}`];
+    return [law, `\\text{вынуто: }${yellow(out.join(',\\;'))}`];
   },
 
   duration: () => 1,
@@ -46,11 +46,13 @@ export const stackQueue: Scene = {
     const rest = Array.from({ length: p.k }, (_, i) => i + 1).filter((v) => !out.includes(v));
     const cx = view.w / 2;
     if (!p.q) {
+      const bh = Math.min(28, (view.h - 170) / Math.max(rest.length, 1));
       rest.forEach((v, i) => {
-        slab(view, cx - 40, view.h - 90 - (i + 1) * 28, 80, 24, YELLOW, 5);
-        text(view, `${v}`, cx, view.h - 90 - (i + 1) * 28 + 17, '#06100d');
+        const y = view.h - 80 - (i + 1) * bh;
+        slab(view, cx - 40, y, 80, bh - 3, YELLOW, 4);
+        text(view, `${v}`, cx, y + bh / 2 + 3, '#06100d');
       });
-      text(view, 'вершина стека', cx + 70, view.h - 90 - rest.length * 28 + 10, '#c9d2e8', 'left');
+      text(view, 'вершина стека', cx, Math.max(46, view.h - 80 - rest.length * bh - 8), '#c9d2e8');
     } else {
       const w = Math.min(46, (view.w - 120) / Math.max(rest.length, 1));
       rest.forEach((v, i) => {
@@ -170,10 +172,10 @@ export const bst: Scene = {
   },
 
   formulas(p, task) {
-    const law = `x<k\;\\Rightarrow\;\\text{влево},\\quad x>k\;\\Rightarrow\;\\text{вправо}`;
+    const law = `x<k\\;\\Rightarrow\\;\\text{влево},\\quad x>k\\;\\Rightarrow\\;\\text{вправо}`;
     if (task) return [law];
     const s = search(p.x);
-    return [law, `\\text{сравнений: }${yellow(n(s.path.length, 0))}${s.found ? '' : '\;(\\text{ключа нет})'}`];
+    return [law, `\\text{сравнений: }${yellow(n(s.path.length, 0))}${s.found ? '' : '\\;(\\text{ключа нет})'}`];
   },
 
   duration: () => 1,
@@ -264,16 +266,17 @@ export const huffman: Scene = {
     const h = huff(p.fa);
     const f = [p.fa, ...FREQ];
     const names = ['A', 'B', 'C', 'D', 'E'];
-    const y0 = 60;
+    const y0 = 40;
+    const rowH = Math.min(46, (view.h - y0 - 80) / 5.8);
     const bw = Math.min(view.w - 200, 300);
     f.forEach((w, i) => {
-      const y = y0 + i * 46;
-      text(view, names[i], 34, y + 20, i === 0 ? YELLOW : '#fff');
-      slab(view, 56, y, (w / 60) * bw, 28, i === 0 ? YELLOW : '#7c8cff', 6);
-      text(view, `${w}`, 62 + (w / 60) * bw, y + 20, '#c9d2e8', 'left');
-      text(view, `${h.len[i]}`, view.w - 40, y + 20, GREEN, 'right');
+      const y = y0 + i * rowH;
+      text(view, names[i], 34, y + rowH * 0.6, i === 0 ? YELLOW : '#fff');
+      slab(view, 56, y, (w / 60) * bw, rowH - 6, i === 0 ? YELLOW : '#7c8cff', 5);
+      text(view, `${w}`, 62 + (w / 60) * bw, y + rowH * 0.6, '#c9d2e8', 'left');
+      text(view, `${h.len[i]}`, view.w - 40, y + rowH * 0.6, GREEN, 'right');
     });
-    text(view, `средняя длина кода: ${ru(h.total / h.sum, 2)}`, view.w / 2, y0 + 5 * 46 + 18, '#fff');
+    text(view, `средняя длина кода: ${ru(h.total / h.sum, 2)}`, view.w / 2, y0 + 5 * rowH + 14, '#fff');
     hint(view, 'Чем реже символ, тем длиннее его код');
     finish(view, task ? 'Подбери частоту A' : `Длина кода символа A в битах: ${h.len[0]}`);
   },
@@ -464,17 +467,28 @@ export const rsa: Scene = {
     const ok = gcd(p.e, 40) === 1;
     const cx = view.w / 2;
     const y = view.h / 2 - 20;
-    const box = (x: number, label: string, v: string, col: string) => {
-      slab(view, x - 50, y - 24, 100, 48, 'rgba(255,255,255,0.07)', 10);
-      text(view, label, x, y - 32, '#c9d2e8');
-      text(view, v, x, y + 8, col);
+    const narrow = view.w < 400;
+    const box = (x: number, yy: number, label: string, v: string, col: string) => {
+      slab(view, x - 56, yy - 17, 112, 34, 'rgba(255,255,255,0.07)', 10);
+      text(view, label, x, yy - 23, '#c9d2e8');
+      text(view, v, x, yy + 6, col);
     };
-    box(cx - 150, 'сообщение', `${p.m}`, YELLOW);
-    box(cx, `m^${p.e} mod 55`, `${c}`, RED);
-    box(cx + 150, 'расшифровано', ok ? `${p.m}` : '?', ok ? GREEN : '#c9d2e8');
-    vector(view, [cx - 96, y], [cx - 56, y], '#c9d2e8', '');
-    vector(view, [cx + 56, y], [cx + 96, y], '#c9d2e8', '');
-    text(view, ok ? 'ключ e подходит: расшифровка возможна' : 'e и 40 имеют общий делитель: этот ключ плохой', cx, y + 70, ok ? GREEN : RED);
+    const items: [string, string, string][] = [['сообщение', `${p.m}`, YELLOW], [`m^${p.e} mod 55`, `${c}`, RED], ['расшифровано', ok ? `${p.m}` : '?', ok ? GREEN : '#c9d2e8']];
+    if (narrow) {
+      // на узком экране этапы идут сверху вниз
+      items.forEach(([l, v, col], i) => {
+        const yy = 70 + i * 58;
+        box(cx, yy, l, v, col);
+        if (i < 2) vector(view, [cx, yy + 19], [cx, yy + 33], '#c9d2e8', '');
+      });
+      text(view, ok ? 'ключ e подходит' : 'e и 40 имеют общий делитель', cx, 70 + 3 * 58 - 14, ok ? GREEN : RED);
+    } else {
+      const gap = Math.min(150, (view.w - 140) / 2);
+      items.forEach(([l, v, col], i) => box(cx + (i - 1) * gap, y, l, v, col));
+      vector(view, [cx - gap + 58, y], [cx - 58, y], '#c9d2e8', '');
+      vector(view, [cx + 58, y], [cx + gap - 58, y], '#c9d2e8', '');
+      text(view, ok ? 'ключ e подходит: расшифровка возможна' : 'e и 40 имеют общий делитель: этот ключ плохой', cx, y + 70, ok ? GREEN : RED);
+    }
     hint(view, 'Секретная экспонента d находится по e и числу 40');
     finish(view, task ? 'Подбери исходное сообщение' : `Шифртекст ${c}`);
   },
@@ -559,8 +573,8 @@ export const routing: Scene = {
       dot(view, X(i), 13, i === 0 ? GREEN : i === 5 ? RED : '#7c8cff');
       text(view, `${i}`, X(i)[0], X(i)[1] + 5, '#06100d');
     });
-    text(view, Number.isFinite(r.d) ? `задержка ${r.d} мс` : 'связи нет', view.w / 2, box.y + box.h + 18, YELLOW);
     hint(view, 'Числа у линий — задержка в миллисекундах');
+    if (task) text(view, Number.isFinite(r.d) ? `задержка ${r.d} мс` : 'связи нет', view.w / 2, box.y + box.h + 18, YELLOW);
     finish(view, task ? 'Подбери линию' : `Кратчайшая задержка ${r.d} мс`);
   },
 
@@ -622,7 +636,7 @@ export const decisionTree: Scene = {
     else line(view, x0, Y(p.t + 0.5), x0 + S, Y(p.t + 0.5), YELLOW, 2.5);
     DATA.forEach(([x, y, c]) => dot(view, [X(x), Y(y)], 7, c ? GREEN : RED));
     const s = split2(p.f, p.t);
-    text(view, `G = ${ru(s.g, 3)}  (слева ${s.left.length}, справа ${s.right.length})`, view.w / 2, y0 + S + 28, YELLOW);
+    text(view, `G = ${ru(s.g, 3)}  (до порога ${s.left.length}, после ${s.right.length})`, view.w / 2, y0 + S + 28, YELLOW);
     hint(view, 'Чем чище каждая часть, тем меньше индекс Джини');
     finish(view, task ? 'Подбери порог' : `Индекс разбиения ${ru(s.g, 3)}`);
   },
