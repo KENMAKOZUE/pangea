@@ -100,7 +100,7 @@ export const hooke: Scene = {
     for (let i = 0; i <= 6; i++) line(view, ruler - 5, top + natural + i * 20, ruler, top + natural + i * 20, 'rgba(255,255,255,0.35)');
     line(view, ruler - 40, top + natural + stretch, ruler + 4, top + natural + stretch, YELLOW, 1.5, [4, 4]);
     if (pane.w > 150) text(view, 'равновесие', ruler + 8, top + natural + stretch - 5, YELLOW, 'left');
-    if (!task && pane.w > 150) text(view, `растяжение ${ru(x0 * 100)} см`, ruler + 8, top + natural + stretch + 12, '#c9d2e8', 'left');
+    if (!task && pane.w > 150) text(view, `растяжение ${ru(x0 * 100)} см`, pane.x + pane.w - 4, top + natural + stretch + 12, '#c9d2e8', 'right');
     // смещение груза со временем: по нему можно измерить период
     const dur = this.duration(p, task);
     const at = plot(view, chart, [{ color: YELLOW, value: (x) => Math.cos(omega * x) }], { xmax: dur, ymin: -1.3, ymax: 1.3, x: 'время, с', y: 'смещение', till: t > 0 ? t : dur });

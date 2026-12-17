@@ -352,7 +352,7 @@ export const blood: Scene = {
         });
       }
       const anti = [!ANT[g].includes('A') ? 'анти-A' : '', !ANT[g].includes('B') ? 'анти-B' : ''].filter(Boolean).join(', ');
-      text(view, anti ? `антитела: ${anti}` : 'антител нет', cx, y0 + rs + r + 20, '#c9d2e8');
+      text(view, anti ? `антитела: ${anti}` : 'антител нет', clamp(cx, (anti ? 78 : 40) + 2, view.w - 80), y0 + rs + r + 20, '#c9d2e8');
     }
     text(view, ok ? 'совместимо' : 'слипание эритроцитов', view.w / 2, view.h - 62, ok ? GREEN : RED);
     hint(view, 'Антитела реципиента ищут чужие антигены донора');
@@ -401,7 +401,8 @@ export const sexLinked: Scene = {
     const f = Math.round(p.dad);
     const mom: [boolean, boolean] = [m >= 1, m === 2]; // X с геном
     const dad = f === 1;
-    const s = Math.min(70, (view.w - 120) / 4);
+    const s = Math.min(70, (view.w - 24) / 3);
+    const sh = Math.min(s, (view.h - 170) / 3);
     const x0 = view.w / 2 - s * 1.5;
     const y0 = 90;
     text(view, 'яйцеклетки матери (сверху)', view.w / 2, y0 - 36, '#c9d2e8');
@@ -409,19 +410,19 @@ export const sexLinked: Scene = {
     const cols = [mom[0] ? 'X^c' : 'X', mom[1] ? 'X^c' : 'X'];
     const rows = [dad ? 'X^c' : 'X', 'Y'];
     cols.forEach((c, i) => text(view, c.replace('^c', 'ᶜ'), x0 + s * (i + 1.5), y0 + 4, c.includes('c') ? RED : '#fff'));
-    rows.forEach((r, j) => text(view, r.replace('^c', 'ᶜ'), x0 + s * 0.5, y0 + s * (j + 1.5) + 4, r.includes('c') ? RED : '#fff'));
+    rows.forEach((r, j) => text(view, r.replace('^c', 'ᶜ'), x0 + s * 0.5, y0 + sh * (j + 1.5) + 4, r.includes('c') ? RED : '#fff'));
     for (let j = 0; j < 2; j++) {
       for (let i = 0; i < 2; i++) {
         const a = cols[i].replace('^c', 'ᶜ');
         const b = rows[j].replace('^c', 'ᶜ');
         const aff = j === 1 ? a.includes('ᶜ') : a.includes('ᶜ') && b.includes('ᶜ');
         const carrier = j === 0 && (a.includes('ᶜ') !== b.includes('ᶜ'));
-        slab(view, x0 + s * (i + 1) + 2, y0 + s * (j + 1) - s / 2 + 2 + s * 0.5, s - 4, s - 4, aff ? 'rgba(255,107,107,0.3)' : carrier ? 'rgba(255,224,102,0.18)' : 'rgba(124,196,255,0.14)', 6);
-        text(view, `${a}${b}`, x0 + s * (i + 1.5), y0 + s * (j + 1.5) + 5, '#fff');
-        text(view, aff ? 'дальтоник' : carrier ? 'носитель' : 'здоров', x0 + s * (i + 1.5), y0 + s * (j + 1.5) + s * 0.35, 'rgba(255,255,255,0.65)');
+        slab(view, x0 + s * (i + 1) + 2, y0 + sh * (j + 1) + 2, s - 4, sh - 4, aff ? 'rgba(255,107,107,0.3)' : carrier ? 'rgba(255,224,102,0.18)' : 'rgba(124,196,255,0.14)', 6);
+        text(view, `${a}${b}`, x0 + s * (i + 1.5), y0 + sh * (j + 1.5) - sh * 0.04, '#fff');
+        text(view, aff ? 'дальтоник' : carrier ? 'носитель' : 'здоров', x0 + s * (i + 1.5), y0 + sh * (j + 1.5) + sh * 0.3 + 4, 'rgba(255,255,255,0.65)');
       }
     }
-    text(view, `сыновья: ${SONS[m]} %, дочери: ${DAUG(m, f)} %`, view.w / 2, y0 + s * 3 + 18, YELLOW);
+    text(view, `сыновья: ${SONS[m]} %, дочери: ${DAUG(m, f)} %`, view.w / 2, y0 + sh * 3 + 18, YELLOW);
     hint(view, 'Сыновья получают X только от матери');
     finish(view, task ? 'Подбери родителей' : `Дальтонизм у сыновей ${SONS[m]} %, у дочерей ${DAUG(m, f)} %`);
   },

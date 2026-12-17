@@ -7,7 +7,8 @@ import type { Param, Scene, Task, Values } from '../src/types.ts';
 
 // язык выбирается при загрузке модулей, поэтому сначала «браузер», потом импорт
 Object.assign(globalThis, { window: globalThis, localStorage: { getItem: (key: string) => (key === 'pangea-lang' ? 'en' : null), setItem() {} } });
-const { english, englishTex } = await import('../src/i18n.ts');
+const { loadEnglish, english, englishTex } = await import('../src/i18n.ts');
+await loadEnglish();
 const { scenes, notes, pages } = await import('../src/scenes/index.ts');
 const { giants } = await import('../src/home.ts');
 

@@ -372,7 +372,7 @@ export const stokes: Scene = {
     const y = top + 14 + R + prog * (travel - R * 2);
     dot(view, [cx, y], R, RED);
     for (let i = 0; i <= 5; i++) line(view, cx + w / 2 - 14, top + 20 + (i * (bottom - top - 40)) / 5, cx + w / 2 - 4, top + 20 + (i * (bottom - top - 40)) / 5, 'rgba(255,255,255,0.35)');
-    text(view, `v = ${ru(v, 1)} мм/с`, cx - w / 2 - 12, view.h / 2, YELLOW, 'right');
+    text(view, `v = ${ru(v, 1)} мм/с`, Math.max(cx - w / 2 - 12, 84), view.h / 2, YELLOW, 'right');
     hint(view, 'Нажми «Запустить»: густая жидкость тормозит шарик сильнее');
     finish(view, task ? 'Подбери вязкость' : `Скорость ${ru(v, 1)} мм/с`);
   },

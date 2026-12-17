@@ -631,7 +631,7 @@ export const celestial: Scene = {
     const oy = view.h - 90;
     arc(view, ox, oy, R, Math.PI, TAU, 'rgba(124,196,255,0.5)', 2);
     line(view, ox - R - 14, oy, ox + R + 14, oy, '#7a8aa8', 3);
-    text(view, 'север', ox - R - 8, oy + 18, '#c9d2e8', 'right');
+    text(view, 'север', Math.max(ox - R - 8, 40), oy + 18, '#c9d2e8', 'right');
     text(view, 'юг', ox + R + 8, oy + 18, '#c9d2e8', 'left');
     const phi = (p.phi * Math.PI) / 180;
     const del = (p.dec * Math.PI) / 180;

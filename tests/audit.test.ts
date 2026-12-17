@@ -6,7 +6,8 @@ import type { Scene, Values } from '../src/types.ts';
 
 Object.assign(globalThis, { window: globalThis, localStorage: { getItem: (key: string) => (key === 'pangea-lang' ? 'en' : null), setItem() {} } });
 const { scenes } = await import('../src/scenes/index.ts');
-const { english } = await import('../src/i18n.ts');
+const { loadEnglish, english } = await import('../src/i18n.ts');
+await loadEnglish();
 const { parse } = await import('../src/progress.ts');
 const { natural, peakFrequency, response, resonance } = await import('../src/scenes/motion.ts');
 const { brightness, depth, exoplanets } = await import('../src/scenes/cosmos.ts');

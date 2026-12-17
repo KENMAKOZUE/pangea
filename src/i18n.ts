@@ -1,5 +1,4 @@
 // Второй язык: тексты пишутся по-русски, а на выходе подменяются переводом из словаря.
-import { EN } from './en.ts';
 
 export type Lang = 'ru' | 'en';
 const KEY = 'pangea-lang';
@@ -21,6 +20,14 @@ export function setLang(next: Lang) {
   } catch {
     /* выбор не запомнится */
   }
+}
+
+/** Словарь перевода тяжёлый, поэтому он грузится отдельным файлом и только для английского. */
+let EN: [string, string][] = [];
+export async function loadEnglish() {
+  if (EN.length) return;
+  EN = (await import('./en.ts')).EN as [string, string][];
+  patterns = undefined;
 }
 
 const RUSSIAN = /[А-Яа-яЁё]/;

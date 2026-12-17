@@ -5800,4 +5800,5 @@ export const EN: [string, string][] = [
   ["сообщение: {}", "message: {}"],
   ["расшифровано: {}", "decrypted: {}"],
   ["расшифровано: ?", "decrypted: ?"],
+  ["больны среди положительных: {} %", "sick among the positives: {} %"],
 ];

@@ -5,13 +5,13 @@ import { C } from './colors.ts';
 import { COVERS } from './covers.ts';
 import { find } from './find.ts';
 import { giants } from './home.ts';
-import { lang, setLang, tr, trTex } from './i18n.ts';
+import { lang, loadEnglish, setLang, tr, trTex } from './i18n.ts';
 import { load, save } from './progress.ts';
 import { TOPICS } from './why.ts';
 import type { View } from './draw.ts';
 import { notes, pages, scenes, type Page } from './scenes/index.ts';
-import { explain } from './explain.ts';
-import { sources } from './sources.ts';
+import type { explain as ExplainMap } from './explain.ts';
+import type { sources as SourceMap } from './sources.ts';
 import { FRESH } from './fresh.ts';
 import { law3 } from './scenes/law3.ts';
 import type { Mode, Param, Scene, Task, Values } from './types.ts';
@@ -348,6 +348,43 @@ function startValues(): Values {
   return start;
 }
 
+/** Пояснения и источники грузятся отдельными файлами уже после первого экрана. */
+let explain: typeof ExplainMap | undefined;
+let sources: typeof SourceMap | undefined;
+const details = Promise.all([import('./explain.ts'), import('./sources.ts')]).then(([e, so]) => {
+  explain = e.explain;
+  sources = so.sources;
+});
+
+function fillExplain() {
+  const text = explain?.get(scene.nav)?.[lang];
+  $('explain').hidden = !text || mode !== 'lab';
+  if (text) {
+    $('explain-intro').textContent = text.intro;
+    $('explain-terms').replaceChildren(...text.terms.flatMap(([term, def]) => {
+      const dt = Object.assign(document.createElement('dt'), { textContent: term });
+      const dd = Object.assign(document.createElement('dd'), { textContent: def });
+      return [dt, dd];
+    }));
+  }
+}
+
+function fillSources() {
+  if (!sources) {
+    $('method').hidden = true;
+    return;
+  }
+  const [verified, links] = sources.get(scene.nav) ?? [false, []];
+  $('method-status').textContent = tr(verified ? '✔ Подтверждено источниками: формула, числа, имена и даты сошлись.' : '◐ Подтверждено частично: закон сошёлся, но часть чисел, имён или дат ещё не найдена в источниках.');
+  $('method-links').replaceChildren(...links.map(([kind, name, href]) => {
+    const li = document.createElement('li');
+    const a = Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: name.replace(/^Wikipedia: /, '') });
+    li.append(`${tr(kind === 'book' ? 'Учебник' : kind === 'wiki' ? 'Википедия' : 'Источник')}: `, a);
+    return li;
+  }));
+  $('method').hidden = links.length === 0;
+}
+
 function open(next: Scene, nextMode: Mode, restored?: Task) {
   scene = next;
   mode = nextMode;
@@ -371,16 +408,7 @@ function open(next: Scene, nextMode: Mode, restored?: Task) {
   why.hidden = mode !== 'lab';
   why.open = false;
   $('why-text').textContent = topics.get(scene.nav)![lang];
-  const text = explain.get(scene.nav)?.[lang];
-  $('explain').hidden = !text || mode !== 'lab';
-  if (text) {
-    $('explain-intro').textContent = text.intro;
-    $('explain-terms').replaceChildren(...text.terms.flatMap(([term, def]) => {
-      const dt = Object.assign(document.createElement('dt'), { textContent: term });
-      const dd = Object.assign(document.createElement('dd'), { textContent: def });
-      return [dt, dd];
-    }));
-  }
+  fillExplain();
   const note = notes.get(scene)!;
   $('source').textContent = tr(note.source);
   const original = $('original');
@@ -400,15 +428,7 @@ function open(next: Scene, nextMode: Mode, restored?: Task) {
   $('record-row').hidden = !note.record;
   $('simplified').textContent = tr(note.simplified);
   $('simplified-row').hidden = !note.simplified;
-  const [verified, links] = sources.get(scene.nav) ?? [false, []];
-  $('method-status').textContent = tr(verified ? '✔ Подтверждено источниками: формула, числа, имена и даты сошлись.' : '◐ Подтверждено частично: закон сошёлся, но часть чисел, имён или дат ещё не найдена в источниках.');
-  $('method-links').replaceChildren(...links.map(([kind, name, href]) => {
-    const li = document.createElement('li');
-    const a = Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: name.replace(/^Wikipedia: /, '') });
-    li.append(`${tr(kind === 'book' ? 'Учебник' : kind === 'wiki' ? 'Википедия' : 'Источник')}: `, a);
-    return li;
-  }));
-  $('method').hidden = links.length === 0;
+  fillSources();
   $('task').hidden = !task;
   $('next').hidden = !task || exam !== null;
   $('next').textContent = tr('Новая задача');
@@ -744,6 +764,7 @@ $('lang').onclick = () => {
 $('hint-btn').onclick = () => { $('hint').hidden = !$('hint').hidden; };
 new ResizeObserver(paint).observe(canvas);
 window.addEventListener('hashchange', route);
+if (lang === 'en') await loadEnglish();
 translatePage();
 $('menu-links').replaceChildren(...[['#', 'Главная'], ...pages.map((p) => [`#${p.id}`, p.name])].map(([href, name]) => Object.assign(document.createElement('a'), { href, textContent: tr(name) })));
 $('search').oninput = renderResults;
@@ -751,3 +772,9 @@ $('search').onkeydown = (e) => {
   if (e.key === 'Enter') $('results').querySelector('button')?.click();
 };
 route();
+// когда пояснения подгрузились, дописываем их в уже открытую тему
+void details.then(() => {
+  if (location.hash.slice(1) !== lastOpened) return;
+  fillExplain();
+  fillSources();
+});

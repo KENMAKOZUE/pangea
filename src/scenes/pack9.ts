@@ -301,7 +301,7 @@ export const soil: Scene = {
       const y1 = top + (Math.min(end, 220) / 220) * H;
       slab(view, col.x + col.w / 2 - 60, y0, 120, y1 - y0, color, 0);
       // тонкие слои подписываются сбоку, чтобы линия глубины не перекрывала букву
-      if (y1 - y0 < 18) text(view, name.slice(0, 1), col.x + col.w / 2 - 70, (y0 + y1) / 2 + 5, '#fff', 'right');
+      if (y1 - y0 < 18) text(view, name.slice(0, 1), col.x + col.w / 2 - 66 - (HOR.findIndex((h) => h[0] === name) % 3) * 16, (y0 + y1) / 2 + 5, '#fff', 'right');
       else text(view, name.slice(0, 1), col.x + col.w / 2, (y0 + y1) / 2 + 5, '#fff');
       prev = end;
     }
@@ -408,7 +408,7 @@ export const mercator: Scene = {
     const Y = (lat: number) => yb - (merc(lat) / ymax) * (yb - yt);
     for (let lat = 0; lat <= 80; lat += 10) {
       line(view, x0, Y(lat), x1, Y(lat), 'rgba(255,255,255,0.18)', 1);
-      text(view, `${lat}°`, x0 - 6, Y(lat) + 4, '#c9d2e8', 'right');
+      if (view.w > 400 || lat % 20 === 0) text(view, `${lat}°`, x0 - 6, Y(lat) + 4, '#c9d2e8', 'right');
     }
     const cx = (x0 + x1) / 2;
     const base = 6;
@@ -469,7 +469,7 @@ export const timezones: Scene = {
     for (let lon = -180; lon <= 180; lon += 15) {
       const h = 12 + lon / 15;
       line(view, X(lon), y - hh, X(lon), y + hh, lon === 0 ? BLUE : 'rgba(255,255,255,0.18)', lon === 0 ? 2 : 1);
-      if (lon % 45 === 0) text(view, `${lon}°`, X(lon), y + hh + 16, '#c9d2e8');
+      if (lon % (view.w < 400 ? 90 : 45) === 0) text(view, `${lon}°`, X(lon), y + hh + 16, '#c9d2e8');
       void h;
     }
     line(view, X(p.lon), y - hh - 6, X(p.lon), y + hh + 6, YELLOW, 3);
@@ -641,9 +641,9 @@ export const bmiScene: Scene = {
     const y = view.h / 2 - 10;
     const X = (b: number) => x0 + ((clamp(b, 12, 42) - 12) / 30) * (x1 - x0);
     const zones: [number, number, string, string][] = [[12, 18.5, '#7cc4ff', 'недостаток'], [18.5, 25, '#6cff9a', 'норма'], [25, 30, '#ffd36a', 'избыток'], [30, 42, '#ff8a7a', 'ожирение']];
-    for (const [a, b, col, name] of zones) {
+    for (const [i, [a, b, col, name]] of zones.entries()) {
       slab(view, X(a), y - 14, X(b) - X(a) - 2, 28, col, 4);
-      text(view, name, (X(a) + X(b)) / 2, y + 40, '#c9d2e8');
+      text(view, name, (X(a) + X(b)) / 2, y + 40 + (i % 2) * 16, '#c9d2e8');
     }
     for (const b of [18.5, 25, 30]) text(view, ru(b, 1), X(b), y - 24, '#c9d2e8');
     dot(view, [X(v), y], 11, '#fff');
